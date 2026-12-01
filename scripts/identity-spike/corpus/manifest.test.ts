@@ -33,6 +33,13 @@ describe('manifest.ts against docs/CORPUS.md', () => {
   for (const id of Object.keys(CORPUS) as AppId[]) {
     const app = CORPUS[id];
 
+    it(`${id}: the build inputs match`, () => {
+      const line = section(HEADINGS[id]).split('\n\n').find((p) => p.trim().startsWith('Build inputs:')) ?? '';
+      // Parentheses explain an input, and may quote a path that is not one (react-admin's `src/`).
+      const listed = [...line.replaceAll('\n', ' ').replace(/\([^)]*\)/g, '').matchAll(/`([^`]+)`/g)].map(([, path]) => path);
+      expect([...app.buildInputs].sort()).toEqual([...listed].sort());
+    });
+
     it(`${id}: the ten commits match, in order`, () => {
       const rows = commitRows(section(HEADINGS[id]));
       expect(rows).toHaveLength(10);

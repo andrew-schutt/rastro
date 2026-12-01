@@ -42,6 +42,7 @@ const APP: CorpusApp = {
   id: 'actual',
   repository: '',
   pin: 'b'.repeat(40),
+  buildInputs: [],
   commits: [
     { index: 1, sha: 'a'.repeat(40), date: '2026-10-01' },
     { index: 2, sha: 'b'.repeat(40), date: '2026-10-02' },

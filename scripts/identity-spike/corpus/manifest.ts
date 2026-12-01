@@ -47,6 +47,11 @@ export interface CorpusApp {
   pin: string;
   /** The ten commits, oldest first. */
   commits: readonly CorpusCommit[];
+  /**
+   * Repo-relative paths the app's browser build reads, as CORPUS.md lists them. A commit is
+   * eligible only if its first-parent diff touches one (select.ts).
+   */
+  buildInputs: readonly string[];
   /** Repo-relative directory the build runs in. */
   buildDirectory: string;
   /** The build, as CORPUS.md gives it: environment, then the command. */
@@ -104,6 +109,15 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
       { index: 9, sha: 'd9d15c12fa41a0bb8380fab09519e0180333e146', date: '2026-10-27' },
       { index: 10, sha: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9', date: '2026-10-30' },
     ],
+    buildInputs: [
+      'packages/desktop-client',
+      'packages/component-library',
+      'packages/loot-core',
+      'packages/crdt',
+      'packages/plugins-service',
+      'yarn.lock',
+      'package.json',
+    ],
     buildDirectory: '.',
     build: { env: {}, command: ['corepack', 'yarn', 'build:browser', '--skip-translations'] },
     outputDirectory: 'packages/desktop-client/build',
@@ -157,6 +171,7 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
       },
       { index: 10, sha: '61acd3f62174b9c2d3c1aa5856c7411d7713aaab', date: '2026-10-25' },
     ],
+    buildInputs: ['examples/demo', 'packages', 'yarn.lock', 'package.json'],
     buildDirectory: 'examples/demo',
     build: {
       env: { REACT_APP_DATA_PROVIDER: 'rest', NODE_ENV: 'production' },

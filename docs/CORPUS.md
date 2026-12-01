@@ -592,6 +592,18 @@ now, before anyone has looked:
   the path is added to that app's list, and that is recorded before selection. It is never
   added after a number is seen.
 
+*Added 2026-12-01, before any window commit was listed.* The script is
+`scripts/identity-spike/corpus/select.ts`. Replaying run 2's windows, it reproduces this file's
+counts (132 and 29) and all twenty commits. Three details it fixes, which the rule left open:
+- `round` is half-up. No run 2 index fell on a half.
+- A commit is in the window by its committer date as an instant: after the start, up to and
+  including the end. It must also come after the pin on the first-parent chain, and the script
+  refuses a clone last fetched before the window closed.
+- The order is: `--review`, which lists only the paths touched outside the build inputs and no
+  commit; then any new build input, recorded here; then selection, recorded here with its
+  count; then the freeze. The commits go into `manifest.ts`, which the freeze guard covers, so
+  selection cannot come after the freeze.
+
 **Run 2's twenty commits are rerun** under run 3's runner, with both builds. Their numbers are
 reported beside run 3's verdict, labelled seen. They judge nothing.
 
