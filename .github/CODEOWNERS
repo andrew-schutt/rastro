@@ -1,0 +1,5 @@
+# A fingerprint change splits every stored identity it touches, and `test -u` makes the
+# continuity suite pass whatever the change was. The snapshots are the one place a reviewer
+# sees that a fingerprint moved, so a change to them is never merged without the maintainer
+# reading it — including a change an agent makes (CONTRIBUTING.md, "Verification").
+/scripts/identity-spike/continuity/__snapshots__/ @andrew-schutt
