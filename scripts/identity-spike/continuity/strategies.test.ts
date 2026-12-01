@@ -2,12 +2,14 @@
  * @vitest-environment jsdom
  */
 // scripts/identity-spike/continuity/strategies.test.ts
-// The corpus runner computes every strategy from ONE build carrying stamps and marks
-// (src/strategies.ts). The smoke test builds once per strategy instead. These must agree, or the
-// corpus would be measuring something other than what the smoke test pins.
+// The corpus runner computes every strategy from each of its two builds (src/strategies.ts,
+// corpus/manifest.ts). The smoke test builds once per strategy instead. These must agree on the
+// build each strategy is judged on, or the corpus would be measuring something other than what
+// the smoke test pins.
 //
-// The single build here is the harness's `attribute` build with marks, which is exactly what the
-// corpus patch builds: the plugin, then the measurement's mark plugin.
+// `as-shipped` here is the harness's `attribute` build with marks, which is what the corpus patch
+// builds: the plugin, then the measurement's mark plugin. `call-site` is the harness's
+// `call-site` build with marks: the same, then the caller plugin.
 import { act } from 'react';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17,9 +19,19 @@ import { CORPUS_PARTS, RULE_1_STRATEGIES, type CorpusStrategy, type StrategyPart
 import { loadApp, loadBaseApp, snapshotVariant, STRATEGIES, type Files } from './harness.js';
 import { SCENARIOS } from './scenarios.js';
 
-/** Render the single corpus-style build once and take every strategy's parts. */
-function singleBuild(files: Files): Record<string, StrategyParts[]> {
-  const App = loadApp(files, 'attribute', { marks: true });
+type CorpusBuild = 'as-shipped' | 'call-site';
+
+/** The corpus build each strategy is judged on (docs/CORPUS.md, "Run 3"). */
+const JUDGED_ON: Record<CorpusStrategy, CorpusBuild> = {
+  'role+name': 'as-shipped',
+  'selector-path': 'as-shipped',
+  attribute: 'as-shipped',
+  'call-site': 'call-site',
+};
+
+/** Render one corpus-style build once and take every strategy's parts. */
+function singleBuild(files: Files, build: CorpusBuild = 'as-shipped'): Record<string, StrategyParts[]> {
+  const App = loadApp(files, build === 'as-shipped' ? 'attribute' : 'call-site', { marks: true });
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -40,7 +52,7 @@ function singleBuild(files: Files): Record<string, StrategyParts[]> {
 
 const base = loadBaseApp();
 
-describe('one annotated build, every strategy', () => {
+describe('one annotated build per corpus build, every strategy', () => {
   it('covers exactly the smoke test strategies', () => {
     expect([...RULE_1_STRATEGIES].sort()).toEqual([...STRATEGIES].sort());
   });
@@ -49,10 +61,24 @@ describe('one annotated build, every strategy', () => {
     '$name: matches the per-strategy builds under every strategy',
     ({ edit }) => {
       const files = edit(base);
-      const single = singleBuild(files);
-      for (const strategy of STRATEGIES) {
+      const builds = { 'as-shipped': singleBuild(files, 'as-shipped'), 'call-site': singleBuild(files, 'call-site') };
+      for (const strategy of RULE_1_STRATEGIES) {
         const perBuild = snapshotVariant(files, strategy).map((entry) => entry.fingerprint);
-        expect(single[strategy]?.map((parts) => parts.fingerprint), strategy).toEqual(perBuild);
+        expect(builds[JUDGED_ON[strategy]][strategy]?.map((parts) => parts.fingerprint), strategy).toEqual(perBuild);
+      }
+    },
+  );
+
+  // Reported, not judged, in the corpus. On this app the baselines read no attribute the caller
+  // stamps add, so they must be equal; a difference would be the runner's, not the app's.
+  it.each([{ name: 'base', edit: (files: Files) => new Map(files) }, ...SCENARIOS])(
+    '$name: the call-site build leaves the other strategies as they are on as-shipped',
+    ({ edit }) => {
+      const files = edit(base);
+      const shipped = singleBuild(files, 'as-shipped');
+      const called = singleBuild(files, 'call-site');
+      for (const strategy of RULE_1_STRATEGIES.filter((s) => s !== 'call-site')) {
+        expect(called[strategy]?.map((p) => p.fingerprint), strategy).toEqual(shipped[strategy]?.map((p) => p.fingerprint));
       }
     },
   );
@@ -72,7 +98,7 @@ describe('the recorded parts', () => {
   it.each([{ name: 'base', edit: (files: Files) => new Map(files) }, ...SCENARIOS])(
     '$name: recompose to the fingerprint under every strategy',
     ({ edit }) => {
-      const single = singleBuild(edit(base));
+      const single = singleBuild(edit(base), 'call-site');
       for (const strategy of RULE_1_STRATEGIES) {
         for (const parts of single[strategy] ?? []) expect(recompose(strategy, parts), strategy).toBe(parts.fingerprint);
       }

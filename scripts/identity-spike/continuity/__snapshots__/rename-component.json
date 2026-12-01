@@ -164,6 +164,65 @@
           "fingerprint": "button:nth-child=\"5\"nth-of-type=\"1\";section:nth-child=\"2\"nth-of-type=\"1\";main:nth-child=\"1\"nth-of-type=\"1\";div:nth-child=\"1\"nth-of-type=\"1\";body:nth-child=\"2\"nth-of-type=\"1\"|button:button|\"Theme\""
         }
       ]
+    },
+    "call-site": {
+      "changed": [
+        "cancel",
+        "save"
+      ],
+      "diff": {
+        "kept": [
+          "App>NavBar|a|\"Help\"",
+          "App>NavBar|a|\"Home\"",
+          "App>SettingsPage>ProfilePanel>ProfileForm|input:email|\"Email\"",
+          "App>SettingsPage>Row>Switch|switch|\"Dark mode\"",
+          "App>SettingsPage|a|\"Docs\"",
+          "App>SettingsPage|button:button|\"Theme\""
+        ],
+        "vanished": [
+          "ProfilePanel>ProfileForm>Toolbar>CancelButton|button:button|\"Cancel\"",
+          "ProfilePanel>ProfileForm>Toolbar>SaveButton|button:button|\"Save\""
+        ],
+        "appeared": [
+          "ProfilePanel>ProfileForm>ActionBar>CancelButton|button:button|\"Cancel\"",
+          "ProfilePanel>ProfileForm>ActionBar>SaveButton|button:button|\"Save\""
+        ],
+        "countChanged": []
+      },
+      "after": [
+        {
+          "element": "nav-home",
+          "fingerprint": "App>NavBar|a|\"Home\""
+        },
+        {
+          "element": "nav-help",
+          "fingerprint": "App>NavBar|a|\"Help\""
+        },
+        {
+          "element": "page-docs",
+          "fingerprint": "App>SettingsPage|a|\"Docs\""
+        },
+        {
+          "element": "email",
+          "fingerprint": "App>SettingsPage>ProfilePanel>ProfileForm|input:email|\"Email\""
+        },
+        {
+          "element": "save",
+          "fingerprint": "ProfilePanel>ProfileForm>ActionBar>SaveButton|button:button|\"Save\""
+        },
+        {
+          "element": "cancel",
+          "fingerprint": "ProfilePanel>ProfileForm>ActionBar>CancelButton|button:button|\"Cancel\""
+        },
+        {
+          "element": "pref-dark",
+          "fingerprint": "App>SettingsPage>Row>Switch|switch|\"Dark mode\""
+        },
+        {
+          "element": "pick-theme",
+          "fingerprint": "App>SettingsPage|button:button|\"Theme\""
+        }
+      ]
     }
   }
 }

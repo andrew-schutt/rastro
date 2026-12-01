@@ -42,3 +42,11 @@ export interface ComponentMark {
  * the fiber's `memoizedProps`, so the site referee (site-referee.ts) looks each fiber up here.
  */
 export const SITE_REGISTRY = '__rastroSites';
+
+/**
+ * Where run 3's caller plugin (caller-plugin.ts) stamps the component that wrote a component
+ * element, as a prop that reaches the DOM only where a component spreads unknown props onto a
+ * host element. Read by the call-site chain (call-site.ts). Not a fiber field: it lives here
+ * with the measurement's other build-time names, so neither plugin bundle pulls in browser code.
+ */
+export const CALLER_ATTRIBUTE = 'data-rastro-caller';

@@ -5,11 +5,18 @@
 // walk were cut after it (docs/NOTES.md), so three remain: role + accessible name and the
 // selector path, the two baselines, and `attribute`, which is Rastro's fingerprint:
 // `fingerprint()` itself. Their names are run 2's, so its captures stay readable.
+//
+// Run 3 adds its candidate, `call-site` (call-site.ts). Every strategy is captured on both of
+// run 3's builds, and each is judged on the build an app using it would have: `call-site` on
+// the `call-site` build, the others on `as-shipped` (docs/CORPUS.md, "Run 3"). On `as-shipped`
+// no caller stamp exists, so `call-site` there reads what `attribute` reads. Run 2's captures
+// predate it and carry no `call-site` fingerprint.
 import { defaultRedactor, describeElement } from 'rastro-core';
 import { roleNameParts, selectorPathParts } from './baselines.ts';
+import { callSiteParts } from './call-site.ts';
 
-/** Rule 1's strategies, in run 2's order. */
-export const RULE_1_STRATEGIES = ['role+name', 'selector-path', 'attribute'] as const;
+/** Rule 1's strategies: run 2's three, in its order, then run 3's candidate. */
+export const RULE_1_STRATEGIES = ['role+name', 'selector-path', 'attribute', 'call-site'] as const;
 export type CorpusStrategy = (typeof RULE_1_STRATEGIES)[number];
 
 /**
@@ -44,6 +51,7 @@ export const CORPUS_PARTS: Record<CorpusStrategy, (element: Element) => Strategy
   'role+name': (element) => roleNameParts(element),
   'selector-path': (element) => selectorPathParts(element),
   attribute: attributeParts,
+  'call-site': (element) => callSiteParts(element),
 };
 
 export const CORPUS_FINGERPRINT = Object.fromEntries(
