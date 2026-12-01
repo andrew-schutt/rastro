@@ -3,7 +3,8 @@
 //
 //   node scripts/identity-spike/corpus/build.ts <actual|react-admin> <commit> [variant…]
 //
-// <commit> is CORPUS.md's index (1–10) or a sha prefix. The one variant is `as-shipped`.
+// <commit> is CORPUS.md's index (1–10) or a sha prefix. The variants are `as-shipped` and
+// `call-site` (manifest.ts), both by default.
 // Builds land in $RASTRO_CORPUS/builds/<app>/<nn>-<sha7>/<variant>/,
 // next to a build.json saying exactly what made them.
 //
@@ -41,7 +42,7 @@ import {
 } from './manifest.ts';
 import { installDifference } from './lockfile.ts';
 import { PATCH_MARKER, patchViteConfig, type PatchPaths } from './patch.ts';
-import { MARK_PROPERTY, SITE_REGISTRY } from '../src/fiber.ts';
+import { CALLER_ATTRIBUTE, MARK_PROPERTY, SITE_REGISTRY } from '../src/fiber.ts';
 import {
   AFTER_FREEZE_FLAG,
   prepareRunner,
@@ -93,7 +94,11 @@ function checkout(app: CorpusApp, commit: CorpusCommit, clone: string): void {
 }
 
 /** The absolute paths the patch writes into a foreign config, resolved from this package. */
-function patchPaths(app: CorpusApp, clone: string, markPlugin: string, sitePlugin: string): PatchPaths {
+function patchPaths(
+  app: CorpusApp,
+  clone: string,
+  plugins: { markPlugin: string; sitePlugin: string; callerPlugin?: string },
+): PatchPaths {
   const require = createRequire(join(SPIKE_DIR, 'package.json'));
   const rastroPlugin = require.resolve('babel-plugin-rastro');
   if (!existsSync(rastroPlugin)) {
@@ -101,8 +106,7 @@ function patchPaths(app: CorpusApp, clone: string, markPlugin: string, sitePlugi
   }
   return {
     rastroPlugin,
-    markPlugin,
-    sitePlugin,
+    ...plugins,
     rolldownBabel: require.resolve('@rolldown/plugin-babel'),
     pluginRoot: resolve(clone, app.pluginRoot),
   };
@@ -119,7 +123,7 @@ function bundleCarries(dir: string, needle: string): boolean {
 }
 
 /**
- * One of the measurement's plugins (`mark-plugin.ts`, `site-plugin.ts`), bundled into one
+ * One of the measurement's plugins (`mark-plugin.ts`, `site-plugin.ts`, `caller-plugin.ts`), bundled into one
  * CommonJS file the app's own Babel can load: they are TypeScript in this package, and the marks
  * import the build plugin's naming rule.
  */
@@ -147,10 +151,18 @@ function buildVariant(
   bundlePlugin('mark-plugin.ts', markPlugin);
   const sitePlugin = join(outDir, 'site-plugin.cjs');
   bundlePlugin('site-plugin.ts', sitePlugin);
+  // The one difference between the two builds.
+  const callers = variant === 'call-site';
+  const callerPlugin = join(outDir, 'caller-plugin.cjs');
+  if (callers) bundlePlugin('caller-plugin.ts', callerPlugin);
 
   const configPath = join(clone, app.viteConfig);
   const original = readFileSync(configPath, 'utf8');
-  const patched = patchViteConfig(app.id, original, patchPaths(app, clone, markPlugin, sitePlugin));
+  const patched = patchViteConfig(
+    app.id,
+    original,
+    patchPaths(app, clone, { markPlugin, sitePlugin, ...(callers ? { callerPlugin } : {}) }),
+  );
   const log = join(outDir, 'build.log');
   const startedAt = new Date();
 
@@ -171,6 +183,7 @@ function buildVariant(
   const stamped = bundleCarries(join(outDir, 'app'), 'data-rastro-component');
   const marked = bundleCarries(join(outDir, 'app'), MARK_PROPERTY);
   const sited = bundleCarries(join(outDir, 'app'), SITE_REGISTRY);
+  const called = bundleCarries(join(outDir, 'app'), CALLER_ATTRIBUTE);
   writeFileSync(join(outDir, 'vite.config.patched'), patched);
   writeFileSync(
     join(outDir, 'build.json'),
@@ -188,7 +201,7 @@ function buildVariant(
         startedAt: startedAt.toISOString(),
         durationMs: Date.now() - startedAt.getTime(),
         patchMarker: patched.includes(PATCH_MARKER),
-        bundle: { stamped, marked, sited },
+        bundle: { stamped, marked, sited, called },
       },
       null,
       2,
@@ -198,6 +211,14 @@ function buildVariant(
     throw new Error(
       `${app.id} ${variant}: the bundle carries ${stamped ? '' : 'no stamps '}` +
         `${marked ? '' : 'no marks '}${sited ? '' : 'no sites '}— the patch did not reach the build. See ${outDir}.`,
+    );
+  }
+  // Both directions: a `call-site` build without callers measures nothing, and an `as-shipped`
+  // build with them is not the app as it ships.
+  if (called !== callers) {
+    throw new Error(
+      `${app.id} ${variant}: the bundle ${called ? 'carries' : 'carries no'} ${CALLER_ATTRIBUTE}, ` +
+        `which the ${variant} build ${callers ? 'must' : 'must not'}. See ${outDir}.`,
     );
   }
   console.log(`  ok: ${join(outDir, 'app')}`);
@@ -229,7 +250,7 @@ function main(argv: string[]): void {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error('usage: build.ts <actual|react-admin> <commit> [as-shipped] [--after-freeze]');
+    throw new Error('usage: build.ts <actual|react-admin> <commit> [as-shipped|call-site…] [--after-freeze]');
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);

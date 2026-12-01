@@ -60,9 +60,11 @@ workspace glob can ever reach third-party code.
     app/                             the built app, copied out of the clone
     mark-plugin.cjs                  the mark plugin this build loaded, bundled from src/
     site-plugin.cjs                  the site plugin, likewise
+    caller-plugin.cjs                run 3's caller plugin, likewise, on `call-site` only
     build.json                       commit, variant, rastro commit (and whether it was dirty),
                                      Node version, duration, how the lockfile was installed,
-                                     and whether stamps, marks and sites reached the bundle
+                                     and whether stamps, marks, sites and callers reached
+                                     the bundle
     vite.config.patched              the exact config it was built with
     build.log
 ```
@@ -119,9 +121,11 @@ Descriptions are recorded and not judged: the rebuild control compares fingerpri
 It prints counts, verdicts and the "first" labels, never a fingerprint or a description, so a
 capture can be checked without its output being read.
 
-**One annotated build serves every strategy.** The smoke test builds once per strategy; the
-corpus is built once, with stamps and marks present. `continuity/strategies.test.ts` proves the
-single build gives the smoke test's per-build fingerprints on the base app and every scenario.
+**Two builds serve every strategy.** The smoke test builds once per strategy. The corpus builds
+twice, and each strategy is judged on the build an app using it would have: `call-site` on the
+`call-site` build, the rest on `as-shipped`. Every strategy is captured on both.
+`continuity/strategies.test.ts` proves that each corpus build gives the smoke test's per-build
+fingerprints for the strategies judged on it, on the base app and every scenario.
 
 ### Walking the flow
 
@@ -179,13 +183,20 @@ so this is the incumbent's behaviour and not the runner's. See `CORPUS.md`'s ame
 
 ## What a build is
 
-One build per commit, `as-shipped`: the app as it ships, patched with `babel-plugin-rastro` (no
-options), then the measurement's mark plugin (`src/mark-plugin.ts`, bundled to
-`mark-plugin.cjs` beside the build), then its site plugin (`src/site-plugin.ts`, likewise). No
-strategy reads the marks or the sites: rule 2's ancestry reads the marks, and the collision
-referee (`src/site-referee.ts`) reads the sites. The site plugin was added after run 2. Run 2
-also built `mangled`, with identifier mangling forced on, for the fiber walk alone. That walk was
-cut after it, and the variant with it (`docs/NOTES.md`).
+Two builds per commit, as `CORPUS.md` "Run 3" fixes them:
+
+- `as-shipped`: the app as it ships, patched with `babel-plugin-rastro` (no options), then the
+  measurement's mark plugin (`src/mark-plugin.ts`, bundled to `mark-plugin.cjs` beside the
+  build), then its site plugin (`src/site-plugin.ts`, likewise).
+- `call-site`: the same, then run 3's caller plugin (`src/caller-plugin.ts`, likewise), in the
+  app's own source only. On react-admin the library source gets the sites alone on both builds.
+
+No strategy reads the marks or the sites: rule 2's ancestry reads the marks, and the collision
+referee (`src/site-referee.ts`) reads the sites. The call-site chain (`src/call-site.ts`) reads
+the caller stamps. A build fails unless the bundle carries `data-rastro-caller` on `call-site`
+and does not on `as-shipped`. The site plugin was added after run 2, and the caller plugin for
+run 3. Run 2 also built `mangled`, with identifier mangling forced on, for the fiber walk alone.
+That walk was cut after it, and the variant with it (`docs/NOTES.md`).
 
 The harness patch (`patch.ts`) is a set of exact text anchors in each app's Vite config. Every
 anchor must match exactly once, or the patch throws. All anchors were checked at all ten

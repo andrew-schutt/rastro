@@ -281,7 +281,7 @@ async function main(argv: string[]): Promise<boolean> {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error(`usage: capture.ts <actual|react-admin> <commit> [as-shipped] [${AFTER_FREEZE_FLAG}]`);
+    throw new Error(`usage: capture.ts <actual|react-admin> <commit> [as-shipped|call-site…] [${AFTER_FREEZE_FLAG}]`);
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);

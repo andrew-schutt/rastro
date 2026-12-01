@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { StateRecord } from '../corpus/flows.ts';
-import type { CorpusApp } from '../corpus/manifest.ts';
+import type { BuildVariant, CorpusApp } from '../corpus/manifest.ts';
 import type { CapturedElement } from '../src/page.ts';
 import type { RecordedSite } from '../src/repeat-oracle.ts';
 import { RULE_1_STRATEGIES } from '../src/strategies.ts';
@@ -55,7 +55,7 @@ const APP: CorpusApp = {
   flow: { name: 'test', rows: [{ id: 'X1', state: 'st', element: 'button: "Save"' }] },
 };
 
-function capture(index: 1 | 2, variant: 'as-shipped', frozen = 'f', passed = true): Capture {
+function capture(index: 1 | 2, variant: BuildVariant, frozen = 'f', passed = true): Capture {
   // Between the commits, Save's fingerprint changes under every strategy but role+name, and the
   // diff touches nothing Save is rendered by: one untouched churn instance, one false split.
   const screens = one(index === 1 ? 'save' : 'save-2');

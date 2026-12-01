@@ -9,14 +9,20 @@
 export type AppId = 'actual' | 'react-admin';
 
 /**
- * Which build of a commit. Only the app as it ships, now. Run 2 also built `mangled`, with
- * identifier mangling forced on, for the fiber walk alone; that walk was cut after it
- * (docs/NOTES.md). The type stays so captures keep their `<variant>/` directory, and run 2's
- * are read the same way.
+ * Which build of a commit (docs/CORPUS.md, "Run 3", "Builds: two per commit"):
+ *
+ * - `as-shipped`: the app as it ships, with `babel-plugin-rastro`, the marks and the sites. Role
+ *   + name, selector path and `attribute` are judged on it.
+ * - `call-site`: the same, then run 3's caller plugin (src/caller-plugin.ts). The call-site
+ *   chain is judged on it. The caller stamps can change a class name the selector path reads,
+ *   so the other strategies are captured here too, and their differences are reported.
+ *
+ * Run 2 also built `mangled`, with identifier mangling forced on, for the fiber walk alone; that
+ * walk was cut after it (docs/NOTES.md). Run 2's captures have `as-shipped` alone.
  */
-export type BuildVariant = 'as-shipped';
+export type BuildVariant = 'as-shipped' | 'call-site';
 
-export const BUILD_VARIANTS: readonly BuildVariant[] = ['as-shipped'];
+export const BUILD_VARIANTS: readonly BuildVariant[] = ['as-shipped', 'call-site'];
 
 export interface CorpusCommit {
   /** 1-based, as numbered in CORPUS.md. Consecutive pairs are the deploys. */
