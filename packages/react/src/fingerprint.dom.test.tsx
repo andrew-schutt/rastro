@@ -4,14 +4,21 @@
  * packages/react/src/fingerprint.dom.test.tsx
  * The fingerprint (§4.2.1) against real React renders.
  *
- * §4.2.1 calls the before/after-refactor suite below "the most valuable test file in the
- * repo", and it is the reason: it is the false-split regression guard. `fingerprint` itself
- * lives in `rastro-core`, which stays React-free, so its behaviour on rendered trees is tested
- * here, where React already is.
+ * `fingerprint` itself lives in `rastro-core`, which stays React-free, so its behaviour on
+ * rendered trees is tested here, where React already is.
  *
- * Each component stamps its host elements by hand, exactly as `babel-plugin-rastro` would: the
- * owning component's name in `data-rastro-component`. The plugin's own placement, and the two
- * together through a real build, are tested in packages/babel-plugin and examples/stamp-fixture.
+ * §4.2.1 calls the before/after-refactor suite below "the most valuable test file in the
+ * repo". That was written when the chain came from a runtime fiber walk, which a refactor could
+ * really disturb. Since 2026-11-18 the fingerprint reads only DOM attributes, and every stamp
+ * here is placed by hand, so the stability cases below mostly confirm that the fingerprint
+ * ignores what it never reads (class names, StrictMode, extra attributes). That is still worth
+ * pinning, but this file is no longer the false-split guard. That job is done by
+ * scripts/identity-spike/continuity/, which builds a real app through the plugin and the React
+ * Compiler, and examples/stamp-fixture, which audits stamping in a production bundle.
+ *
+ * Each component stamps its host elements by hand, as `babel-plugin-rastro` would: the owning
+ * component's name in `data-rastro-component`. Whether the plugin really puts a stamp where a
+ * case here assumes one is answered in those two places, not here.
  */
 import { StrictMode, type ReactElement, type ReactNode } from 'react';
 import { act } from 'react';

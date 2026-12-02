@@ -11,6 +11,13 @@ describe('redact', () => {
     expect(redact('Order 100482931')).toBe(`Order ${REDACTED}`);
   });
 
+  // The boundary itself, which a long example cannot pin. Four digits is the shortest run
+  // redacted: it catches a PIN or a card's last four, at the cost of a year in a label.
+  it('strips a run of exactly four digits and keeps three', () => {
+    expect(redact('PIN 4821')).toBe(`PIN ${REDACTED}`);
+    expect(redact('Step 123')).toBe('Step 123');
+  });
+
   it('leaves ordinary labels alone', () => {
     expect(redact('Save Profile')).toBe('Save Profile');
   });
@@ -57,6 +64,13 @@ describe('tokenizePath', () => {
 
   it('leaves a short versioned segment alone', () => {
     expect(tokenizePath('/v1/logs')).toBe('/v1/logs');
+  });
+
+  // The opaque-id boundary: a segment with a digit becomes an id at eight characters. The
+  // nanoid case above is sixteen, so it cannot tell where the line is.
+  it('tokenizes an eight-character segment with a digit and keeps a seven-character one', () => {
+    expect(tokenizePath('/r/abcd1234')).toBe(`/r/${PATH_PARAM}`);
+    expect(tokenizePath('/r/abc1234')).toBe('/r/abc1234');
   });
 
   it('is idempotent — an already-tokenized path is unchanged', () => {

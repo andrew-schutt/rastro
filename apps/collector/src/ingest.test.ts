@@ -27,7 +27,9 @@ function event(overrides: Partial<UxEvent['attributes']> = {}): UxEvent {
 }
 
 describe('decodeOtlpLogs (collector)', () => {
-  it('round-trips what rastro-react sends, stamping the observed time', () => {
+  // The event is built by hand in rastro-react's shape, not taken from its exporter, which
+  // nothing tests. A change to what the exporter sends would not fail here.
+  it('round-trips an interaction-shaped record, stamping the observed time', () => {
     const sent = event({ 'ux.component_chain': ['App', 'Nav'], 'ux.active_ms': 1200 });
     const { events, rejected } = decodeOtlpLogs(
       encodeOtlpLogs([sent], { name: 'rastro-react' }),
