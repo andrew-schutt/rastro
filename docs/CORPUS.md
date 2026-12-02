@@ -621,6 +621,41 @@ Build tooling is still not an input, as in run 2. That is Actual's `bin/package-
 which the review showed touched. The lists name the source and dependencies that go into the
 bundle. Keeping them as they were keeps run 3 comparable with run 2.
 
+*Selected 2026-12-01 by `select.ts --run 3`, recorded before any of these commits was built,
+read or captured.*
+
+**Actual, run 3: 129 eligible.**
+
+| # | Commit | Date |
+|---|---|---|
+| 1 | `945fce10bb4b836d1b696f3baca82afa0ebe4fca` | 2026-10-30 |
+| 2 | `479db6081b4ad4d92524999d92a300b8e2425e91` | 2026-11-03 |
+| 3 | `87616c52beb92539b517f9a71cd609010430d07d` | 2026-11-07 |
+| 4 | `974fd9131737eba0c6288a01e5f9c977b92bc89b` | 2026-11-09 |
+| 5 | `414bfd31978847980a8b6dda74bf6c4e696eee5e` | 2026-11-12 |
+| 6 | `09cf46372a1c0bf638c45aaf0fee2fa0e62fb3e4` | 2026-11-17 |
+| 7 | `4feb430d5b60d946a83088a532ec11e15b9fb38f` | 2026-11-20 |
+| 8 | `6f339adb0fccf1c3e22f191e4989bd1cf9c0c9f5` | 2026-11-22 |
+| 9 | `fde48adab61450623ae9a467c3dc983eafacf04e` | 2026-11-26 |
+| 10 | `567b878139e5e8eda7e78d20e24bccfe00d651a4` | 2026-11-27 |
+
+**react-admin, run 3: 26 eligible.**
+
+| # | Commit | Date |
+|---|---|---|
+| 1 | `c1e1850881f285cbe1b265850d87a2f5262478d6` | 2026-11-01 |
+| 2 | `1ed5b6f72c14ae3247c5760cb1f97682b2ad75dc` | 2026-11-02 |
+| 3 | `68bc3ee3a02400e1c2f24a9fb5e167ffbca08a05` | 2026-11-07 |
+| 4 | `c99aef27f0319c5bde9cf668274d176e6d0bb15c` | 2026-11-09 |
+| 5 | `1dc3d281a3726aacf72dda31bfb78a2d2b3242e2` | 2026-11-13 |
+| 6 | `6bee747dab2e2dac8f9ca200524f20d09274fbec` | 2026-11-17 |
+| 7 | `751e5da79c4ed3848fc56b3ac1888a2838054b2d` | 2026-11-19 |
+| 8 | `7f51779ca14b6943e52c7a06c40e7f7d44ede911` | 2026-11-23 |
+| 9 | `3f588d31ded030c679cb60bafcb8dda0b455d1da` | 2026-11-24 |
+| 10 | `10255afc6a323b8928c1cb8782d991e3c8957750` | 2026-11-24 |
+
+The selection does not yet appear in `manifest.ts`. It goes there before the freeze.
+
 **Run 2's twenty commits are rerun** under run 3's runner, with both builds. Their numbers are
 reported beside run 3's verdict, labelled seen. They judge nothing.
 
