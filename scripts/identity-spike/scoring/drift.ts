@@ -21,18 +21,21 @@ import type { ElementDescription } from '../src/describe.ts';
 
 export const DRIFT_STRATEGY = 'attribute' as const;
 
+/** Run 2 labels `attribute`. Run 3 labels the call-site chain (README, item 15). */
+export type DriftStrategy = typeof DRIFT_STRATEGY | 'call-site';
+
 /** One record per fingerprint on a commit's screens, with every screen it was on. */
-export function driftRecords(screens: ReadonlyMap<string, StateRecord>): DriftRecord[] {
+export function driftRecords(screens: ReadonlyMap<string, StateRecord>, strategy: DriftStrategy = DRIFT_STRATEGY): DriftRecord[] {
   const records = new Map<string, DriftRecord & { routes: string[] }>();
   for (const [screen, record] of screens) {
     for (const element of record.elements) {
-      const fingerprint = element.fingerprints[DRIFT_STRATEGY];
+      const fingerprint = element.fingerprints[strategy];
       const existing = records.get(fingerprint);
       if (existing !== undefined) {
         if (!existing.routes.includes(screen)) existing.routes.push(screen);
         continue;
       }
-      const { role, chain, file, name } = element.parts[DRIFT_STRATEGY];
+      const { role, chain, file, name } = element.parts[strategy];
       records.set(fingerprint, {
         fingerprint,
         routes: [screen],
@@ -60,12 +63,13 @@ export interface WorksheetEntry {
 export function worksheet(
   before: ReadonlyMap<string, StateRecord>,
   after: ReadonlyMap<string, StateRecord>,
+  strategy: DriftStrategy = DRIFT_STRATEGY,
 ): { subjects: WorksheetEntry[]; appeared: WorksheetEntry[] } {
   const entries = (screens: ReadonlyMap<string, StateRecord>, keep: (print: string) => boolean) => {
     const found = new Map<string, WorksheetEntry>();
     for (const [screen, record] of screens) {
       for (const element of record.elements) {
-        const fingerprint = element.fingerprints[DRIFT_STRATEGY];
+        const fingerprint = element.fingerprints[strategy];
         if (!keep(fingerprint)) continue;
         const entry = found.get(fingerprint) ?? { fingerprint, routes: [], descriptions: [] };
         if (!entry.routes.includes(screen)) (entry.routes as string[]).push(screen);
@@ -75,8 +79,8 @@ export function worksheet(
     }
     return [...found.values()].sort((a, b) => (a.fingerprint < b.fingerprint ? -1 : 1));
   };
-  const was = new Set(driftRecords(before).map((r) => r.fingerprint));
-  const now = new Set(driftRecords(after).map((r) => r.fingerprint));
+  const was = new Set(driftRecords(before, strategy).map((r) => r.fingerprint));
+  const now = new Set(driftRecords(after, strategy).map((r) => r.fingerprint));
   return {
     subjects: entries(before, (print) => !now.has(print)),
     appeared: entries(after, (print) => !was.has(print)),
