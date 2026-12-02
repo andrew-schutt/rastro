@@ -165,6 +165,11 @@ describe('accName', () => {
     expect(accName(html('<img alt="Company logo" />'))).toBe('Company logo');
   });
 
+  // Each source alone gives the same answer whatever the order, so only both together pin it.
+  it('prefers title over alt when an element carries both', () => {
+    expect(accName(html('<img title="From title" alt="From alt" />'))).toBe('From title');
+  });
+
   it('returns undefined when the element has no label at all', () => {
     expect(accName(html('<input type="text" />'))).toBeUndefined();
   });
@@ -196,12 +201,33 @@ describe('accName', () => {
   });
 
   describe('name from content', () => {
-    it.each(['button', 'a', 'summary', 'label', 'h2', 'legend'])(
-      'takes text content as the name for <%s>',
-      (tag) => {
-        expect(accName(html(`<${tag}>Save Profile</${tag}>`))).toBe('Save Profile');
-      },
-    );
+    // Written out rather than read from NAME_FROM_CONTENT and ROLES_FROM_CONTENT: iterating the
+    // exported sets would delete an entry's test along with the entry. Dropping any one of these
+    // turns its control's name into nothing, which merges it with every unlabelled sibling.
+    it.each([
+      'button', 'a', 'summary', 'label', 'legend', 'option',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    ])('takes text content as the name for <%s>', (tag) => {
+      expect(accName(html(`<${tag}>Save Profile</${tag}>`))).toBe('Save Profile');
+    });
+
+    // The parser drops these tags outside a table, so each is built in one.
+    it.each(['caption', 'th', 'td'])('takes text content as the name for <%s>', (tag) => {
+      const table = html(
+        tag === 'caption'
+          ? '<table><caption>Save Profile</caption></table>'
+          : `<table><tbody><tr><${tag}>Save Profile</${tag}></tr></tbody></table>`,
+      );
+      expect(accName(table.querySelector(tag)!)).toBe('Save Profile');
+    });
+
+    it.each([
+      'button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'menuitem', 'menuitemcheckbox',
+      'menuitemradio', 'option', 'treeitem', 'heading', 'cell', 'gridcell', 'columnheader',
+      'rowheader', 'tooltip',
+    ])('takes text content as the name for role="%s"', (role) => {
+      expect(accName(html(`<div role="${role}">Save Profile</div>`))).toBe('Save Profile');
+    });
 
     // The container fix: a form's text blob is unstable and not an accessible name.
     it.each(['form', 'div', 'section', 'nav', 'ul'])(
