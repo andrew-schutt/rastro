@@ -128,6 +128,15 @@ Their worksheets (`worksheets.ts`) still read run 2's commits and `as-shipped`. 
 need them pointed at run 3's commits and at `call-site`, before any row is matched or any pair
 labelled.
 
+*Reviewed with the maintainer 2026-12-02, after all 80 captures and before any was scored or
+read.* `run-3.ts` was checked against items 11 to 17 and the rule 1 text. One reading was
+confirmed. Selector path fails rule 2 on an app when it has untouched churn. The candidate then
+beats it on that clause, pending the hand review of those instances, and the four-axis test
+applies only if the review excuses every one. Undetermined churn alone leaves the comparison
+undecided. All 80 captures ran under `b6d2d54`. One (`actual` `3:1` `as-shipped`) records a
+dirty tree: scoring files were uncommitted then, outside the guarded paths, so the guard ran
+and passed.
+
 **One item 17 number cannot be reported.** Caller reach has two shares. The first is elements
 with a `data-rastro-caller` on them or on a DOM ancestor. The frozen runner does not record it
 (`src/page.ts` captures no attribute presence). It is reported as not recorded, and is never
