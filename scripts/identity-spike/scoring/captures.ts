@@ -35,7 +35,11 @@ export function captureDirectory(root: string, app: CorpusApp, commit: CorpusCom
 
 /** Load 1 of one capture, or null when it was never captured (a build that failed, say). */
 export function readCapture(root: string, app: CorpusApp, commit: CorpusCommit, variant: BuildVariant): Capture | null {
-  const dir = captureDirectory(root, app, commit, variant);
+  return readCaptureFrom(captureDirectory(root, app, commit, variant), app, commit, variant);
+}
+
+/** The same, from a directory given whole: run 3's runner writes under `run-3/` (runtime.ts). */
+export function readCaptureFrom(dir: string, app: CorpusApp, commit: CorpusCommit, variant: BuildVariant): Capture | null {
   if (!existsSync(join(dir, 'load-1.json'))) return null;
   const read = <T>(file: string) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as T;
   const meta = read<{ rastro: { frozen?: string | null } }>('capture.json');

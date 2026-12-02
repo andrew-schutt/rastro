@@ -113,6 +113,32 @@ Items 1, 3 to 7, 9 and 10 above apply unchanged. These replace or add to the res
     - Visible-only counts, as item 6.
     - Run 2's twenty commits, rerun, under every heading, labelled seen.
 
+## Scoring run 3
+
+`run-3.ts` scores run 3 from `$RASTRO_CORPUS/run-3/captures/`, under the runner frozen at
+`b6d2d54`. It was written during the run, before any run 3 capture was read, and tested on
+synthetic captures only (`run-3.test.ts`). `report.ts` stays as run 2's.
+
+```bash
+node scripts/identity-spike/scoring/run-3.ts      # rules 1 and 2, forward window judged, reruns seen
+```
+
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending.
+Their worksheets (`worksheets.ts`) still read run 2's commits and `as-shipped`. Items 15 and 16
+need them pointed at run 3's commits and at `call-site`, before any row is matched or any pair
+labelled.
+
+**One item 17 number cannot be reported.** Caller reach has two shares. The first is elements
+with a `data-rastro-caller` on them or on a DOM ancestor. The frozen runner does not record it
+(`src/page.ts` captures no attribute presence). It is reported as not recorded, and is never
+estimated from other fields. The second share, call-site fingerprints that differ from
+`attribute` on the same build, is reported.
+
+| File | What it does |
+|---|---|
+| `sites.ts` | The site referee's two worlds: false merges and split repeats per screen (items 11 to 13) |
+| `run-3.ts` | Run 3's numbers and rule 1 comparisons, with `dominatesInBothWorlds` from `dominance.ts` |
+
 ## Running it
 
 Once every commit is built and captured under the freeze:
