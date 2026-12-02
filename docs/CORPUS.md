@@ -697,3 +697,11 @@ build is void for every strategy, with both pairs it is part of, as for run 2.
 The runner is frozen anew once it is built, and before any run 3 capture, including the
 reruns. `freeze.json` then names that commit. The window's commits are built only after it
 closes.
+
+*Added 2026-12-01: run 2's freeze record is retired, so run 3's runner can be smoke-tested.*
+`freeze.json` named run 2's runner (`452fc46`, recorded above), so the guard refused every build
+once the runner changed. It is removed, which returns the guard to its pre-freeze state, the
+state run 2's own smoke tests ran in: only the exposed commits build (`2:10` for each app), and
+none of run 3's. The smoke builds and captures go under `run-3/` and are not run 3's data. The
+freeze above is then written, and every capture in run 3, the reruns included, is made again
+under it.
