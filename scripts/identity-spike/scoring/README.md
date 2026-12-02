@@ -10,7 +10,8 @@ changes them.
 the fingerprint is judged on them the same way, as a new run under a new freeze, with
 definitions fixed before its numbers are seen. Each run's written report goes in
 [`results/`](results/). **[Run 2](results/run-2.md) is the first scored run: rule 1 failed and
-rule 2 passed.** A candidate designed after seeing run 2 has to be judged on corpus commits that
+rule 2 passed.** **[Run 3](results/run-3.md) judged the call-site chain on a forward window:
+rule 1 failed (it passes on Actual, not on react-admin) and rule 2 passed.** A candidate designed after seeing run 2 has to be judged on corpus commits that
 nobody has seen. The run 2 apps can be reported alongside, labelled as seen. [The run 2 diagnostic](results/run-2-diagnostic.md) is
 seen data too, and every later run discloses it.
 
@@ -158,6 +159,7 @@ estimated from other fields. The second share, call-site fingerprints that diffe
 |---|---|
 | `sites.ts` | The site referee's two worlds: false merges and split repeats per screen (items 11 to 13) |
 | `run-3.ts` | Run 3's numbers and rule 1 comparisons, with `dominatesInBothWorlds` from `dominance.ts` |
+| `run-3-depth.ts` | How the call-site chain differs from `attribute`'s, on seen data; not part of any rule ([results](results/run-3.md)) |
 
 ## Running it
 
