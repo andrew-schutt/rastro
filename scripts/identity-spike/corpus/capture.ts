@@ -3,8 +3,8 @@
 //
 //   node scripts/identity-spike/corpus/capture.ts <actual|react-admin> <run:index|sha> [variant…]
 //
-// Needs the build from build.ts. Writes to $RASTRO_CORPUS/captures/<app>/<nn>-<sha7>/<variant>/
-// (run 3: `r3-<nn>-<sha7>`):
+// Needs the build from build.ts. Writes to $RASTRO_CORPUS/run-3/captures/<app>/<nn>-<sha7>/<variant>/
+// (`r3-<nn>-<sha7>` for run 3's own):
 // load-1.json and load-2.json (every screen's elements and their fingerprints), and
 // rebuild-control.json. Prints counts and verdicts only, never a fingerprint, so a capture can be
 // checked for having worked without its output being read.

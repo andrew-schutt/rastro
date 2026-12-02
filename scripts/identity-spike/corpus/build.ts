@@ -5,7 +5,7 @@
 //
 // The commit is a run and CORPUS.md's index in it (`2:10`, `3:4`) or a sha prefix. The variants
 // are `as-shipped` and `call-site` (manifest.ts), both by default.
-// Builds land in $RASTRO_CORPUS/builds/<app>/<nn>-<sha7>/<variant>/ (run 3: `r3-<nn>-<sha7>`),
+// Builds land in $RASTRO_CORPUS/run-3/builds/<app>/<nn>-<sha7>/<variant>/ (`r3-<nn>-<sha7>` for run 3's own),
 // next to a build.json saying exactly what made them.
 //
 // THIRD-PARTY CODE. This clones the app and runs its own install scripts. It is run by hand,

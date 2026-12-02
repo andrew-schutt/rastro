@@ -141,12 +141,20 @@ export function prepareRunner(app: CorpusApp, commit: CorpusCommit, afterFreeze:
 }
 
 /**
- * `<root>/<kind>/<app>/<nn>-<sha7>/` for run 2's commits, where run 2's results already are, and
- * `r3-<nn>-<sha7>/` for run 3's: the directory every artifact for one commit lives under.
+ * The run this runner makes. Everything it builds or captures goes under `<root>/run-3/`, the
+ * reruns of run 2's commits included, so nothing it writes can replace run 2's record in
+ * `<root>/builds` and `<root>/captures` (build.ts clears its output directory first).
+ */
+export const RUNNER_RUN = 3;
+
+/**
+ * `<root>/run-3/<kind>/<app>/<nn>-<sha7>/` for run 2's commits, rerun, and `r3-<nn>-<sha7>/` for
+ * run 3's own: the directory every artifact for one commit lives under.
  */
 export function commitDirectory(kind: 'builds' | 'captures', app: CorpusApp, commit: CorpusCommit): string {
-  const prefix = commit.run === 2 ? '' : `r${commit.run}-`;
-  return join(corpusRoot(), kind, app.id, `${prefix}${String(commit.index).padStart(2, '0')}-${commit.sha.slice(0, 7)}`);
+  const prefix = commit.run === RUNNER_RUN ? `r${commit.run}-` : '';
+  const name = `${prefix}${String(commit.index).padStart(2, '0')}-${commit.sha.slice(0, 7)}`;
+  return join(corpusRoot(), `run-${RUNNER_RUN}`, kind, app.id, name);
 }
 
 /** `3:4`, as findCommit takes it and logs print it. */

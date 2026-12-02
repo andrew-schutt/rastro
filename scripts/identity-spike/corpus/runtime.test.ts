@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CORPUS, EXPOSED_COMMITS } from './manifest.ts';
-import { AFTER_FREEZE_FLAG, FREEZE_FILE, freezeVerdict, runnerDrift, type Freeze } from './runtime.ts';
+import { captureDirectory } from '../scoring/captures.ts';
+import { AFTER_FREEZE_FLAG, commitDirectory, corpusRoot, FREEZE_FILE, freezeVerdict, runnerDrift, type Freeze } from './runtime.ts';
 
 const actual = CORPUS.actual;
 const exposed = actual.commits.find((commit) => commit.sha === EXPOSED_COMMITS.actual)!;
@@ -36,6 +37,24 @@ describe('freezeVerdict', () => {
     const drift = ['scripts/identity-spike/src/strategies.ts'];
     expect(verdict({ freeze: FREEZE, drift })).toMatch(/differs from the one frozen at fffffff.*strategies\.ts/);
     expect(verdict({ freeze: FREEZE, drift, commit: unexposed, afterFreeze: true })).toMatch(/differs/);
+  });
+});
+
+describe('commitDirectory', () => {
+  it("never writes where run 2's record is: its commits rerun under run-3/", () => {
+    const rerun = commitDirectory('captures', actual, exposed);
+    expect(rerun).toBe(join(corpusRoot(), 'run-3', 'captures', 'actual', '10-e82ea4d'));
+    expect(join(rerun, 'as-shipped')).not.toBe(captureDirectory(corpusRoot(), actual, exposed, 'as-shipped'));
+  });
+
+  it("names run 3's own commits apart from run 2's of the same index", () => {
+    const first = actual.forward[0]!;
+    expect(commitDirectory('builds', actual, first)).toBe(join(corpusRoot(), 'run-3', 'builds', 'actual', `r3-01-${first.sha.slice(0, 7)}`));
+  });
+
+  it("refuses run 3's commits before the freeze: none is exposed", () => {
+    const verdict = freezeVerdict({ app: 'actual', commit: actual.forward[9]!, afterFreeze: false, freeze: null, drift: [] });
+    expect(verdict).toMatch(/commit 3:10 has never been built/);
   });
 });
 
