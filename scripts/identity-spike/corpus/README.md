@@ -45,10 +45,13 @@ separately.
 
 ```bash
 pnpm -r build                                                  # before the freeze, build the plugin first
-node scripts/identity-spike/corpus/build.ts react-admin 10
+node scripts/identity-spike/corpus/build.ts react-admin 2:10
 ```
 
-`<commit>` is `CORPUS.md`'s index or a sha prefix. Clones and builds live in `$RASTRO_CORPUS`,
+The commit is a run and `CORPUS.md`'s index in it (`2:10` is run 2's tenth, `3:4` run 3's
+fourth) or a sha prefix. A bare index is refused: each run numbers its commits from 1, and run
+3's are `manifest.ts`'s `forward`. Run 3's builds and captures go under `r3-<nn>-<sha7>/`, so
+run 2's stay where its results point. Clones and builds live in `$RASTRO_CORPUS`,
 by default `~/rastro-corpus`. A path inside the rastro repo is refused, so no `git add` or pnpm
 workspace glob can ever reach third-party code.
 
@@ -77,7 +80,7 @@ unchanged. The committed lockfile is restored afterwards (`CORPUS.md`, "Run 1 is
 ## Capturing
 
 ```bash
-node scripts/identity-spike/corpus/capture.ts react-admin 10   # needs the build first
+node scripts/identity-spike/corpus/capture.ts react-admin 2:10   # needs the build first
 ```
 
 Each build variant is served on localhost and loaded **twice**, each time in a fresh browser

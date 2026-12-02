@@ -11,12 +11,13 @@
 //
 // - `--run 2` replays run 2's window on the chain ending at the pin, and says whether it
 //   reproduces CORPUS.md's count and commits. Those commits were seen long ago. It is how the
-//   script is checked before it touches anything unseen.
+//   script was checked before it touched anything unseen.
 // - `--run 3 --review` comes first for run 3. It prints the paths the window's commits touch
 //   outside the build inputs, grouped, and no commit. A new build input is recorded from it,
 //   before selection, as CORPUS.md requires.
 // - `--run 3` then selects. It reads the default branch as last fetched, and refuses a fetch
-//   older than the window's close.
+//   older than the window's close. Run on 2026-12-01; it now says whether it reproduces the ten
+//   recorded, as `--run 2` does.
 //
 // Read-only on the clones: git log and git diff, nothing checked out, installed or built.
 import { spawnSync } from 'node:child_process';
@@ -188,10 +189,9 @@ function main(argv: string[]): void {
   }
   selection.selected.forEach((commit, i) => console.log(`  | ${i + 1} | \`${commit.sha}\` | ${commit.committed.slice(0, 10)} |`));
 
-  if (run === 2) {
-    const same = selection.selected.every((commit, i) => commit.sha === app.commits[i]?.sha && commit.committed.slice(0, 10) === app.commits[i]?.date);
-    console.log(`  reproduces CORPUS.md's ten commits: ${same ? 'yes' : 'NO'}`);
-  }
+  const recorded = run === 2 ? app.commits : app.forward;
+  const same = selection.selected.every((commit, i) => commit.sha === recorded[i]?.sha && commit.committed.slice(0, 10) === recorded[i]?.date);
+  console.log(`  reproduces the ten commits CORPUS.md and manifest.ts record for run ${run}: ${same ? 'yes' : 'NO'}`);
 }
 
 if (import.meta.filename === process.argv[1]) {

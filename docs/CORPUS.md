@@ -654,7 +654,9 @@ read or captured.*
 | 9 | `3f588d31ded030c679cb60bafcb8dda0b455d1da` | 2026-11-24 |
 | 10 | `10255afc6a323b8928c1cb8782d991e3c8957750` | 2026-11-24 |
 
-The selection does not yet appear in `manifest.ts`. It goes there before the freeze.
+They are `manifest.ts`'s `forward` lists, held to these tables by `manifest.test.ts`, and the
+runner names them `3:1` to `3:10` (run 2's are `2:1` to `2:10`). None is exposed: until the
+freeze, the runner builds only run 2's exposed commits.
 
 **Run 2's twenty commits are rerun** under run 3's runner, with both builds. Their numbers are
 reported beside run 3's verdict, labelled seen. They judge nothing.

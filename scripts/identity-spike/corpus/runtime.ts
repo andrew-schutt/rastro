@@ -105,10 +105,10 @@ export function freezeVerdict(input: {
   if (commit.sha === EXPOSED_COMMITS[app]) return null;
   if (!afterFreeze) {
     return freeze === null
-      ? `${app} commit ${commit.index} has never been built. Until the runner is frozen, only ` +
+      ? `${app} commit ${commitLabel(commit)} has never been built. Until the runner is frozen, only ` +
           `${EXPOSED_COMMITS[app].slice(0, 7)} may be (manifest.ts, EXPOSED_COMMITS). ` +
           `Pass ${AFTER_FREEZE_FLAG} once it is.`
-      : `${app} commit ${commit.index} is not an exposed commit. The runner is frozen at ` +
+      : `${app} commit ${commitLabel(commit)} is not an exposed commit. The runner is frozen at ` +
           `${freeze.commit.slice(0, 7)}; pass ${AFTER_FREEZE_FLAG} to build or capture it.`;
   }
   if (freeze === null) return `${AFTER_FREEZE_FLAG} was passed, but the runner is not frozen (${FREEZE_FILE} is missing).`;
@@ -140,14 +140,18 @@ export function prepareRunner(app: CorpusApp, commit: CorpusCommit, afterFreeze:
   return freeze;
 }
 
-/** `<root>/<kind>/<app>/<nn>-<sha7>/`, the directory every artifact for one commit lives under. */
+/**
+ * `<root>/<kind>/<app>/<nn>-<sha7>/` for run 2's commits, where run 2's results already are, and
+ * `r3-<nn>-<sha7>/` for run 3's: the directory every artifact for one commit lives under.
+ */
 export function commitDirectory(kind: 'builds' | 'captures', app: CorpusApp, commit: CorpusCommit): string {
-  return join(
-    corpusRoot(),
-    kind,
-    app.id,
-    `${String(commit.index).padStart(2, '0')}-${commit.sha.slice(0, 7)}`,
-  );
+  const prefix = commit.run === 2 ? '' : `r${commit.run}-`;
+  return join(corpusRoot(), kind, app.id, `${prefix}${String(commit.index).padStart(2, '0')}-${commit.sha.slice(0, 7)}`);
+}
+
+/** `3:4`, as findCommit takes it and logs print it. */
+export function commitLabel(commit: CorpusCommit): string {
+  return `${commit.run}:${commit.index}`;
 }
 
 function git(args: string[], cwd: string = REPO_DIR): string {

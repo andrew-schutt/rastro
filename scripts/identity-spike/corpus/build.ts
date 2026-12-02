@@ -1,11 +1,11 @@
 // scripts/identity-spike/corpus/build.ts
 // Build one corpus app at one CORPUS.md commit, with the harness patch, by hand.
 //
-//   node scripts/identity-spike/corpus/build.ts <actual|react-admin> <commit> [variant…]
+//   node scripts/identity-spike/corpus/build.ts <actual|react-admin> <run:index|sha> [variant…]
 //
-// <commit> is CORPUS.md's index (1–10) or a sha prefix. The variants are `as-shipped` and
-// `call-site` (manifest.ts), both by default.
-// Builds land in $RASTRO_CORPUS/builds/<app>/<nn>-<sha7>/<variant>/,
+// The commit is a run and CORPUS.md's index in it (`2:10`, `3:4`) or a sha prefix. The variants
+// are `as-shipped` and `call-site` (manifest.ts), both by default.
+// Builds land in $RASTRO_CORPUS/builds/<app>/<nn>-<sha7>/<variant>/ (run 3: `r3-<nn>-<sha7>`),
 // next to a build.json saying exactly what made them.
 //
 // THIRD-PARTY CODE. This clones the app and runs its own install scripts. It is run by hand,
@@ -47,6 +47,7 @@ import {
   AFTER_FREEZE_FLAG,
   prepareRunner,
   commitDirectory,
+  commitLabel,
   corpusRoot,
   rastroRevision,
   SPIKE_DIR,
@@ -190,6 +191,7 @@ function buildVariant(
     `${JSON.stringify(
       {
         app: app.id,
+        run: commit.run,
         commit: commit.index,
         sha: commit.sha,
         variant,
@@ -250,7 +252,7 @@ function main(argv: string[]): void {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error('usage: build.ts <actual|react-admin> <commit> [as-shipped|call-site…] [--after-freeze]');
+    throw new Error('usage: build.ts <actual|react-admin> <run:index|sha> [as-shipped|call-site…] [--after-freeze]');
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);
@@ -265,7 +267,7 @@ function main(argv: string[]): void {
   const root = corpusRoot();
   mkdirSync(root, { recursive: true });
   const clone = join(root, app.id);
-  console.log(`${app.id} commit ${commit.index} (${commit.sha.slice(0, 7)})`);
+  console.log(`${app.id} commit ${commitLabel(commit)} (${commit.sha.slice(0, 7)})`);
   checkout(app, commit, clone);
   console.log('  installing');
   mkdirSync(join(root, 'logs'), { recursive: true });
