@@ -89,7 +89,9 @@ by route, not by menu position.
 ### react-admin demo
 
 Build inputs: `examples/demo`, `packages` (Vite aliases every react-admin package to its
-`src/`, so the demo is built from library source), `yarn.lock`, and the root `package.json`.
+`src/`, so the demo is built from library source), `examples/data-generator` (aliased the same
+way; added 2026-12-01, see run 3's "The commits", and it changes none of run 2's selection),
+`yarn.lock`, and the root `package.json`.
 
 Window `2026-09-30T09:10:21+02:00` → the pin. **29 eligible.**
 
@@ -603,6 +605,21 @@ counts (132 and 29) and all twenty commits. Three details it fixes, which the ru
   commit; then any new build input, recorded here; then selection, recorded here with its
   count; then the freeze. The commits go into `manifest.ts`, which the freeze guard covers, so
   selection cannot come after the freeze.
+
+*Added 2026-12-01: the review, and one new build input, before selection.* Both clones were
+fetched on 2026-12-01. The review listed 196 commits in Actual's window and 35 in
+react-admin's. One path it showed is an input the lists had missed: the demo's
+`vite.config.ts` aliases `data-generator-retail` to `examples/data-generator/src`, the same way
+it aliases `packages`, so that source is compiled into the demo. That alias is already there at
+the pin, so run 2's list missed it too. It changes none of run 2's selection: the one commit in
+run 2's window that touches `examples/data-generator` (`e97dfcc8`) also touches `packages`, and
+the script still reproduces all twenty commits. `examples/data-generator` is added to
+react-admin's list above.
+
+Build tooling is still not an input, as in run 2. That is Actual's `bin/package-browser`,
+`lage.config.js`, the yarn release (`.yarnrc.yml`, `.yarn`) and the root `tsconfig.json`, all of
+which the review showed touched. The lists name the source and dependencies that go into the
+bundle. Keeping them as they were keeps run 3 comparable with run 2.
 
 **Run 2's twenty commits are rerun** under run 3's runner, with both builds. Their numbers are
 reported beside run 3's verdict, labelled seen. They judge nothing.

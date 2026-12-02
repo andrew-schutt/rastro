@@ -171,7 +171,7 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
       },
       { index: 10, sha: '61acd3f62174b9c2d3c1aa5856c7411d7713aaab', date: '2026-10-25' },
     ],
-    buildInputs: ['examples/demo', 'packages', 'yarn.lock', 'package.json'],
+    buildInputs: ['examples/demo', 'packages', 'examples/data-generator', 'yarn.lock', 'package.json'],
     buildDirectory: 'examples/demo',
     build: {
       env: { REACT_APP_DATA_PROVIDER: 'rest', NODE_ENV: 'production' },
