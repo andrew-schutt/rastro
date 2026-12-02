@@ -187,7 +187,10 @@ describe('accName', () => {
   });
 
   it('redacts BEFORE truncating, so an email cannot survive by being cut in half', () => {
-    const long = `${'a'.repeat(MAX_NAME_LENGTH - 5)} someone@example.com`;
+    const long = `${'a'.repeat(MAX_NAME_LENGTH - 15)} someone@example.com`;
+    // The cut must land after the `@`, or the wrong order passes too: truncating first leaves
+    // `someone@exampl`, which the email pattern no longer matches, and so it leaks.
+    expect(long.slice(0, MAX_NAME_LENGTH)).toContain('someone@');
 
     expect(accName(html(`<button>${long}</button>`))).not.toContain('someone@');
   });
