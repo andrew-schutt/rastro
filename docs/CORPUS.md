@@ -705,3 +705,12 @@ state run 2's own smoke tests ran in: only the exposed commits build (`2:10` for
 none of run 3's. The smoke builds and captures go under `run-3/` and are not run 3's data. The
 freeze above is then written, and every capture in run 3, the reruns included, is made again
 under it.
+
+**Frozen 2026-12-02, at rastro commit `b6d2d54ca2460f34f45a28b999da5e50e6992897`**, recorded in
+`scripts/identity-spike/corpus/freeze.json`. The full check passed at that commit. Before it,
+only the smoke builds and captures of `2:10` (both apps, `call-site`) were made. Both passed the
+rebuild control, and they are not run 3's data. Run 3 is forty builds per app, all made and
+captured from this runner: twenty commits, each built `as-shipped` and `call-site`. Ten are run
+3's (`3:1` to `3:10`, scored), and ten are run 2's (`2:1` to `2:10`, rerun, labelled seen). Run 3's
+scoring is written after this freeze and before any of those captures is read. It reads the
+definitions in `VALIDATION-PLAN.md` §3.2, "Run 3", and cannot change what the runner captured.
