@@ -49,11 +49,16 @@ node scripts/identity-spike/corpus/build.ts react-admin 2:10
 ```
 
 The commit is a run and `CORPUS.md`'s index in it (`2:10` is run 2's tenth, `3:4` run 3's
-fourth) or a sha prefix. A bare index is refused: each run numbers its commits from 1, and run
-3's are `manifest.ts`'s `forward`. Everything run 3's runner builds or captures goes under
-`run-3/` (`runtime.ts`, `RUNNER_RUN`), run 2's reruns included, with run 3's own commits named
-`r3-<nn>-<sha7>/`. `build.ts` clears its output first, so without this a rerun would replace run
-2's record in `builds/` and `captures/`, which the run 2 scoring still reads.
+fourth, `4:0` run 4's pin) or a sha prefix. A bare index is refused: each run numbers its commits
+from 1, and run 3's are `manifest.ts`'s `forward`. Everything run 4's runner builds or captures
+goes under `run-4/` (`runtime.ts`, `RUNNER_RUN`), run 3's reruns included, every commit named
+`r<run>-<nn>-<sha7>/`. `build.ts` clears its output first, so without this a rerun would replace
+an earlier run's record. Run 3's record stays under `run-3/`, where run 3's scoring reads it
+(`commitDirectory(…, 3)`), with run 2's reruns there named `<nn>-<sha7>/`.
+
+The apps are Actual and react-admin (yarn) and, from run 4, Excalidraw (pnpm,
+`manifest.ts`'s `packageManager`). Excalidraw has one route, so its screens are states its driver
+reaches from a fresh canvas, clearing the origin's storage first (`apps.ts`).
 
 Clones and builds live in `$RASTRO_CORPUS`, by default `~/rastro-corpus`. A path inside the rastro repo is refused, so no `git add` or pnpm
 workspace glob can ever reach third-party code.

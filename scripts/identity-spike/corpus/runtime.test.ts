@@ -11,7 +11,8 @@ import { captureDirectory } from '../scoring/captures.ts';
 import { AFTER_FREEZE_FLAG, commitDirectory, corpusRoot, FREEZE_FILE, freezeVerdict, runnerDrift, type Freeze } from './runtime.ts';
 
 const actual = CORPUS.actual;
-const exposed = actual.commits.find((commit) => commit.sha === EXPOSED_COMMITS.actual)!;
+const exposed = actual.run4Pin;
+expect(exposed.sha).toBe(EXPOSED_COMMITS.actual);
 const unexposed = actual.commits[0]!;
 const FREEZE: Freeze = { commit: 'f'.repeat(40), frozen: '2026-11-17' };
 
@@ -41,20 +42,25 @@ describe('freezeVerdict', () => {
 });
 
 describe('commitDirectory', () => {
-  it("never writes where run 2's record is: its commits rerun under run-3/", () => {
-    const rerun = commitDirectory('captures', actual, exposed);
+  it("still finds run 3's record where run 3 wrote it, run 2's reruns without a prefix", () => {
+    const tenth = actual.commits[9]!;
+    const rerun = commitDirectory('captures', actual, tenth, 3);
     expect(rerun).toBe(join(corpusRoot(), 'run-3', 'captures', 'actual', '10-e82ea4d'));
-    expect(join(rerun, 'as-shipped')).not.toBe(captureDirectory(corpusRoot(), actual, exposed, 'as-shipped'));
-  });
-
-  it("names run 3's own commits apart from run 2's of the same index", () => {
+    expect(join(rerun, 'as-shipped')).not.toBe(captureDirectory(corpusRoot(), actual, tenth, 'as-shipped'));
     const first = actual.forward[0]!;
-    expect(commitDirectory('builds', actual, first)).toBe(join(corpusRoot(), 'run-3', 'builds', 'actual', `r3-01-${first.sha.slice(0, 7)}`));
+    expect(commitDirectory('builds', actual, first, 3)).toBe(join(corpusRoot(), 'run-3', 'builds', 'actual', `r3-01-${first.sha.slice(0, 7)}`));
   });
 
-  it("refuses run 3's commits before the freeze: none is exposed", () => {
+  it("writes run 4 under run-4/, never where run 3's record is, every commit named by its run", () => {
+    const first = actual.forward[0]!;
+    expect(commitDirectory('builds', actual, first)).toBe(join(corpusRoot(), 'run-4', 'builds', 'actual', `r3-01-${first.sha.slice(0, 7)}`));
+    expect(commitDirectory('captures', actual, exposed)).toBe(join(corpusRoot(), 'run-4', 'captures', 'actual', 'r4-00-10a8b34'));
+  });
+
+  it("refuses run 3's commits before the freeze: only run 4's pin is exposed", () => {
     const verdict = freezeVerdict({ app: 'actual', commit: actual.forward[9]!, afterFreeze: false, freeze: null, drift: [] });
     expect(verdict).toMatch(/commit 3:10 has never been built/);
+    expect(freezeVerdict({ app: 'excalidraw', commit: CORPUS.excalidraw.run4Pin, afterFreeze: false, freeze: null, drift: [] })).toBeNull();
   });
 });
 
