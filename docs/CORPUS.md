@@ -714,3 +714,103 @@ captured from this runner: twenty commits, each built `as-shipped` and `call-sit
 3's (`3:1` to `3:10`, scored), and ten are run 2's (`2:1` to `2:10`, rerun, labelled seen). Run 3's
 scoring is written after this freeze and before any of those captures is read. It reads the
 definitions in `VALIDATION-PLAN.md` §3.2, "Run 3", and cannot change what the runner captured.
+
+## Run 4, pre-registered 2026-12-09, before any of its numbers
+
+What run 4 runs on. Its rules are in [`VALIDATION-PLAN.md`](VALIDATION-PLAN.md) §3.2, "Run 4".
+Everything above still holds unless this section replaces it, and **any change after a run 4
+number is seen makes a different run.**
+
+**What had been seen.** Everything run 4's section of the plan lists. In this file's terms:
+all of runs 2 and 3, on their forty commits. Each pin below was fetched on 2026-12-09, and only
+its SHA and committer date were read. No commit after any pin has been listed, read or built.
+For Excalidraw, the root and app `package.json` and the app's `vite.config.mts` were read at
+the pin, from a clone without blobs. Nothing was installed or run.
+
+### Three apps
+
+| App | Role in run 4 |
+|---|---|
+| Actual | judged on every rule, as in run 3 |
+| react-admin demo | judged on rules 1 and 2, with selector path reported and not judged (the plan says why) |
+| Excalidraw | judged as Actual is, **if it passes its build check** (below) |
+
+React-admin's own source almost never changes. Three of its 196 first-parent commits from
+2026-05-01 to 2026-11-29 touched `examples/demo/src`, read from the clone on 2026-12-09. Its
+eligible commits are library changes, which is why a window shows one interface. Excalidraw was
+the reserve app, never checked. It was chosen here because its interface changes: 179 of
+216 first-parent commits from 2026-05-01 to its pin touched `packages/excalidraw`, the source
+its UI is built from.
+
+### The commits: a new forward window
+
+**The rule from run 3's forward window is applied to the 30 days after each new pin**,
+unchanged in every other respect: the same first-parent chain, build inputs, 10 eligible
+commits spaced evenly by index, and 9 pairs per app. The order is unchanged:
+1. `select.ts --review` lists paths touched outside the build inputs.
+2. Any new build input is recorded here.
+3. The commits are selected and recorded here, with their count.
+4. The runner is frozen.
+
+| App | Pin (fetched 2026-12-09) | Committer date | Window, after the pin, up to and including |
+|---|---|---|---|
+| Actual | `10a8b3486f73d46021ffda6a24bd581c5e70a8d5` | `2026-12-09T20:08:46Z` | `2027-01-08T20:08:46Z` |
+| react-admin | `89b514dc6ff6fedf1c4e5e2ce8e54bf59745653a` | `2026-12-07T16:40:54+01:00` | `2027-01-06T16:40:54+01:00` |
+| Excalidraw | `02fbf77ded170d9405ca7c4b94f30c4652d8278a` | `2026-12-09T18:36:47+01:00` | `2027-01-08T18:36:47+01:00` |
+
+The pins are not in the window, and they are the exposed commits. Before the freeze, only they
+are built, to smoke-test the runner. Each app's chain is read from its default branch as fetched
+after its window closes. Fewer than 10 eligible commits in a window widens it in 30-day steps,
+as before, and the run waits.
+
+**Run 3's forward commits are rerun** (`3:1` to `3:10`, Actual and react-admin), with both
+builds, and reported labelled seen. Run 4's own are named `4:1` to `4:10`.
+
+### Excalidraw's admission, before its window closes
+
+Excalidraw is judged only if all of the following are done and recorded here as an amendment,
+before its window closes and before the runner is frozen:
+- **A build check.** Built by hand, locally, never in CI, at the pin, as both corpus apps were
+  checked on 2026-10-30. It must build with `babel-plugin-rastro`, the marks, the sites and the
+  caller plugin. The configuration read suggests it can: the app uses `@vitejs/plugin-react`
+  3.1.0, which runs Babel, and React 19.
+- **Its own source**, and so the plugins' scope. The app compiles its workspace packages from
+  their source (`resolve.conditions: ["excalidraw-source"]`). They are Excalidraw's own code,
+  as Actual's `packages/*` are Actual's, so the proposal is `excalidraw-app` and every package
+  under `packages/` that the app ships. The check confirms the exact paths.
+- **Its build inputs**, listed as for the others.
+- **Run conditions that reach only the local server.** The app has analytics, error reporting,
+  collaboration, a service worker and font loading, any of which can reach the network or vary
+  between loads. Each is switched off or served locally, and the rebuild control must pass at
+  the pin. Run 1 was voided by one such request (above).
+- **Screens, and one rule 3 flow of about 20 elements**, listed from source at the pin and
+  described by screen, role and visible label, as for the other two apps. Most of Excalidraw is
+  a canvas. The flow is chosen from what capture can see, and what it cannot see is reported.
+
+If any of it cannot be done, Excalidraw is dropped, and that is recorded here with why. Run 4
+then runs on Actual and react-admin, as the plan says.
+
+### Builds: two per commit, as in run 3
+
+| Build | Plugins, in the app's own source | Measures |
+|---|---|---|
+| `as-shipped` | `babel-plugin-rastro`, the marks, the sites | role + name, selector path, `attribute`, A |
+| `call-site` | the same, then the caller plugin | B |
+
+The runner records, per element, whether a `data-rastro-caller` is on it or on a DOM ancestor,
+which run 3's could not.
+
+### Unchanged, restated so nothing is assumed
+
+- **Screens and flows** for Actual and react-admin are run 3's. A screen or flow state absent at
+  a window commit is reported absent, never replaced.
+- **Run conditions** are run 3's, the clock included (`2026-10-30T12:00:00Z`), so the seen
+  reruns stay comparable. Excalidraw uses the same clock.
+- **The browser** stays Chrome `157.0.8103.79`, from the Chrome for Testing copy at
+  `~/rastro-corpus/chrome-157.0.8103.79/`.
+
+### The freeze
+
+The runner is frozen anew once it is built and Excalidraw is admitted or dropped, before any run
+4 capture, the reruns included. Run 3's freeze record (`b6d2d54`) is retired first, as run 2's
+was, so the runner can be smoke-tested at the pins.

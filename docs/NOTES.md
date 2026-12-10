@@ -295,9 +295,11 @@ did. They change nothing above.
   vanished fingerprints. All 34 come from two edits, and the fingerprint is one that does not
   ship, so it is weak support for `IDENTITY-RESOLUTION.md`, not a pass to build on.
 
-Open, and the maintainer's to settle before the next pre-registration: how a candidate holds
-depth equal across unstamped library elements and runs of repeated names, and whether
-react-admin's commits or screens should be chosen so that the interface changes. The report is
+Both questions this left open were settled in run 4's pre-registration (2026-12-09,
+VALIDATION-PLAN §3.2, "Run 4"). Depth is held equal by dropping run 3's plain-name rule, so the
+qualified chain's names are the deep chain's. React-admin is kept for merges and split repeats,
+with selector path reported there and not judged, and Excalidraw is added for an interface that
+changes. The report is
 `scripts/identity-spike/scoring/results/run-3.md`.
 
 **Host-only stamping is blind on both corpus apps (2026-11-19, diagnosed on run 2's seen data).**

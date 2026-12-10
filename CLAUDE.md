@@ -64,9 +64,11 @@ judged a call-site chain on ten forward commits per app. The chain passes rule 1
 fails it on react-admin. The report is `scoring/results/run-3.md`. Read its two limits before
 designing anything: the candidate mostly measured a deeper chain, not the caller, and
 react-admin's screens did not change across the window. The fingerprint is still `attribute`
-and the plugin is still host-only. **Nothing is pre-registered for a run 4.** The next
-candidate, its rule 1 and its commits are fixed with the maintainer before any number
-(`VALIDATION-PLAN.md` §3.2, run 3's outcome). Rules 3 and 4 were scored
+and the plugin is still host-only. **Run 4 is pre-registered (2026-12-09,
+`VALIDATION-PLAN.md` §3.2, "Run 4"; `CORPUS.md`, "Run 4")**. It runs two candidates that split
+run 3's confound: a deeper `attribute` chain (cap 8), and the same chain qualified by call
+site. It adds Excalidraw, if Excalidraw passes a build check, and judges react-admin without
+selector path. The window closes 2027-01-08. Its runner is not built or frozen yet. Rules 3 and 4 were scored
 on 2026-12-09 from an agent's hand steps (`scoring/run-3-hand.ts`): rule 3 fails on Actual, and
 rule 4's resolution proposer dominates there. Selector path's hand review is still open. None
 of these can change run 3's verdict.

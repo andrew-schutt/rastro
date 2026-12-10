@@ -536,7 +536,101 @@ both (agreed with the maintainer that day, before any rule 3 number).
   and 11 abstentions on 34 vanished fingerprints, all from two edits. On react-admin nothing
   vanished, so (d) is unanswered there.
  The next candidate, its rule 1 and the commits it is judged on are pre-registered with the
-maintainer before any of its numbers, as run 3's were. Nothing is pre-registered yet.
+maintainer before any of its numbers, as run 3's were. *Run 4 is pre-registered below.*
+
+#### Run 4, pre-registered 2026-12-09, before any of its numbers
+
+Agreed with the maintainer on 2026-12-09. The inputs (apps, pins, windows, builds) are in
+[`CORPUS.md`](CORPUS.md), "Run 4". The scoring definitions run 3 added
+([`scoring/README.md`](../scripts/identity-spike/scoring/README.md), items 11 to 20) carry over
+unchanged unless this section replaces them. **Any change after a run 4 number is seen makes a
+different run, reported separately.**
+
+**What had been seen.** All of runs 2 and 3: their numbers, diagnostics, hand steps and the rule
+3 and 4 scores. On run 3's data, after its verdict:
+- the mechanisms behind selector path's 466 untouched instances on Actual, which are a theme
+  colour change and React `useId` renumbering;
+- the count of react-admin commits touching `examples/demo/src` (3 of 196 first-parent commits,
+  2026-05-01 to 2026-11-29).
+
+For Excalidraw, only its build configuration at the pin was read. Nothing was installed, built
+or captured. For every app, the pin's own SHA and committer date were read, and no later commit
+has been listed.
+
+**What run 3 left, and what run 4 tests.** Run 3 showed that a deeper chain merges less. It could
+not show that the caller adds anything, because the call-site chain was deeper than `attribute`'s
+for most elements. Run 4 separates the two with two candidates, each read through the same walk:
+- **A, the deep chain:** `attributeChain` with the cap raised from 4 to 8. Nothing else changes:
+  the walk, `NOISE` and the collapsing of consecutive repeats are as shipped. If A ships, it
+  ships as a constant (`MAX_CHAIN_DEPTH`).
+- **B, the qualified chain:** A's chain with each name qualified by its call site, as run 3's
+  call-site chain qualifies it (`caller:component`), at the same cap of 8. It drops run 3's
+  plain-name rule: an element with a caller stamp and no component stamp adds nothing, as
+  `attribute` sees nothing there. Every other run 3 rule for qualifying a run holds. So **B's
+  chain with its qualifiers removed is A's chain, element for element**, and a test enforces
+  that. Comparing B with A compares the caller alone.
+
+The fingerprint for each is its chain, role and accessible name, composed as `fingerprint()`
+composes them. Both live in `scripts/identity-spike/` until one passes. B reads the `call-site`
+build. A reads `as-shipped`, as `attribute` does.
+
+*The cap of 8 is a design parameter, not a measurement.* It doubles the shipped cap, and it was
+chosen without a corpus number. A deeper chain is expected to merge less and split more on
+edits higher in the tree. Rule 1's false splits (c) are where that cost shows, so the cap is
+judged, not assumed. Any other cap is a different candidate. How many elements reach the cap
+under each candidate is reported.
+
+**The referee: by JSX site, in two worlds, unchanged from run 3.**
+
+**Rule 1, per candidate and per app.** Domination over run 3's four axes, decided only when
+both worlds agree. The baselines are run 3's: `attribute` (cap 4, shipped), role + name, and
+selector path.
+- **On Actual and Excalidraw**, as in run 3. The candidate must dominate `attribute` on all
+  four axes, and dominate role + name on (a), (b) and (d). It must also beat selector path:
+  through selector path failing rule 2 on that app, or otherwise by the four-axis test.
+- **On react-admin**, the same against `attribute` and role + name. Against selector path the
+  comparison is reported and not judged. *This is the one change in run 4 that favours the
+  candidates, it was made after seeing run 3's numbers, and it is recorded as such.* The
+  reason: react-admin's own source almost never changes, so a window shows one interface.
+  On one interface selector path cannot churn, and it never merges by construction. The
+  comparison then measures merges alone, which selector path wins whatever the candidate is.
+  What the comparison is for, whether the project's bet against selector paths holds, needs
+  an interface that changes, and Actual and Excalidraw are judged on it. React-admin is kept
+  for merges and split repeats, where it is informative.
+
+**Rule 2, unchanged, on each app**, for each candidate.
+
+**Rules 3 and 4 are judged on each candidate that passes rules 1 and 2 on every app**, from the
+forward window, as for run 3: rule 3 by the site referee in both worlds (item 18), and rule 4's
+blind labels made before any proposer runs. A candidate that fails rule 1 or 2 is not taken
+through the hand steps.
+
+**What the outcome decides.**
+- *Neither passes rules 1 and 2 on every app:* neither ships, and the redesign continues.
+- *Only A passes:* A replaces `attribute`. The cap becomes 8, a fingerprint change that splits
+  every stored identity once, recorded as a conventions version.
+- *Only B passes:* B replaces `attribute`, which reverses the plugin's host-only rule, as run 3
+  pre-registered for its candidate.
+- *Both pass:* B ships only if it dominates A in both worlds on every judged app. Otherwise A
+  ships. It is simpler, and a caller that does not beat the depth it rides on has not earned
+  the plugin's reversal.
+- As in run 3, rules 1 and 2 decide what ships. Rules 3 and 4 are scored and reported. Whether
+  §3.2 has then passed as a gate is not settled here: run 3's text did not say, and it is
+  decided with the maintainer if a candidate gets that far.
+
+**Judged on the forward window only.** Run 3's forward commits (`3:1` to `3:10`, both apps) are
+rerun and reported, labelled seen, and decide nothing.
+
+**Reported, not judged:**
+- B against A, per app and axis.
+- `attribute` against both baselines, on the new window.
+- The share of elements whose chain reaches the cap of 8, under A and B.
+- Selector path against each candidate on react-admin.
+- What run 3 reported: cross-build differences, and caller reach, which run 4's runner
+  records (run 3's could not).
+
+**If Excalidraw fails its build check** (`CORPUS.md`, "Run 4"), run 4 goes ahead on Actual and
+react-admin. Selector path is then judged on Actual alone, and the report says so.
 
 ---
 
