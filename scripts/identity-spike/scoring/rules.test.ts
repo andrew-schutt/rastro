@@ -68,6 +68,18 @@ describe('rule 4', () => {
     expect(JSON.stringify(sheet)).not.toMatch(/candidate|abstain|propos/);
   });
 
+  it('labels the strategy it is given: run 3 labels the call-site chain, not attribute', () => {
+    const withCallSite = (print: string, callSite: string): CapturedElement => {
+      const element = el(print);
+      return { ...element, fingerprints: { ...element.fingerprints, 'call-site': callSite } };
+    };
+    const before = screens(['/a', [withCallSite('same', 'cs-old')]]);
+    const after = screens(['/a', [withCallSite('same', 'cs-new')]]);
+    expect(worksheet(before, after).subjects).toEqual([]);
+    expect(worksheet(before, after, 'call-site').subjects.map((s) => s.fingerprint)).toEqual(['cs-old']);
+    expect(driftRecords(after, 'call-site').map((r) => r.fingerprint)).toEqual(['cs-new']);
+  });
+
   it('refuses to run any proposer while a subject is unlabelled', () => {
     const before = driftRecords(screens(['/a', [el('old')]]));
     const after = driftRecords(screens(['/a', [el('new')]]));

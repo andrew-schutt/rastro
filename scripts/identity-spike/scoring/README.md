@@ -10,7 +10,8 @@ changes them.
 the fingerprint is judged on them the same way, as a new run under a new freeze, with
 definitions fixed before its numbers are seen. Each run's written report goes in
 [`results/`](results/). **[Run 2](results/run-2.md) is the first scored run: rule 1 failed and
-rule 2 passed.** A candidate designed after seeing run 2 has to be judged on corpus commits that
+rule 2 passed.** **[Run 3](results/run-3.md) judged the call-site chain on a forward window:
+rule 1 failed (it passes on Actual, not on react-admin) and rule 2 passed.** A candidate designed after seeing run 2 has to be judged on corpus commits that
 nobody has seen. The run 2 apps can be reported alongside, labelled as seen. [The run 2 diagnostic](results/run-2-diagnostic.md) is
 seen data too, and every later run discloses it.
 
@@ -113,14 +114,61 @@ Items 1, 3 to 7, 9 and 10 above apply unchanged. These replace or add to the res
     - Visible-only counts, as item 6.
     - Run 2's twenty commits, rerun, under every heading, labelled seen.
 
+## Scoring run 3
+
+`run-3.ts` scores run 3 from `$RASTRO_CORPUS/run-3/captures/`, under the runner frozen at
+`b6d2d54`. It was written during the run, before any run 3 capture was read, and tested on
+synthetic captures only (`run-3.test.ts`). `report.ts` stays as run 2's.
+
+```bash
+node scripts/identity-spike/scoring/run-3.ts      # rules 1 and 2, forward window judged, reruns seen
+```
+
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending.
+
+Their worksheets name the run. Run 3's read the forward window only, from the `call-site` build,
+and rule 4's label the call-site chain (items 14 to 16). They read only captures from the frozen
+runner. *Pointed at run 3 on 2026-12-02, after rules 1 and 2 were scored and before any row was
+matched or any pair labelled.*
+
+```bash
+node scripts/identity-spike/scoring/worksheets.ts rule3 actual 3   # sheet for matching rows at 3:10
+node scripts/identity-spike/scoring/worksheets.ts rule4 actual 3   # one sheet per forward pair, to label blind
+```
+
+Sheets go to `$RASTRO_CORPUS/run-3/worksheets/<app>/`. Answers go in `matches/run-3/<app>.json`
+and `labels/run-3/<app>.json`, in the formats below, keyed by the window's commit index (`"10"`,
+`"1-2"`). Run 2's answer files keep their paths.
+
+*Reviewed with the maintainer 2026-12-02, after all 80 captures and before any was scored or
+read.* `run-3.ts` was checked against items 11 to 17 and the rule 1 text. One reading was
+confirmed. Selector path fails rule 2 on an app when it has untouched churn. The candidate then
+beats it on that clause, pending the hand review of those instances, and the four-axis test
+applies only if the review excuses every one. Undetermined churn alone leaves the comparison
+undecided. All 80 captures ran under `b6d2d54`. One (`actual` `3:1` `as-shipped`) records a
+dirty tree: scoring files were uncommitted then, outside the guarded paths, so the guard ran
+and passed.
+
+**One item 17 number cannot be reported.** Caller reach has two shares. The first is elements
+with a `data-rastro-caller` on them or on a DOM ancestor. The frozen runner does not record it
+(`src/page.ts` captures no attribute presence). It is reported as not recorded, and is never
+estimated from other fields. The second share, call-site fingerprints that differ from
+`attribute` on the same build, is reported.
+
+| File | What it does |
+|---|---|
+| `sites.ts` | The site referee's two worlds: false merges and split repeats per screen (items 11 to 13) |
+| `run-3.ts` | Run 3's numbers and rule 1 comparisons, with `dominatesInBothWorlds` from `dominance.ts` |
+| `run-3-depth.ts` | How the call-site chain differs from `attribute`'s, on seen data; not part of any rule ([results](results/run-3.md)) |
+
 ## Running it
 
 Once every commit is built and captured under the freeze:
 
 ```bash
 node scripts/identity-spike/scoring/report.ts                     # rules 1 and 2; 3 and 4 once their inputs exist
-node scripts/identity-spike/scoring/worksheets.ts rule3 actual    # sheet for matching rows at commit 10
-node scripts/identity-spike/scoring/worksheets.ts rule4 actual    # one sheet per pair, to label blind
+node scripts/identity-spike/scoring/worksheets.ts rule3 actual 2  # sheet for matching rows at commit 10
+node scripts/identity-spike/scoring/worksheets.ts rule4 actual 2  # one sheet per pair, to label blind
 ```
 
 Reports go to `$RASTRO_CORPUS/scores/<timestamp>/`, worksheets to `$RASTRO_CORPUS/worksheets/`.

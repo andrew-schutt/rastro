@@ -32,7 +32,7 @@ emitted as OpenTelemetry Events. Open source, pre-alpha, one maintainer.
 intended; NOTES records what shipped, every deviation and why. Where they disagree about the
 code, NOTES is right. Trust it over your own reading of the design, and over assumptions.
 
-## State, as of 2026-11-20
+## State, as of 2026-12-09
 
 **Active again since 2026-10-29, on §3.2 (the identity spike).** Work had paused on
 2026-09-02.
@@ -57,9 +57,17 @@ is judged on them as a new run, under a new freeze (`corpus/freeze.json`), with 
 fixed before its numbers are seen, on commits nobody has seen. Rules 3 and 4 await their hand
 steps, and their worksheets exist. A diagnostic on run 2's seen data (2026-11-19,
 `scoring/results/run-2-diagnostic.md`) found host-only stamping blind on both apps. The referee
-now judges by JSX site (`src/site-referee.ts`). **Run 3 is pre-registered (2026-11-20,
-`VALIDATION-PLAN.md` §3.2, "Run 3")**: a call-site chain, judged on a forward window of commits
-that closes 2026-11-29. Its runner is not built or frozen yet.
+now judges by JSX site (`src/site-referee.ts`).
+
+**Run 3 failed rule 1 and passed rule 2 (2026-12-02), so its candidate does not ship.** It
+judged a call-site chain on ten forward commits per app. The chain passes rule 1 on Actual and
+fails it on react-admin. The report is `scoring/results/run-3.md`. Read its two limits before
+designing anything: the candidate mostly measured a deeper chain, not the caller, and
+react-admin's screens did not change across the window. The fingerprint is still `attribute`
+and the plugin is still host-only. **Nothing is pre-registered for a run 4.** The next
+candidate, its rule 1 and its commits are fixed with the maintainer before any number
+(`VALIDATION-PLAN.md` §3.2, run 3's outcome). Run 3's worksheets for rules 3 and 4 and one hand
+review are open, and none can change its verdict.
 
 Identity derives from build-time DOM attributes stamped by `babel-plugin-rastro`, so it
 survives minification: the stamped component chain, role and accessible name. **Since

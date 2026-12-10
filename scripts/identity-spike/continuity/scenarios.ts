@@ -21,6 +21,12 @@
 // classes and sibling position, so it moves when markup does, whatever the components are
 // called. Their expectations were written before their first run, like the rest.
 //
+// `call-site` (run 3's candidate) reads what `attribute` reads, with each name qualified by the
+// caller stamp on any host element a component spreads its props onto. Nothing in the base app
+// spreads props, so in every scenario but the two `spread-*` ones its expectations are
+// `attribute`'s, for that reason. `spread-primitive` makes an app primitive spread, and
+// `spread-library` a library component: the two ways a caller stamp reaches the DOM.
+//
 // Run 2 measured three more strategies: the fiber walk, the attribute chain with its file, and
 // the marked fiber walk. They were cut after it (docs/NOTES.md), with their expectations. Three
 // scenarios below existed to show what only they could see (a moved file, a renamed composer, a
@@ -56,6 +62,7 @@ const everywhere = (elements: string[]): Record<Strategy, string[]> => ({
   attribute: elements,
   'role+name': elements,
   'selector-path': elements,
+  'call-site': elements,
 });
 
 const ALL = ['cancel', 'email', 'nav-help', 'nav-home', 'page-docs', 'pick-theme', 'pref-dark', 'save'];
@@ -109,6 +116,8 @@ export const SCENARIOS: Scenario[] = [
       // four. save and cancel already fill four below ProfilePanel. pick-theme's only stamps
       // are SettingsPage and App, so Layout enters too.
       attribute: ['email', 'page-docs', 'pick-theme', 'pref-dark'],
+      // No caller stamp reaches the DOM, so the chains are attribute's.
+      'call-site': ['email', 'page-docs', 'pick-theme', 'pref-dark'],
       'role+name': [],
       // A new <div class="layout"> sits above <section>, so everything SettingsPage renders
       // gets a new ancestor. The nav links are beside it, and keep their path.
@@ -187,5 +196,42 @@ export const SCENARIOS: Scenario[] = [
     }),
     // Churn here would be on a component nobody in the app touched, which rule 2 requires to be zero.
     changes: everywhere([]),
+  },
+  {
+    name: 'spread-primitive',
+    description:
+      'Make the Row primitive spread unknown props onto its <div>. The caller stamp on <Row> ' +
+      'then reaches the DOM, and the call-site chain sees PreferenceRow, which writes no host element.',
+    edit: edit((f) => {
+      replace(f, 'src/ui/primitives.tsx', 'export function Row({ children }: { children: ReactNode })', 'export function Row({ children, ...rest }: { children: ReactNode })');
+      replace(f, 'src/ui/primitives.tsx', '<div className="row">', '<div className="row" {...rest}>');
+    }),
+    changes: {
+      // Without caller stamps `rest` is empty: no attribute, class or position moves, and the
+      // host stamp is appended after the spread, so Row still names the div.
+      ...everywhere([]),
+      // pref-dark's walk was Switch, Row, SettingsPage, App. Row's div now carries
+      // PreferenceRow's caller stamp, so Row reads PreferenceRow:Row. Still four names.
+      'call-site': ['pref-dark'],
+    },
+  },
+  {
+    name: 'spread-library',
+    description:
+      'Make the vendor Picker forward unknown props down to its <button>. The caller stamp on ' +
+      '<Picker> then reaches a DOM element no host stamp does, and names ThemePicker.',
+    edit: edit((f) => {
+      replace(f, 'vendor/picker.tsx', 'export function Picker({ label, el }: { label: string; el: string }) {', 'export function Picker({ label, el, ...rest }: { label: string; el: string }) {');
+      replace(f, 'vendor/picker.tsx', 'return <PickerTrigger label={label} el={el} />;', 'return <PickerTrigger label={label} el={el} {...rest} />;');
+      replace(f, 'vendor/picker.tsx', 'function PickerTrigger({ label, el }: { label: string; el: string }) {', 'function PickerTrigger({ label, el, ...rest }: { label: string; el: string }) {');
+      replace(f, 'vendor/picker.tsx', '<button type="button" aria-haspopup="listbox" data-el={el}>', '<button type="button" aria-haspopup="listbox" data-el={el} {...rest}>');
+    }),
+    changes: {
+      // Without caller stamps `rest` is empty, and vendor/ is never stamped.
+      ...everywhere([]),
+      // pick-theme's walk was SettingsPage, App. Its button now carries ThemePicker, which
+      // writes no host element, so the chain is App>SettingsPage>ThemePicker.
+      'call-site': ['pick-theme'],
+    },
   },
 ];

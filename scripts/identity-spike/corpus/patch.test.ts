@@ -123,3 +123,30 @@ describe('patchViteConfig', () => {
     );
   });
 });
+
+// Run 3's `call-site` build: the same plugins, then the caller plugin, in the app's own source
+// only. The library source the sites reach on react-admin never gets callers.
+describe('patchViteConfig — the call-site build', () => {
+  const CALLER = '/corpus/builds/caller-plugin.cjs';
+  const CALLED: PatchPaths = { ...PATHS, callerPlugin: CALLER };
+
+  it('Actual: appends the caller plugin after the sites, and changes nothing else', () => {
+    const out = patchViteConfig('actual', ACTUAL, CALLED);
+    expect(out).toContain(`plugins: [${RASTRO}, ${JSON.stringify(CALLER)}],`);
+    expect(out.replace(`, ${JSON.stringify(CALLER)}`, '')).toBe(patchViteConfig('actual', ACTUAL, PATHS));
+  });
+
+  it('react-admin: appends it to the demo step alone, never the library step', () => {
+    const out = patchViteConfig('react-admin', REACT_ADMIN, CALLED);
+    const steps = [...out.matchAll(/rastroCorpusBabel\(\{ include: .*\}\),/g)].map((m) => m[0]);
+    expect(steps).toHaveLength(2);
+    expect(steps[0]).toContain(`plugins: [${RASTRO}, ${JSON.stringify(CALLER)}]`);
+    expect(steps[1]).not.toContain(CALLER);
+    expect(out.replace(`, ${JSON.stringify(CALLER)}`, '')).toBe(patchViteConfig('react-admin', REACT_ADMIN, PATHS));
+  });
+
+  it('as-shipped gets no caller plugin', () => {
+    expect(patchViteConfig('actual', ACTUAL, PATHS)).not.toContain('caller');
+    expect(patchViteConfig('react-admin', REACT_ADMIN, PATHS)).not.toContain('caller');
+  });
+});

@@ -245,6 +245,46 @@ jsdom has no `PointerEvent`, so the DOM tests synthesize `pointerType` onto a `M
 
 ## Decisions worth knowing about
 
+**§3.2's run 3 failed rule 1 and passed rule 2 (2026-12-02). The call-site chain does not
+ship.** Run 3 judged one candidate, pre-registered on 2026-11-20 and amended on 2026-12-01: the
+stamped chain with each component qualified by the component that wrote it
+(`SelectCell:View`), read from a `data-rastro-caller` stamp on component elements. It was
+judged on ten commits per app that nobody had seen, under a runner frozen at `b6d2d54`. All 80
+captures passed their rebuild controls and no commit was void.
+- *Actual: passes rule 1.* It has fewer false merges than `attribute` (180 / 239 against 410 /
+  469) and is equal on the other three axes. It beats selector path only because selector path
+  fails rule 2 there, which is provisional on a hand review of 466 instances.
+- *React-admin: fails rule 1.* It has 960 false merges to selector path's 0, and selector path
+  passes rule 2 there. That is a trade, and a trade is not domination.
+- *Rule 2 passes on both apps:* no untouched churn.
+
+So nothing in the published packages changes. The fingerprint is still `attribute`, and the
+plugin still stamps host elements only. The candidate stays in `scripts/identity-spike/`
+(`src/caller-plugin.ts`, `src/call-site.ts`), with the commit selection script
+(`corpus/select.ts`) and run 3's scoring (`scoring/run-3.ts`).
+
+What the result does not show is as important as the verdict:
+- **It is not evidence that the caller carries identity.** The amendment meant to hold chain
+  depth equal to `attribute`'s, and it did not. On react-admin every chain that differs is
+  longer, because most library elements carry no component stamp and the caller arrives as a
+  name of its own. On Actual 44.6% are longer, because caller names break the runs of `View`
+  that `attribute` collapses. Only 19.5% of Actual's elements differ by qualification alone.
+- **React-admin was one interface counted ten times.** Every fingerprint under every strategy
+  is identical across its window. Between `3:1` and `3:10` the window changed three files under
+  `examples/demo/src`, and the rest landed in library packages and docs (read from the clone on
+  2026-12-09, after the verdict). The selection rule counts a commit as eligible when it
+  touches a build input, and for the demo the library is a build input.
+- **On an unchanging interface, selector path cannot lose rule 1.** It never merges, by
+  construction, and with nothing changing it never churns, so it passes rule 2 and a candidate
+  beats it only with zero false merges. Run 2's report already recorded the first half. Run 3
+  is where the two met. Both rules were pre-registered knowing it, and the verdict is not
+  reread.
+
+Open, and the maintainer's to settle before the next pre-registration: how a candidate holds
+depth equal across unstamped library elements and runs of repeated names, and whether
+react-admin's commits or screens should be chosen so that the interface changes. The report is
+`scripts/identity-spike/scoring/results/run-3.md`.
+
 **Host-only stamping is blind on both corpus apps (2026-11-19, diagnosed on run 2's seen data).**
 The plugin stamps a host element with the component that writes it. On Actual nearly every
 component renders the `View` primitive rather than a host element, so `View` is the only owner

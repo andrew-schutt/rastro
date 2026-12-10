@@ -14,6 +14,11 @@ export interface PatchPaths {
   markPlugin: string;
   /** Absolute path to the measurement's site plugin, bundled likewise. */
   sitePlugin: string;
+  /**
+   * Absolute path to run 3's caller plugin, bundled likewise, on the `call-site` build only.
+   * Absent on `as-shipped`, which then gets exactly run 2's plugins.
+   */
+  callerPlugin?: string;
   /** Absolute path to `@rolldown/plugin-babel`'s entry. Only react-admin needs it. */
   rolldownBabel: string;
   /** Absolute path the mark and site plugins' `root` resolves to: CORPUS.md's `root`. */
@@ -40,10 +45,13 @@ function siteEntry(paths: PatchPaths): string {
 /**
  * The Babel plugins both apps' own source gets: rastro's, as an app installs it, with no options,
  * then the measurement's marks for rule 2's ancestry (src/mark-plugin.ts), then its site stamps.
- * No strategy reads the marks or the sites.
+ * No strategy reads the marks or the sites. On the `call-site` build, run 3's caller plugin
+ * comes last (src/caller-plugin.ts), so the build differs from `as-shipped` by it alone. Its
+ * scope is the app's own source, as the stamps' is, never the library source the sites reach.
  */
 function pluginEntries(paths: PatchPaths): string {
-  return `${JSON.stringify(paths.rastroPlugin)}, [${JSON.stringify(paths.markPlugin)}, ${JSON.stringify({ root: paths.pluginRoot })}], ${siteEntry(paths)}`;
+  const caller = paths.callerPlugin === undefined ? '' : `, ${JSON.stringify(paths.callerPlugin)}`;
+  return `${JSON.stringify(paths.rastroPlugin)}, [${JSON.stringify(paths.markPlugin)}, ${JSON.stringify({ root: paths.pluginRoot })}], ${siteEntry(paths)}${caller}`;
 }
 
 /**

@@ -2,7 +2,8 @@
 // Compile a variant of the base app in memory and render it, under one identity strategy.
 //
 // A variant is a map of repo-relative path → source. It is compiled with Babel: rastro's
-// plugin first (for the attribute strategy), then TypeScript and the automatic JSX runtime,
+// plugin first (for the attribute and call-site strategies, with run 3's caller plugin after it
+// for call-site), then TypeScript and the automatic JSX runtime,
 // then CommonJS, so a ten-line loader can link it. Babel and not a bundler, because esbuild's
 // JS API fails inside jsdom test environments.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -17,21 +18,29 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { fingerprint } from 'rastro-core';
 import { roleNameFingerprint, selectorPathFingerprint } from '../src/baselines.js';
+import { callSiteParts } from '../src/call-site.js';
+import rastroCorpusCallers from '../src/caller-plugin.ts';
 import { snapshotDocument, type SnapshotEntry } from '../src/continuity.js';
 import rastroCorpusMarks from '../src/mark-plugin.ts';
 
 /**
  * The strategies §3.2 measures. `attribute` is rastro-core's own `fingerprint()`, and the two
  * baselines are in `src/baselines.ts`. Run 2 measured three more, cut after it (docs/NOTES.md).
+ * `call-site` is run 3's candidate (`src/call-site.ts`).
  */
-export const STRATEGIES = ['attribute', 'role+name', 'selector-path'] as const;
+export const STRATEGIES = ['attribute', 'role+name', 'selector-path', 'call-site'] as const;
 export type Strategy = (typeof STRATEGIES)[number];
 
-/** Whether each strategy's build runs the plugin. The baselines read no stamp, and an app using either would not have it. */
-const PLUGIN: Record<Strategy, boolean> = {
-  attribute: true,
-  'role+name': false,
-  'selector-path': false,
+/**
+ * The build plugins each strategy's build runs, before the measurement's own. The baselines read
+ * no stamp, and an app using either would not have it. `call-site` is `attribute`'s build with
+ * run 3's caller plugin after it, as the corpus's `call-site` build is.
+ */
+const PLUGINS: Record<Strategy, { stamps: boolean; callers: boolean }> = {
+  attribute: { stamps: true, callers: false },
+  'role+name': { stamps: false, callers: false },
+  'selector-path': { stamps: false, callers: false },
+  'call-site': { stamps: true, callers: true },
 };
 
 /**
@@ -44,6 +53,7 @@ const FINGERPRINT: Record<Strategy, (element: Element) => string> = {
   attribute: (element) => fingerprint(element),
   'role+name': (element) => roleNameFingerprint(element),
   'selector-path': (element) => selectorPathFingerprint(element),
+  'call-site': (element) => callSiteParts(element).fingerprint,
 };
 
 export type Files = ReadonlyMap<string, string>;
@@ -92,10 +102,15 @@ export interface LoadOptions {
 /** One file, as the harness compiles it under `strategy`. Exported for tests of the build itself. */
 export function compile(path: string, source: string, strategy: Strategy, options: LoadOptions = {}): string {
   const own = !path.startsWith(VENDOR);
-  const rastro: PluginItem[] = [
-    ...(own && PLUGIN[strategy] ? [rastroPlugin] : []),
-    ...(own && options.marks === true ? [[rastroCorpusMarks, { root: VIRTUAL_ROOT }] as PluginItem] : []),
-  ];
+  // The corpus order (corpus/patch.ts): rastro's plugin, the marks, then the caller plugin.
+  const { stamps, callers } = PLUGINS[strategy];
+  const rastro: PluginItem[] = own
+    ? [
+        ...(stamps ? [rastroPlugin] : []),
+        ...(options.marks === true ? [[rastroCorpusMarks, { root: VIRTUAL_ROOT }] as PluginItem] : []),
+        ...(callers ? [rastroCorpusCallers] : []),
+      ]
+    : [];
   const compiler: PluginItem[] = options.reactCompiler === true ? [[reactCompiler, { target: '19' }]] : [];
   const result = transformSync(source, {
     filename: posix.join(VIRTUAL_ROOT, path),

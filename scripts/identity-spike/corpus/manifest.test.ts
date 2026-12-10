@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CORPUS, EXPOSED_COMMITS, findCommit, type AppId } from './manifest.ts';
+import { allCommits, CORPUS, EXPOSED_COMMITS, findCommit, type AppId } from './manifest.ts';
 
 const DOC = readFileSync(resolve(import.meta.dirname, '../../../docs/CORPUS.md'), 'utf8');
 
@@ -24,6 +24,8 @@ function commitRows(text: string): { index: number; sha: string; date: string }[
   );
 }
 
+const RUN_3_LABELS: Record<AppId, string> = { actual: 'Actual', 'react-admin': 'react-admin' };
+
 const HEADINGS: Record<AppId, string> = {
   actual: '### Actual Budget',
   'react-admin': '### react-admin demo',
@@ -33,10 +35,33 @@ describe('manifest.ts against docs/CORPUS.md', () => {
   for (const id of Object.keys(CORPUS) as AppId[]) {
     const app = CORPUS[id];
 
+    it(`${id}: the build inputs match`, () => {
+      const line = section(HEADINGS[id]).split('\n\n').find((p) => p.trim().startsWith('Build inputs:')) ?? '';
+      // Parentheses explain an input, and may quote a path that is not one (react-admin's `src/`).
+      const listed = [...line.replaceAll('\n', ' ').replace(/\([^)]*\)/g, '').matchAll(/`([^`]+)`/g)].map(([, path]) => path);
+      expect([...app.buildInputs].sort()).toEqual([...listed].sort());
+    });
+
     it(`${id}: the ten commits match, in order`, () => {
       const rows = commitRows(section(HEADINGS[id]));
       expect(rows).toHaveLength(10);
       expect(app.commits.map(({ index, sha, date }) => ({ index, sha, date }))).toEqual(rows);
+      expect(app.commits.every((commit) => commit.run === 2)).toBe(true);
+    });
+
+    it(`${id}: run 3's ten commits match, in order`, () => {
+      const commits = section('### The commits: a forward window');
+      const start = commits.indexOf(`**${RUN_3_LABELS[id]}, run 3:`);
+      expect(start).not.toBe(-1);
+      const rows = commitRows(commits.slice(start).split('\n\n**')[0] ?? '');
+      expect(rows).toHaveLength(10);
+      expect(app.forward.map(({ index, sha, date }) => ({ index, sha, date }))).toEqual(rows);
+      expect(app.forward.every((commit) => commit.run === 3)).toBe(true);
+    });
+
+    it(`${id}: no commit is in both runs`, () => {
+      const shas = allCommits(app).map((commit) => commit.sha);
+      expect(new Set(shas).size).toBe(shas.length);
     });
   }
 
@@ -92,18 +117,30 @@ describe('manifest.ts against docs/CORPUS.md', () => {
 });
 
 describe('findCommit', () => {
-  it('resolves an index, a sha prefix and a full sha to the same commit', () => {
+  it('resolves a run and index, a sha prefix and a full sha to the same commit', () => {
     const tenth = CORPUS.actual.commits.at(-1);
-    expect(findCommit(CORPUS.actual, '10')).toBe(tenth);
+    expect(findCommit(CORPUS.actual, '2:10')).toBe(tenth);
     expect(findCommit(CORPUS.actual, 'e82ea4d')).toBe(tenth);
     expect(findCommit(CORPUS.actual, CORPUS.actual.pin)).toBe(tenth);
   });
 
-  it('refuses anything that is not one of the ten', () => {
-    expect(() => findCommit(CORPUS.actual, '11')).toThrow(/none of CORPUS.md's ten/);
-    expect(() => findCommit(CORPUS.actual, 'e82')).toThrow(/none of CORPUS.md's ten/);
+  it("resolves run 3's commits by run and index, or by sha", () => {
+    const fourth = CORPUS['react-admin'].forward[3]!;
+    expect(fourth).toMatchObject({ run: 3, index: 4 });
+    expect(findCommit(CORPUS['react-admin'], '3:4')).toBe(fourth);
+    expect(findCommit(CORPUS['react-admin'], fourth.sha.slice(0, 7))).toBe(fourth);
+  });
+
+  it('refuses a bare index, which no longer says which run', () => {
+    expect(() => findCommit(CORPUS.actual, '10')).toThrow(/Name the run too: 2:10 or 3:10/);
+  });
+
+  it('refuses anything that is not one of the commits', () => {
+    expect(() => findCommit(CORPUS.actual, '2:11')).toThrow(/none of CORPUS.md's commits/);
+    expect(() => findCommit(CORPUS.actual, '4:1')).toThrow(/none of CORPUS.md's commits/);
+    expect(() => findCommit(CORPUS.actual, 'e82')).toThrow(/none of CORPUS.md's commits/);
     expect(() => findCommit(CORPUS['react-admin'], CORPUS['react-admin'].pin)).toThrow(
-      /none of CORPUS.md's ten/,
+      /none of CORPUS.md's commits/,
     );
   });
 });

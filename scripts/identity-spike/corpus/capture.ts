@@ -1,9 +1,10 @@
 // scripts/identity-spike/corpus/capture.ts
 // Capture every pre-registered screen of a built corpus app, under every strategy, twice.
 //
-//   node scripts/identity-spike/corpus/capture.ts <actual|react-admin> <commit> [variant…]
+//   node scripts/identity-spike/corpus/capture.ts <actual|react-admin> <run:index|sha> [variant…]
 //
-// Needs the build from build.ts. Writes to $RASTRO_CORPUS/captures/<app>/<nn>-<sha7>/<variant>/:
+// Needs the build from build.ts. Writes to $RASTRO_CORPUS/run-3/captures/<app>/<nn>-<sha7>/<variant>/
+// (`r3-<nn>-<sha7>` for run 3's own):
 // load-1.json and load-2.json (every screen's elements and their fingerprints), and
 // rebuild-control.json. Prints counts and verdicts only, never a fingerprint, so a capture can be
 // checked for having worked without its output being read.
@@ -21,7 +22,7 @@ import { assertPinnedBrowser, FIXED_TIME_MS, initScript, LOCALE, SEED, TIME_ZONE
 import { BUILD_VARIANTS, CORPUS, findCommit, flowStates, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from './manifest.ts';
 import { FLOWS, walkFlow, type FlowRecord, type StateRecord } from './flows.ts';
 import { flowControl, rebuildControl, type RebuildVerdict } from './rebuild.ts';
-import { AFTER_FREEZE_FLAG, prepareRunner, commitDirectory, rastroRevision, SPIKE_DIR } from './runtime.ts';
+import { AFTER_FREEZE_FLAG, commitDirectory, commitLabel, prepareRunner, rastroRevision, SPIKE_DIR } from './runtime.ts';
 import { serve } from './serve.ts';
 
 /** The rebuild control: each build is loaded this many times, each in a fresh browser context. */
@@ -207,6 +208,7 @@ async function captureVariant(
     `${JSON.stringify(
       {
         app: app.id,
+        run: commit.run,
         commit: commit.index,
         sha: commit.sha,
         variant,
@@ -281,7 +283,7 @@ async function main(argv: string[]): Promise<boolean> {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error(`usage: capture.ts <actual|react-admin> <commit> [as-shipped] [${AFTER_FREEZE_FLAG}]`);
+    throw new Error(`usage: capture.ts <actual|react-admin> <run:index|sha> [as-shipped|call-site…] [${AFTER_FREEZE_FLAG}]`);
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);
@@ -291,7 +293,7 @@ async function main(argv: string[]): Promise<boolean> {
     if (!BUILD_VARIANTS.includes(variant)) throw new Error(`unknown variant ${variant}`);
   }
 
-  console.log(`${app.id} commit ${commit.index} (${commit.sha.slice(0, 7)})`);
+  console.log(`${app.id} commit ${commitLabel(commit)} (${commit.sha.slice(0, 7)})`);
   const bundle = await pageBundle();
   const browser = await launch();
   let ok = true;

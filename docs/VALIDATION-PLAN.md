@@ -434,11 +434,28 @@ it has been computed anywhere. No commit after either pin has been built or read
   props pass through several components, the nearest call site wins, as host stamps already
   do. It reaches the DOM only where a component spreads unknown props onto a DOM element.
   Today's host stamps are unchanged.
-- *The chain.* Walk up the DOM from the element, as `attributeChain` does. Each element adds its
-  `data-rastro-component` and then its `data-rastro-caller`, so that, read outermost first, an
-  element reads `caller>component`. `NOISE` is filtered, consecutive repeats collapse, and the
-  walk stops at `MAX_CHAIN_DEPTH` (4) names, all unchanged. A `View` div written in
-  `SelectCell` reads `…>SelectCell>View`.
+- *The chain.* `attributeChain`, with each name qualified by its call site. The walk, `NOISE`,
+  the collapsing of consecutive repeats and the cap of `MAX_CHAIN_DEPTH` (4) names are
+  unchanged. Where a `data-rastro-caller` reached the DOM, the component that wrote that element
+  reads `caller:component`, as one name. A `View` div written in `SelectCell` reads
+  `…>SelectCell:View`. Where no caller stamp reaches the DOM, the chain is `attributeChain`'s.
+  - A run of one component takes the caller of its outermost element that has one. Unstamped
+    elements between them do not break the run. Once the cap is full, the last run is still
+    read to its outermost element.
+  - A caller that is `NOISE`, or names the component itself, adds no qualifier. A `NOISE`
+    component is skipped with its caller, as `attributeChain` skips it.
+  - An element with a caller and no component stamp adds the caller as a plain name. This is a
+    library component spreading props an app component gave it: `<MuiButton>` written in
+    `OrderList` reads `OrderList`.
+
+  *Amended with the maintainer 2026-12-01, before any run 3 number existed, and before any
+  window commit was listed or built.* The 2026-11-20 text had each element add its component
+  and then its caller as two names (`…>SelectCell>View`), under the same cap. Wherever props
+  were spread, that chain held fewer components than `attribute`'s, and a shorter chain churns
+  less on its own, so run 3 could not have told the caller's information from the lost depth.
+  One name per component keeps the reach equal, and the comparison is of the caller alone.
+  The plain-name rule for library elements was not addressed by the 2026-11-20 text, and was
+  fixed in the same amendment.
 - *The fingerprint* is that chain, role and accessible name, composed as `fingerprint()`
   composes them.
 - It lives in `scripts/identity-spike/` until it passes. Nothing in the published packages
@@ -490,6 +507,28 @@ nothing.
   fingerprint. `babel-plugin-rastro` then stamps component elements, which reverses its
   host-only rule, and `rastro-core` reads both attributes.
 - *It fails either:* it is not shipped, and the redesign continues. §3.2 has not passed.
+
+**Outcome, 2026-12-02: rule 1 failed, rule 2 passed.** The call-site chain passes rule 1 on
+Actual and fails it on react-admin, and it had to pass on each app. It is not shipped. Rastro's
+fingerprint stays `attribute`, `babel-plugin-rastro` stays host-only, and §3.2 stays at
+fingerprint redesign. The numbers, the verdicts and the caveats are in
+[`scripts/identity-spike/scoring/results/run-3.md`](../scripts/identity-spike/scoring/results/run-3.md).
+Three findings from it bear on whatever is pre-registered next, and none reverses the verdict:
+- **The candidate mostly measured a deeper chain, not the caller.** The 2026-12-01 amendment
+  meant to hold depth equal to `attribute`'s and did not: on react-admin every chain that
+  differs is longer, and on Actual most are. Run 3 says a deeper chain merges less. It does not
+  say the caller carries identity.
+- **React-admin's screens did not change across the window.** Every fingerprint under every
+  strategy is the same at all ten commits, so the app gave no churn or false-split evidence.
+- **Those two decided react-admin together with run 2's second caveat.** Selector path cannot
+  merge by construction, and on screens that do not change it cannot churn either. It then
+  passes rule 2, and the four-axis test can only be won with zero false merges. Actual's pass
+  rests on the other branch: selector path failing rule 2, which is provisional on the hand
+  review of its 466 untouched instances.
+
+Rules 3 and 4 were not scored for run 3 and cannot change its verdict. Their worksheets point at
+it. The next candidate, its rule 1 and the commits it is judged on are pre-registered with the
+maintainer before any of its numbers, as run 3's were. Nothing is pre-registered yet.
 
 ---
 

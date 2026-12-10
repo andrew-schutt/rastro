@@ -9,17 +9,28 @@
 export type AppId = 'actual' | 'react-admin';
 
 /**
- * Which build of a commit. Only the app as it ships, now. Run 2 also built `mangled`, with
- * identifier mangling forced on, for the fiber walk alone; that walk was cut after it
- * (docs/NOTES.md). The type stays so captures keep their `<variant>/` directory, and run 2's
- * are read the same way.
+ * Which build of a commit (docs/CORPUS.md, "Run 3", "Builds: two per commit"):
+ *
+ * - `as-shipped`: the app as it ships, with `babel-plugin-rastro`, the marks and the sites. Role
+ *   + name, selector path and `attribute` are judged on it.
+ * - `call-site`: the same, then run 3's caller plugin (src/caller-plugin.ts). The call-site
+ *   chain is judged on it. The caller stamps can change a class name the selector path reads,
+ *   so the other strategies are captured here too, and their differences are reported.
+ *
+ * Run 2 also built `mangled`, with identifier mangling forced on, for the fiber walk alone; that
+ * walk was cut after it (docs/NOTES.md). Run 2's captures have `as-shipped` alone.
  */
-export type BuildVariant = 'as-shipped';
+export type BuildVariant = 'as-shipped' | 'call-site';
 
-export const BUILD_VARIANTS: readonly BuildVariant[] = ['as-shipped'];
+export const BUILD_VARIANTS: readonly BuildVariant[] = ['as-shipped', 'call-site'];
+
+/** The scored runs whose commits the manifest holds. */
+export type CorpusRun = 2 | 3;
 
 export interface CorpusCommit {
-  /** 1-based, as numbered in CORPUS.md. Consecutive pairs are the deploys. */
+  /** Which run's selection it is. Run 2's are rerun under run 3's runner, labelled seen. */
+  run: CorpusRun;
+  /** 1-based within its run, as numbered in CORPUS.md. Consecutive pairs are the deploys. */
   index: number;
   sha: string;
   /** Committer date, as CORPUS.md lists it. */
@@ -39,8 +50,18 @@ export interface CorpusApp {
   repository: string;
   /** The commit that was build-checked on 2026-10-30. */
   pin: string;
-  /** The ten commits, oldest first. */
+  /** Run 2's ten commits, oldest first. Seen: run 3 reruns them and they judge nothing. */
   commits: readonly CorpusCommit[];
+  /**
+   * Run 3's ten, from the forward window after the pin (CORPUS.md, "Run 3", "The commits"),
+   * oldest first. Selected by select.ts on 2026-12-01, before any was built.
+   */
+  forward: readonly CorpusCommit[];
+  /**
+   * Repo-relative paths the app's browser build reads, as CORPUS.md lists them. A commit is
+   * eligible only if its first-parent diff touches one (select.ts).
+   */
+  buildInputs: readonly string[];
   /** Repo-relative directory the build runs in. */
   buildDirectory: string;
   /** The build, as CORPUS.md gives it: environment, then the command. */
@@ -87,16 +108,37 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
     repository: 'https://github.com/actualbudget/actual.git',
     pin: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9',
     commits: [
-      { index: 1, sha: '7f74953a5422c480e09175013ff872b9fd29500b', date: '2026-10-01' },
-      { index: 2, sha: '821caa264304b391f62216e4affa1ee5e6dc5410', date: '2026-10-03' },
-      { index: 3, sha: '1ad8477abdc432f318be27dc2fde25dde6ab0720', date: '2026-10-06' },
-      { index: 4, sha: '358823017c93dbe5bf4bd469e6b49eb2cac00cf8', date: '2026-10-09' },
-      { index: 5, sha: '52ac1f91e5b8c28311354a6faad6bed0d9ec7f8e', date: '2026-10-12' },
-      { index: 6, sha: '63180ceeabb119a9184200b04f388a6394f90073', date: '2026-10-17' },
-      { index: 7, sha: '6e68ee1de1c54cf3b8c69d17aa1c4fde219f64e2', date: '2026-10-21' },
-      { index: 8, sha: '168e174b47c0dc8a5cf4b0e9aef808371c6e393d', date: '2026-10-25' },
-      { index: 9, sha: 'd9d15c12fa41a0bb8380fab09519e0180333e146', date: '2026-10-27' },
-      { index: 10, sha: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9', date: '2026-10-30' },
+      { run: 2, index: 1, sha: '7f74953a5422c480e09175013ff872b9fd29500b', date: '2026-10-01' },
+      { run: 2, index: 2, sha: '821caa264304b391f62216e4affa1ee5e6dc5410', date: '2026-10-03' },
+      { run: 2, index: 3, sha: '1ad8477abdc432f318be27dc2fde25dde6ab0720', date: '2026-10-06' },
+      { run: 2, index: 4, sha: '358823017c93dbe5bf4bd469e6b49eb2cac00cf8', date: '2026-10-09' },
+      { run: 2, index: 5, sha: '52ac1f91e5b8c28311354a6faad6bed0d9ec7f8e', date: '2026-10-12' },
+      { run: 2, index: 6, sha: '63180ceeabb119a9184200b04f388a6394f90073', date: '2026-10-17' },
+      { run: 2, index: 7, sha: '6e68ee1de1c54cf3b8c69d17aa1c4fde219f64e2', date: '2026-10-21' },
+      { run: 2, index: 8, sha: '168e174b47c0dc8a5cf4b0e9aef808371c6e393d', date: '2026-10-25' },
+      { run: 2, index: 9, sha: 'd9d15c12fa41a0bb8380fab09519e0180333e146', date: '2026-10-27' },
+      { run: 2, index: 10, sha: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9', date: '2026-10-30' },
+    ],
+    forward: [
+      { run: 3, index: 1, sha: '945fce10bb4b836d1b696f3baca82afa0ebe4fca', date: '2026-10-30' },
+      { run: 3, index: 2, sha: '479db6081b4ad4d92524999d92a300b8e2425e91', date: '2026-11-03' },
+      { run: 3, index: 3, sha: '87616c52beb92539b517f9a71cd609010430d07d', date: '2026-11-07' },
+      { run: 3, index: 4, sha: '974fd9131737eba0c6288a01e5f9c977b92bc89b', date: '2026-11-09' },
+      { run: 3, index: 5, sha: '414bfd31978847980a8b6dda74bf6c4e696eee5e', date: '2026-11-12' },
+      { run: 3, index: 6, sha: '09cf46372a1c0bf638c45aaf0fee2fa0e62fb3e4', date: '2026-11-17' },
+      { run: 3, index: 7, sha: '4feb430d5b60d946a83088a532ec11e15b9fb38f', date: '2026-11-20' },
+      { run: 3, index: 8, sha: '6f339adb0fccf1c3e22f191e4989bd1cf9c0c9f5', date: '2026-11-22' },
+      { run: 3, index: 9, sha: 'fde48adab61450623ae9a467c3dc983eafacf04e', date: '2026-11-26' },
+      { run: 3, index: 10, sha: '567b878139e5e8eda7e78d20e24bccfe00d651a4', date: '2026-11-27' },
+    ],
+    buildInputs: [
+      'packages/desktop-client',
+      'packages/component-library',
+      'packages/loot-core',
+      'packages/crdt',
+      'packages/plugins-service',
+      'yarn.lock',
+      'package.json',
     ],
     buildDirectory: '.',
     build: { env: {}, command: ['corepack', 'yarn', 'build:browser', '--skip-translations'] },
@@ -135,22 +177,36 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
     repository: 'https://github.com/marmelab/react-admin.git',
     pin: '7845c813503898db5ec25365855f84ad7d070e56',
     commits: [
-      { index: 1, sha: '47890673cae903b9c5a33898c07a12ea94205b5a', date: '2026-10-02' },
-      { index: 2, sha: 'c2f0b8ffd19af658241cb10b67f0de18744136f5', date: '2026-10-11' },
-      { index: 3, sha: 'eec76175e77e1a47a7ec6471346c4f2fbdb940a1', date: '2026-10-11' },
-      { index: 4, sha: 'd19769a44762b9314e2d12a06b4b9ea9546929d9', date: '2026-10-11' },
-      { index: 5, sha: 'a66bd3ec1c279a70d13758c7ba86e72b10d25a4e', date: '2026-10-16' },
-      { index: 6, sha: 'a13cab504a42fb7888f9ede38cbc32a2e60ff69c', date: '2026-10-19' },
-      { index: 7, sha: '089ad1bf6d55500eab228f3833d12a5dbaf530cb', date: '2026-10-24' },
-      { index: 8, sha: 'fa22e2db862a6ea85941fa88cb294622c3012df4', date: '2026-10-25' },
+      { run: 2, index: 1, sha: '47890673cae903b9c5a33898c07a12ea94205b5a', date: '2026-10-02' },
+      { run: 2, index: 2, sha: 'c2f0b8ffd19af658241cb10b67f0de18744136f5', date: '2026-10-11' },
+      { run: 2, index: 3, sha: 'eec76175e77e1a47a7ec6471346c4f2fbdb940a1', date: '2026-10-11' },
+      { run: 2, index: 4, sha: 'd19769a44762b9314e2d12a06b4b9ea9546929d9', date: '2026-10-11' },
+      { run: 2, index: 5, sha: 'a66bd3ec1c279a70d13758c7ba86e72b10d25a4e', date: '2026-10-16' },
+      { run: 2, index: 6, sha: 'a13cab504a42fb7888f9ede38cbc32a2e60ff69c', date: '2026-10-19' },
+      { run: 2, index: 7, sha: '089ad1bf6d55500eab228f3833d12a5dbaf530cb', date: '2026-10-24' },
+      { run: 2, index: 8, sha: 'fa22e2db862a6ea85941fa88cb294622c3012df4', date: '2026-10-25' },
       {
+        run: 2,
         index: 9,
         sha: '679e5e17cd6803abf722acdfb0d1add34067a65f',
         date: '2026-10-25',
         lockfileOutOfStep: 'two zod entries resolving to zod@4.6.7, same checksum, are merged into one',
       },
-      { index: 10, sha: '61acd3f62174b9c2d3c1aa5856c7411d7713aaab', date: '2026-10-25' },
+      { run: 2, index: 10, sha: '61acd3f62174b9c2d3c1aa5856c7411d7713aaab', date: '2026-10-25' },
     ],
+    forward: [
+      { run: 3, index: 1, sha: 'c1e1850881f285cbe1b265850d87a2f5262478d6', date: '2026-11-01' },
+      { run: 3, index: 2, sha: '1ed5b6f72c14ae3247c5760cb1f97682b2ad75dc', date: '2026-11-02' },
+      { run: 3, index: 3, sha: '68bc3ee3a02400e1c2f24a9fb5e167ffbca08a05', date: '2026-11-07' },
+      { run: 3, index: 4, sha: 'c99aef27f0319c5bde9cf668274d176e6d0bb15c', date: '2026-11-09' },
+      { run: 3, index: 5, sha: '1dc3d281a3726aacf72dda31bfb78a2d2b3242e2', date: '2026-11-13' },
+      { run: 3, index: 6, sha: '6bee747dab2e2dac8f9ca200524f20d09274fbec', date: '2026-11-17' },
+      { run: 3, index: 7, sha: '751e5da79c4ed3848fc56b3ac1888a2838054b2d', date: '2026-11-19' },
+      { run: 3, index: 8, sha: '7f51779ca14b6943e52c7a06c40e7f7d44ede911', date: '2026-11-23' },
+      { run: 3, index: 9, sha: '3f588d31ded030c679cb60bafcb8dda0b455d1da', date: '2026-11-24' },
+      { run: 3, index: 10, sha: '10255afc6a323b8928c1cb8782d991e3c8957750', date: '2026-11-24' },
+    ],
+    buildInputs: ['examples/demo', 'packages', 'examples/data-generator', 'yarn.lock', 'package.json'],
     buildDirectory: 'examples/demo',
     build: {
       env: { REACT_APP_DATA_PROVIDER: 'rest', NODE_ENV: 'production' },
@@ -201,17 +257,26 @@ export const EXPOSED_COMMITS: Readonly<Record<AppId, string>> = {
   'react-admin': '61acd3f62174b9c2d3c1aa5856c7411d7713aaab',
 };
 
-/** Resolve `10`, `7f74953`, or a full sha to one of an app's commits, or throw. */
+/** Both runs' commits, run 2's first. */
+export function allCommits(app: CorpusApp): CorpusCommit[] {
+  return [...app.commits, ...app.forward];
+}
+
+/**
+ * Resolve `3:4` (run 3's fourth), `2:10`, a sha prefix of 7 or more, or a full sha to one of an
+ * app's commits, or throw. A bare index is refused: each run numbers its own commits from 1.
+ */
 export function findCommit(app: CorpusApp, ref: string): CorpusCommit {
-  const asIndex = Number(ref);
-  const matches = Number.isInteger(asIndex) && String(asIndex) === ref
-    ? app.commits.filter((commit) => commit.index === asIndex)
-    : ref.length >= 7
-      ? app.commits.filter((commit) => commit.sha.startsWith(ref))
+  const indexed = /^([23]):(\d+)$/.exec(ref);
+  const matches = indexed !== null
+    ? allCommits(app).filter((commit) => commit.run === Number(indexed[1]) && commit.index === Number(indexed[2]))
+    : /^[0-9a-f]{7,40}$/.test(ref)
+      ? allCommits(app).filter((commit) => commit.sha.startsWith(ref))
       : [];
   const [match] = matches;
   if (match === undefined || matches.length > 1) {
-    throw new Error(`${app.id}: "${ref}" names none of CORPUS.md's ten commits`);
+    const hint = /^\d+$/.test(ref) ? ` Name the run too: 2:${ref} or 3:${ref}.` : '';
+    throw new Error(`${app.id}: "${ref}" names none of CORPUS.md's commits.${hint}`);
   }
   return match;
 }
