@@ -1,0 +1,1285 @@
+{
+  "1": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 125,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 126,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "2": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 125,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 126,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "3": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 125,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 126,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "4": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "5": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "6": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "7": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "8": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "9": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    }
+  },
+  "10": {
+    "A1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A2": {
+      "state": "sidebar",
+      "element": 2,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A3": {
+      "state": "register",
+      "element": 28,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A4": {
+      "state": "register",
+      "element": 27,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A5": {
+      "state": "register",
+      "element": 29,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A6": {
+      "state": "register",
+      "element": 30,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A7": {
+      "state": "register",
+      "element": 33,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A8": {
+      "state": "register",
+      "element": 31,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A9": {
+      "state": "new transaction row",
+      "element": 42,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A10": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted."
+    },
+    "A11": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted."
+    },
+    "A12": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted."
+    },
+    "A13": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted."
+    },
+    "A14": {
+      "state": "new transaction row",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the cell is a <div> until it is edited, so INTERACTIVE_SELECTOR does not match it (CORPUS.md, \"How elements are matched\"). Reported, not substituted."
+    },
+    "A15": {
+      "state": "new transaction row",
+      "element": 45,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A16": {
+      "state": "new transaction row",
+      "element": 44,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "A17": {
+      "state": "payee suggestions open",
+      "element": 145,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "\"Deposit\", the first item under the \"Suggested Payees\" heading."
+    },
+    "A18": {
+      "state": "category suggestions open",
+      "element": 146,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "\"Food\", the first category; \"Split Transaction\" (145) is skipped, as the 2026-11-13 amendment fixes."
+    },
+    "A19": {
+      "state": "after Add",
+      "element": 59,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "The new row is the fourth, the first under the three schedule previews: it is the row this state adds over the earlier ones, and the account balance fell by 12.34. Its select cell is 59."
+    },
+    "A20": {
+      "state": "after Add",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: that row has a select cell (59), a notes tag (60, 61) and a cleared cell (62), and no payee element. The Payee cell is a <div> capture does not match. Reported, not substituted."
+    }
+  }
+}

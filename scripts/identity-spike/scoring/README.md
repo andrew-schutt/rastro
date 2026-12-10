@@ -114,6 +114,31 @@ Items 1, 3 to 7, 9 and 10 above apply unchanged. These replace or add to the res
     - Visible-only counts, as item 6.
     - Run 2's twenty commits, rerun, under every heading, labelled seen.
 
+### Added 2026-12-09 for run 3's rules 3 and 4, before either has a number
+
+Rules 1 and 2 were scored on 2026-12-02 and the hand steps were done after. Nothing below was
+needed by rules 1 and 2, and no rule 3 or rule 4 number existed when it was written: no row had
+been judged and no proposer had run on run 3. Item 3's row judge used the key referee, and run
+3's referee is the site referee, so rule 3 needs its reading in two worlds.
+
+18. **Rule 3 is judged in both worlds, and a row is clear only if it is clear in both.** *Agreed
+    with the maintainer 2026-12-09.* In its state, a row's element collides in a world when
+    another element of that state wears its fingerprint and is a different control in that
+    world (item 11). A row that collides in either world collides, and the report says in
+    which. Rule 3 is an absolute zero, and undecided never passes elsewhere, so a row the two
+    worlds disagree on cannot count as clear. The key referee's verdict is reported beside it
+    and judges nothing.
+19. **Rule 3 is judged on the call-site chain, on the forward window, from the `call-site`
+    build**, where the rows were matched (item 16). A row with no element, and a row in a state
+    the rebuild control voided, are reported and not judged, as for run 2. The other three
+    strategies are reported beside it from `as-shipped` (item 14). A match is carried there only
+    where the element at the same index has the identical description. Otherwise the row is
+    unmatched for that strategy.
+20. **Rule 4 runs the frozen proposers on the call-site chain's records**, over the forward
+    window's pairs, from the `call-site` build's screens, against `labels/run-3/<app>.json`
+    (item 15). An app with no labels file is scored only if no fingerprint vanished. The verdict
+    is `ruleFourVerdict`'s, per app, unchanged.
+
 ## Scoring run 3
 
 `run-3.ts` scores run 3 from `$RASTRO_CORPUS/run-3/captures/`, under the runner frozen at
@@ -124,7 +149,14 @@ synthetic captures only (`run-3.test.ts`). `report.ts` stays as run 2's.
 node scripts/identity-spike/scoring/run-3.ts      # rules 1 and 2, forward window judged, reruns seen
 ```
 
-It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending.
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending
+there. Once their hand steps are in, `run-3-hand.ts` scores them (items 18 to 20):
+
+```bash
+node scripts/identity-spike/scoring/run-3-hand.ts # rules 3 and 4, forward window
+```
+
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>-hand/`.
 
 Their worksheets name the run. Run 3's read the forward window only, from the `call-site` build,
 and rule 4's label the call-site chain (items 14 to 16). They read only captures from the frozen
@@ -159,6 +191,7 @@ estimated from other fields. The second share, call-site fingerprints that diffe
 |---|---|
 | `sites.ts` | The site referee's two worlds: false merges and split repeats per screen (items 11 to 13) |
 | `run-3.ts` | Run 3's numbers and rule 1 comparisons, with `dominatesInBothWorlds` from `dominance.ts` |
+| `run-3-hand.ts` | Run 3's rules 3 and 4 from the hand steps: rows by the site referee in both worlds, and the proposers on the call-site chain |
 | `run-3-depth.ts` | How the call-site chain differs from `attribute`'s, on seen data; not part of any rule ([results](results/run-3.md)) |
 
 ## Running it

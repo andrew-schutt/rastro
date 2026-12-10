@@ -66,8 +66,10 @@ designing anything: the candidate mostly measured a deeper chain, not the caller
 react-admin's screens did not change across the window. The fingerprint is still `attribute`
 and the plugin is still host-only. **Nothing is pre-registered for a run 4.** The next
 candidate, its rule 1 and its commits are fixed with the maintainer before any number
-(`VALIDATION-PLAN.md` §3.2, run 3's outcome). Run 3's worksheets for rules 3 and 4 and one hand
-review are open, and none can change its verdict.
+(`VALIDATION-PLAN.md` §3.2, run 3's outcome). Rules 3 and 4 were scored
+on 2026-12-09 from an agent's hand steps (`scoring/run-3-hand.ts`): rule 3 fails on Actual, and
+rule 4's resolution proposer dominates there. Selector path's hand review is still open. None
+of these can change run 3's verdict.
 
 Identity derives from build-time DOM attributes stamped by `babel-plugin-rastro`, so it
 survives minification: the stamped component chain, role and accessible name. **Since

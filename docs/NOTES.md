@@ -280,6 +280,21 @@ What the result does not show is as important as the verdict:
   is where the two met. Both rules were pre-registered knowing it, and the verdict is not
   reread.
 
+Rules 3 and 4 were scored on 2026-12-09 (`scoring/run-3-hand.ts`), from hand steps an agent
+did. They change nothing above.
+- **Rule 3 fails on Actual.** Two elements of the flow share a call-site fingerprint with
+  another control at every commit: the new row's Date field with the register's Search input,
+  and the new transaction's select cell with the category and cleared cells around it. Both are
+  unnamed elements written by one component, the case "Known holes" already describes. A row
+  is clear only if it is clear in both worlds of the site referee, as agreed that day.
+- **Capture cannot see 6 of the 20 elements of Actual's flow.** The new row's Payee, Notes,
+  Category, Payment and Deposit fields and the new transaction's Payee cell are `div`s until
+  edited, so no event would be emitted for them. That is a capture limit, separate from
+  identity, and it would bite a Phase 0 host built like Actual.
+- **Rule 4: resolution dominates naive and anchor on Actual**, 23 correct and none wrong on 34
+  vanished fingerprints. All 34 come from two edits, and the fingerprint is one that does not
+  ship, so it is weak support for `IDENTITY-RESOLUTION.md`, not a pass to build on.
+
 Open, and the maintainer's to settle before the next pre-registration: how a candidate holds
 depth equal across unstamped library elements and runs of repeated names, and whether
 react-admin's commits or screens should be chosen so that the interface changes. The report is
