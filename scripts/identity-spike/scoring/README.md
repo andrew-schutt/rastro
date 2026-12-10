@@ -149,7 +149,14 @@ synthetic captures only (`run-3.test.ts`). `report.ts` stays as run 2's.
 node scripts/identity-spike/scoring/run-3.ts      # rules 1 and 2, forward window judged, reruns seen
 ```
 
-It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending.
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>/`. Rules 3 and 4 are reported pending
+there. Once their hand steps are in, `run-3-hand.ts` scores them (items 18 to 20):
+
+```bash
+node scripts/identity-spike/scoring/run-3-hand.ts # rules 3 and 4, forward window
+```
+
+It writes to `$RASTRO_CORPUS/run-3/scores/<timestamp>-hand/`.
 
 Their worksheets name the run. Run 3's read the forward window only, from the `call-site` build,
 and rule 4's label the call-site chain (items 14 to 16). They read only captures from the frozen
@@ -184,6 +191,7 @@ estimated from other fields. The second share, call-site fingerprints that diffe
 |---|---|
 | `sites.ts` | The site referee's two worlds: false merges and split repeats per screen (items 11 to 13) |
 | `run-3.ts` | Run 3's numbers and rule 1 comparisons, with `dominatesInBothWorlds` from `dominance.ts` |
+| `run-3-hand.ts` | Run 3's rules 3 and 4 from the hand steps: rows by the site referee in both worlds, and the proposers on the call-site chain |
 | `run-3-depth.ts` | How the call-site chain differs from `attribute`'s, on seen data; not part of any rule ([results](results/run-3.md)) |
 
 ## Running it

@@ -526,8 +526,16 @@ Three findings from it bear on whatever is pre-registered next, and none reverse
   rests on the other branch: selector path failing rule 2, which is provisional on the hand
   review of its 466 untouched instances.
 
-Rules 3 and 4 were not scored for run 3 and cannot change its verdict. Their worksheets point at
-it. The next candidate, its rule 1 and the commits it is judged on are pre-registered with the
+Rules 3 and 4 were scored on 2026-12-09 and cannot change its verdict. The hand steps were an
+agent's. Rule 3 reads the site referee in both worlds, and a row is clear only if it is clear in
+both (agreed with the maintainer that day, before any rule 3 number).
+- *Rule 3 fails on Actual and passes on react-admin.* Two of Actual's flow elements share a
+  call-site fingerprint with another control at every commit: the new row's Date field and the
+  new transaction's select cell. Six more of its 20 are not captured at all.
+- *Rule 4: resolution dominates both cheaper proposers on Actual,* with 23 correct, none wrong
+  and 11 abstentions on 34 vanished fingerprints, all from two edits. On react-admin nothing
+  vanished, so (d) is unanswered there.
+ The next candidate, its rule 1 and the commits it is judged on are pre-registered with the
 maintainer before any of its numbers, as run 3's were. Nothing is pre-registered yet.
 
 ---

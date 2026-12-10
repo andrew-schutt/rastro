@@ -253,11 +253,11 @@ In the order agreed for §3.2:
    passed** ([`scoring/results/run-3.md`](scoring/results/run-3.md)): it passes rule 1 on
    Actual and not on react-admin. The report also finds that the candidate mostly measured a
    deeper chain, and that react-admin's screens did not change across the window.
-4. **Still open: rules 3 and 4, and one hand review.** The worksheets point at run 3
-   (`scoring/worksheets.ts <rule> <app> 3`). Rule 3 needs 20 rows per app matched by hand at
-   `3:10`, and rule 4 needs 34 vanished fingerprints labelled blind on Actual. React-admin has
-   none. Selector path's 466 untouched churn instances on Actual await their hand review.
-   None of the three can change run 3's verdict.
+4. **Run 3's rules 3 and 4: scored 2026-12-09**, by `scoring/run-3-hand.ts`, from hand steps
+   an agent did (`scoring/matches/run-3/`, `scoring/labels/run-3/`). Rule 3 fails on Actual and
+   passes on react-admin. On rule 4, resolution dominates both cheaper proposers on Actual, and
+   react-admin is unanswered. **Still open:** selector path's 466 untouched churn instances on
+   Actual await their hand review. None of this can change run 3's verdict.
 5. **Next: a new candidate, pre-registered before its numbers.** Nothing is pre-registered
    yet (`docs/VALIDATION-PLAN.md` §3.2, run 3's outcome).
 

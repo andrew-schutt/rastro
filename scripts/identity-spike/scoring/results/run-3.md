@@ -9,7 +9,7 @@ same runner. Their numbers are below, labelled seen, and they decide nothing.
 
 **Rule 1 fails. Rule 2 passes.** The candidate passes rule 1 on Actual and fails it on
 react-admin, and it must pass on each app. It does not ship, and §3.2 stays at fingerprint
-redesign. Rules 3 and 4 are not scored, and cannot change this.
+redesign. Rules 3 and 4 were scored a week later and cannot change this (below).
 
 Two findings limit what the numbers say, beyond the verdict:
 - **The call-site chain mostly measured extra depth, not callers.** The 2026-12-01 amendment
@@ -182,14 +182,68 @@ interface is the same.
 
 ## Rules 3 and 4
 
-Not scored. The worksheets point at run 3 (`worksheets.ts <rule> <app> 3`). They read the
-forward window from the `call-site` build, and rule 4 labels the call-site chain:
-- Rule 3 needs 20 rows per app matched by hand at `3:10`.
-- Rule 4 has 34 vanished fingerprints to label blind on Actual: 22 at `3:2–3:3` and 12 at
-  `3:3–3:4`.
-- React-admin has none to label, so its rule 4 will be unanswered rather than passed.
+*Scored 2026-12-09, a week after rules 1 and 2, in report `2026-12-10T04-09-42-186Z-hand` (the
+stamp is UTC). They cannot change run 3's verdict.* The code is `../run-3-hand.ts`, under items
+18 to 20 of [`../README.md`](../README.md). Those items were written and committed before the
+scorer, and the scorer was committed before it read a capture. Both hand steps were done by an
+agent (Claude), not by the maintainer. The rule 4 labels were merged before any proposer ran,
+and the rule 3 matches were made from descriptions alone
+([`../matches/run-3/`](../matches/run-3/), [`../labels/run-3/`](../labels/run-3/)).
 
-Rule 1 has already failed, so neither rule can change run 3's verdict.
+### Rule 3: fails on Actual, passes on react-admin
+
+A row is clear only if it is clear in both worlds of the site referee (item 18). Verdicts are
+summed over the ten forward commits, 200 per app. No row differed between the two worlds, and
+no state was void.
+
+| | Actual: clear | collides | unmatched | react-admin: clear | collides | unmatched |
+|---|---|---|---|---|---|---|
+| role + name | 110 | 30 | 60 | 180 | 10 | 10 |
+| selector path | 140 | 0 | 60 | 190 | 0 | 10 |
+| `attribute` | 110 | 30 | 60 | 180 | 10 | 10 |
+| **call-site chain** | **120** | **20** | **60** | **190** | **0** | **10** |
+
+- **Actual fails.** Two rows collide at every commit:
+  - *A9, the new row's Date field,* wears `App:View>Input|input`, and so does the register's
+    Search input. Neither has an accessible name by Rastro's reading.
+  - *A19, the new transaction's select cell,* wears `App:View>FixedSizeList>Transaction:View|div`,
+    and so do the category and cleared cells of the rows around it. They are unnamed `div`s
+    written by one component.
+- **React-admin passes:** none of its 19 matched rows collides, at any commit. Since its
+  screens did not change, that is one interface judged ten times.
+- **The call-site chain clears one row per app that `attribute` does not.** Selector path
+  clears every matched row on both.
+- **Unmatched rows are reported, not judged.** Six on Actual: the new row's Payee, Notes,
+  Category, Payment and Deposit fields (A10 to A14) are `div`s until edited, and the new
+  transaction's Payee cell (A20) is not captured. One on react-admin: the order row (R10) is a
+  `tr` with a click handler. Capture would emit no event for any of them, which is a finding
+  about capture, not about identity. On Actual it covers 6 of the flow's 20 elements.
+- The key referee, reported beside it and judging nothing, agrees on Actual. On react-admin it
+  calls 10 call-site verdicts collisions that the site referee clears.
+
+### Rule 4: resolution dominates on Actual, unanswered on react-admin
+
+| Actual | Correct | Wrong | Abstained |
+|---|---|---|---|
+| naive | 0 | 0 | 34 |
+| anchor | 0 | 0 | 34 |
+| resolution | 23 | 0 | 11 |
+
+Of 34 vanished fingerprints, 32 were labelled continued and 2 replaced. Resolution named the
+labelled continuation for 23, proposed nothing wrong, and abstained on 11, the two replaced
+ones among them. Naive abstained on all 34 and anchor has had no file to match on since
+2026-11-18. By the plan's first branch the resolution design is viable and its build trigger
+stands as §5 sets it. On react-admin nothing vanished, so (d) is unanswered, not passed.
+
+How far to trust it:
+- **It is two edits.** All 34 come from two commit pairs: a wrapper around the budget table
+  (22) and a wrapper around the tag buttons with two schedule buttons moved into a menu (12).
+  Resolution was right on wrapper changes of one kind. It has not been tried on anything else.
+- **The labels are an agent's.** They carry their diff lines and can be reread.
+- **A pass is provisional by the rule's own text:** neighbours and volume are untested until
+  traffic exists, and so is whether a person confirms correctly.
+- **It is the call-site chain's drift,** a fingerprint that does not ship. `attribute`'s drift
+  was not labelled for run 3.
 
 ## What was seen before scoring
 
