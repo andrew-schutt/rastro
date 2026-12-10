@@ -1,0 +1,1234 @@
+{
+  "1": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "2": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "3": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "4": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "5": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "6": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "7": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "8": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "9": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted. Checked at this commit: the state holds no such element here either."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "proposed",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  },
+  "10": {
+    "R1": {
+      "state": "sidebar",
+      "element": 8,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R2": {
+      "state": "sidebar",
+      "element": 9,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R3": {
+      "state": "/orders",
+      "element": 22,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R4": {
+      "state": "/orders",
+      "element": 23,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R5": {
+      "state": "/orders",
+      "element": 24,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R6": {
+      "state": "/orders",
+      "element": 18,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R7": {
+      "state": "/orders",
+      "element": 19,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R8": {
+      "state": "/orders",
+      "element": 20,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R9": {
+      "state": "/orders",
+      "element": 21,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R10": {
+      "state": "/orders, ordered tab",
+      "element": null,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "Not captured: the row is a <tr> with a click handler and capture has no element for it. Its checkbox (33) and customer link (34) are other controls. Reported, not substituted."
+    },
+    "R11": {
+      "state": "/orders, ordered tab",
+      "element": 34,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R12": {
+      "state": "/orders/:id",
+      "element": 18,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R13": {
+      "state": "/orders/:id",
+      "element": 19,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R14": {
+      "state": "/orders/:id",
+      "element": 21,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "The combobox div. The label (20) and the hidden input name=status (22) belong to the same field and are not the control clicked."
+    },
+    "R15": {
+      "state": "Status menu open",
+      "element": 34,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R16": {
+      "state": "/orders/:id",
+      "element": 24,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09",
+      "note": "The checkbox input name=returned. Its label (23) is a separate element."
+    },
+    "R17": {
+      "state": "/orders/:id",
+      "element": 25,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R18": {
+      "state": "/orders/:id",
+      "element": 27,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R19": {
+      "state": "/orders/:id",
+      "element": 28,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    },
+    "R20": {
+      "state": "/orders/:id",
+      "element": 29,
+      "by": "hand",
+      "matcher": "Claude (agent), first pass, 2026-12-09"
+    }
+  }
+}
