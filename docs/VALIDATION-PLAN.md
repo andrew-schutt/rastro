@@ -614,9 +614,12 @@ through the hand steps.
 - *Both pass:* B ships only if it dominates A in both worlds on every judged app. Otherwise A
   ships. It is simpler, and a caller that does not beat the depth it rides on has not earned
   the plugin's reversal.
-- As in run 3, rules 1 and 2 decide what ships. Rules 3 and 4 are scored and reported. Whether
-  §3.2 has then passed as a gate is not settled here: run 3's text did not say, and it is
-  decided with the maintainer if a candidate gets that far.
+- As in run 3, rules 1 and 2 decide what ships. Rules 3 and 4 are scored and reported.
+- **A candidate that ships passes §3.2 as a gate**, and §3.3 may start. Settled by the
+  maintainer on 2026-12-10, after run 4 was pre-registered and before any of its numbers. Rules
+  3 and 4 do not hold the gate: their results are recorded as the shipped fingerprint's known
+  limits, and Phase 0 is read with them in mind. If neither
+  candidate ships, §3.2 has not passed.
 
 **Judged on the forward window only.** Run 3's forward commits (`3:1` to `3:10`, both apps) are
 rerun and reported, labelled seen, and decide nothing.
