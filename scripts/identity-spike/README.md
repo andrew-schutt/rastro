@@ -247,8 +247,19 @@ In the order agreed for §3.2:
    rule 2 passed** ([`scoring/results/run-2.md`](scoring/results/run-2.md)). The referee was
    `repeat-oracle.ts` alone, as settled 2026-11-17. No pair came out `undecided`, but the
    referee misreads nested lists, which the report records.
-3. **Still open: rules 3 and 4.** Rule 3 needs the flow rows matched by hand, and rule 4 needs
-   8 fingerprints labelled blind. Both worksheets are written (`scoring/worksheets.ts`).
+3. **Run 3: done for rules 1 and 2, and the candidate does not ship.** It judged the call-site
+   chain (`src/caller-plugin.ts`, `src/call-site.ts`) on ten forward commits per app, selected
+   by `corpus/select.ts`, under a runner frozen at `b6d2d54`. **Rule 1 failed and rule 2
+   passed** ([`scoring/results/run-3.md`](scoring/results/run-3.md)): it passes rule 1 on
+   Actual and not on react-admin. The report also finds that the candidate mostly measured a
+   deeper chain, and that react-admin's screens did not change across the window.
+4. **Still open: rules 3 and 4, and one hand review.** The worksheets point at run 3
+   (`scoring/worksheets.ts <rule> <app> 3`). Rule 3 needs 20 rows per app matched by hand at
+   `3:10`, and rule 4 needs 34 vanished fingerprints labelled blind on Actual. React-admin has
+   none. Selector path's 466 untouched churn instances on Actual await their hand review.
+   None of the three can change run 3's verdict.
+5. **Next: a new candidate, pre-registered before its numbers.** Nothing is pre-registered
+   yet (`docs/VALIDATION-PLAN.md` §3.2, run 3's outcome).
 
 ## Running it
 

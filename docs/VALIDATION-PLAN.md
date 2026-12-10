@@ -508,6 +508,28 @@ nothing.
   host-only rule, and `rastro-core` reads both attributes.
 - *It fails either:* it is not shipped, and the redesign continues. §3.2 has not passed.
 
+**Outcome, 2026-12-02: rule 1 failed, rule 2 passed.** The call-site chain passes rule 1 on
+Actual and fails it on react-admin, and it had to pass on each app. It is not shipped. Rastro's
+fingerprint stays `attribute`, `babel-plugin-rastro` stays host-only, and §3.2 stays at
+fingerprint redesign. The numbers, the verdicts and the caveats are in
+[`scripts/identity-spike/scoring/results/run-3.md`](../scripts/identity-spike/scoring/results/run-3.md).
+Three findings from it bear on whatever is pre-registered next, and none reverses the verdict:
+- **The candidate mostly measured a deeper chain, not the caller.** The 2026-12-01 amendment
+  meant to hold depth equal to `attribute`'s and did not: on react-admin every chain that
+  differs is longer, and on Actual most are. Run 3 says a deeper chain merges less. It does not
+  say the caller carries identity.
+- **React-admin's screens did not change across the window.** Every fingerprint under every
+  strategy is the same at all ten commits, so the app gave no churn or false-split evidence.
+- **Those two decided react-admin together with run 2's second caveat.** Selector path cannot
+  merge by construction, and on screens that do not change it cannot churn either. It then
+  passes rule 2, and the four-axis test can only be won with zero false merges. Actual's pass
+  rests on the other branch: selector path failing rule 2, which is provisional on the hand
+  review of its 466 untouched instances.
+
+Rules 3 and 4 were not scored for run 3 and cannot change its verdict. Their worksheets point at
+it. The next candidate, its rule 1 and the commits it is judged on are pre-registered with the
+maintainer before any of its numbers, as run 3's were. Nothing is pre-registered yet.
+
 ---
 
 ### 3.3 — The two fixes Phase 0 actually requires · ~1 week · only after 3.2 passes

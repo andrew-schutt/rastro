@@ -147,6 +147,11 @@ its numbers, like everything else.
    captures. React-admin therefore gives no churn or false-split evidence at all. Its rule 1
    result is merges against split repeats on one interface, and its seen reruns repeat the
    forward numbers exactly.
+   *Added 2026-12-09, from the clone, changing no number:* between `3:1` and `3:10` the diff
+   touches three files under `examples/demo/src` (`categories/LinkToRelatedProducts.tsx`,
+   `dashboard/PendingReviews.tsx`, `segments/LinkToRelatedCustomers.tsx`). Everything else is
+   in library packages, docs and tooling. The commits were eligible because the library is a
+   build input of the demo.
 2. **Selector path still cannot merge, by construction** (run 2's caveat 2). Where it passes
    rule 2, a candidate beats it only with zero false merges. This decided react-admin. The rule
    was pre-registered with that known, and it is not reread here.
