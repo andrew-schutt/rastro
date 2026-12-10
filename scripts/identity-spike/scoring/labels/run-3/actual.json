@@ -1,0 +1,181 @@
+{
+  "1-2": {},
+  "2-3": {
+    "App:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"Collapse month summary\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"Collapse month summary\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"Menu\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"Menu\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"View notes\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>BudgetSummaries>BudgetSummaries:View>Button|button:button|\"View notes\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Button|button:button": {
+      "kind": "continued",
+      "as": "App:View>AutoSizingBudgetTable>DynamicBudgetTable:View>Button|button:button",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Button|button:button|\"0.00\"": {
+      "kind": "continued",
+      "as": "App:View>AutoSizingBudgetTable>DynamicBudgetTable:View>Button|button:button|\"0.00\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Button|button:button|\"11,630.75\"": {
+      "kind": "continued",
+      "as": "App:View>AutoSizingBudgetTable>DynamicBudgetTable:View>Button|button:button|\"11,630.75\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Button|button:button|\"Add group\"": {
+      "kind": "continued",
+      "as": "App:View>AutoSizingBudgetTable>DynamicBudgetTable:View>Button|button:button|\"Add group\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Button|button:button|\"Expand\"": {
+      "kind": "continued",
+      "as": "App:View>AutoSizingBudgetTable>DynamicBudgetTable:View>Button|button:button|\"Expand\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"-184.12\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"-184.12\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"-223.34\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"-223.34\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"-321.42\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"-321.42\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"-411.82\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"-411.82\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"0.00\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"0.00\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"103.80\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"103.80\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"325.46\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"325.46\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"627.61\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"627.61\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>Field:Text>Button|button:button|\"9,873.70\"": {
+      "kind": "continued",
+      "as": "AutoSizingBudgetTable>DynamicBudgetTable:View>Field:Text>Button|button:button|\"9,873.70\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>UnexposedCellContent:Text>SidebarCategory:View>Button|button:button": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>UnexposedCellContent:Text>SidebarCategory:View>Button|button:button",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>UnexposedCellContent:Text>SidebarCategory:View>Button|button:button|\"View notes\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>UnexposedCellContent:Text>SidebarCategory:View>Button|button:button|\"View notes\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button|\"Add category\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button|\"Add category\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    },
+    "App:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button|\"View notes\"": {
+      "kind": "continued",
+      "as": "DynamicBudgetTable:View>UnexposedCellContent:Text>SidebarGroup:View>Button|button:button|\"View notes\"",
+      "evidence": "87616c52 packages/desktop-client/src/components/budget/DynamicBudgetTable.tsx, AutoSizingBudgetTable: `-    <AutoSizer` / `-      renderProp={({ width = 0, height = 0 }) => {` replaced by `+    <div ref={ref} style={{ width: 0, height: 0, overflow: 'visible' }}>` / `+        <DynamicBudgetTable`. Only the wrapper around DynamicBudgetTable changes: a library render prop becomes the app's own div. The budget table's own JSX is unchanged, and the worksheet shows the same elements at the same positions on both sides."
+    }
+  },
+  "3-4": {
+    "App:View>Button|button:button|\"Change upcoming length\"": {
+      "kind": "replaced",
+      "evidence": "974fd913 packages/desktop-client/src/components/schedules/index.tsx: `-            <Button onPress={onDiscover}>` / `-            <Button onPress={onChangeUpcomingLength}>` are deleted, and the two actions become items of `+          <PageMenuButton<'discover' | 'upcoming-length'>` (`+                text: t('Change upcoming length'),`). A page button redesigned into a menu item, which is not on the page until the menu opens; no appeared fingerprint is it."
+    },
+    "App:View>Button|button:button|\"Find schedules\"": {
+      "kind": "replaced",
+      "evidence": "974fd913 packages/desktop-client/src/components/schedules/index.tsx: `-            <Button onPress={onDiscover}>` / `-            <Button onPress={onChangeUpcomingLength}>` are deleted, and the two actions become items of `+          <PageMenuButton<'discover' | 'upcoming-length'>` (`+                text: t('Find schedules'),`). A page button redesigned into a menu item, which is not on the page until the menu opens; no appeared fingerprint is it."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#clothing\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#clothing\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#dining-out\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#dining-out\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#entertainment\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#entertainment\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#gift\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#gift\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#groceries\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#groceries\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#home-improvement\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#home-improvement\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#income\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#income\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#medical\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#medical\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#online-shopping\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#online-shopping\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    },
+    "Transaction:View>UnexposedCellContent:Text>DesktopTaggedNotes:View>Button|button:button|\"#splurge\"": {
+      "kind": "continued",
+      "as": "UnexposedCellContent:Text>DesktopTaggedNotes:View>DesktopTaggedNotes>Button|button:button|\"#splurge\"",
+      "evidence": "974fd913 packages/desktop-client/src/notes/DesktopTaggedNotes.tsx: the tag `<Button variant=\"bare\" className={getTagCSS(tag)}` is lifted unchanged into `+  const tagButton = (` and rendered as `+        {tagButton}` inside `+      <span className={wrapperClassName}>`, beside the new remove button. Same control, same handler, same position."
+    }
+  },
+  "4-5": {},
+  "5-6": {},
+  "6-7": {},
+  "7-8": {},
+  "8-9": {},
+  "9-10": {}
+}
