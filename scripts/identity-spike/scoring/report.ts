@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StateRecord } from '../corpus/flows.ts';
-import { BUILD_VARIANTS, CORPUS, flowStates, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
+import { BUILD_VARIANTS, CORPUS, RUN_3_APPS, flowStates, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
 import { corpusRoot, readFreeze } from '../corpus/runtime.ts';
 import type { DriftLabel, DriftScore } from '../src/drift-proposers.ts';
 import { RULE_1_STRATEGIES, type CorpusStrategy } from '../src/strategies.ts';
@@ -258,7 +258,7 @@ function main(argv: string[]): void {
   const freeze = readFreeze();
   if (freeze === null) throw new Error('the runner is not frozen; there is no run to score');
   const root = corpusRoot();
-  const apps = (argv.length === 0 ? Object.keys(CORPUS) : argv) as AppId[];
+  const apps = (argv.length === 0 ? RUN_3_APPS : argv) as AppId[];
   const sources: Sources = {
     capture: (app, commit, variant) => readCapture(root, app, commit, variant),
     diff: (app, older, newer) => pairDiff(join(root, app.id), older.sha, newer.sha),

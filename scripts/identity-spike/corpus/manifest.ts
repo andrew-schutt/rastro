@@ -6,7 +6,10 @@
 // screen, without cloning anything. A runner that read a hand-edited copy would let a commit
 // change after a number was seen, which is the one thing the pre-registration forbids.
 
-export type AppId = 'actual' | 'react-admin';
+export type AppId = 'actual' | 'react-admin' | 'excalidraw';
+
+/** Runs 2 and 3's two apps. Excalidraw joined for run 4 (CORPUS.md, "Run 4"). */
+export const RUN_3_APPS: readonly AppId[] = ['actual', 'react-admin'];
 
 /**
  * Which build of a commit (docs/CORPUS.md, "Run 3", "Builds: two per commit"):
@@ -25,7 +28,7 @@ export type BuildVariant = 'as-shipped' | 'call-site';
 export const BUILD_VARIANTS: readonly BuildVariant[] = ['as-shipped', 'call-site'];
 
 /** The scored runs whose commits the manifest holds. */
-export type CorpusRun = 2 | 3;
+export type CorpusRun = 2 | 3 | 4;
 
 export interface CorpusCommit {
   /** Which run's selection it is. Run 2's are rerun under run 3's runner, labelled seen. */
@@ -48,8 +51,18 @@ export interface CorpusApp {
   id: AppId;
   /** Clone URL. Third-party code: built by hand, locally, never in CI. */
   repository: string;
-  /** The commit that was build-checked on 2026-10-30. */
+  /**
+   * The commit that was build-checked: on 2026-10-30 for Actual and react-admin, the head runs 2
+   * and 3 read their chains through. Excalidraw's is its run 4 pin, build-checked 2026-12-10.
+   */
   pin: string;
+  /**
+   * Run 4's pin (CORPUS.md, "Run 4", "The commits"), named `4:0`. Not in run 4's window: it is
+   * the exposed commit the runner is smoke-tested on before its freeze.
+   */
+  run4Pin: CorpusCommit;
+  /** How the clone's dependencies are installed from its committed lockfile. */
+  packageManager: 'yarn' | 'pnpm';
   /** Run 2's ten commits, oldest first. Seen: run 3 reruns them and they judge nothing. */
   commits: readonly CorpusCommit[];
   /**
@@ -107,6 +120,8 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
     id: 'actual',
     repository: 'https://github.com/actualbudget/actual.git',
     pin: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9',
+    run4Pin: { run: 4, index: 0, sha: '10a8b3486f73d46021ffda6a24bd581c5e70a8d5', date: '2026-12-09' },
+    packageManager: 'yarn',
     commits: [
       { run: 2, index: 1, sha: '7f74953a5422c480e09175013ff872b9fd29500b', date: '2026-10-01' },
       { run: 2, index: 2, sha: '821caa264304b391f62216e4affa1ee5e6dc5410', date: '2026-10-03' },
@@ -176,6 +191,8 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
     id: 'react-admin',
     repository: 'https://github.com/marmelab/react-admin.git',
     pin: '7845c813503898db5ec25365855f84ad7d070e56',
+    run4Pin: { run: 4, index: 0, sha: '89b514dc6ff6fedf1c4e5e2ce8e54bf59745653a', date: '2026-12-07' },
+    packageManager: 'yarn',
     commits: [
       { run: 2, index: 1, sha: '47890673cae903b9c5a33898c07a12ea94205b5a', date: '2026-10-02' },
       { run: 2, index: 2, sha: 'c2f0b8ffd19af658241cb10b67f0de18744136f5', date: '2026-10-11' },
@@ -242,32 +259,91 @@ export const CORPUS: Readonly<Record<AppId, CorpusApp>> = {
       ],
     },
   },
+  excalidraw: {
+    id: 'excalidraw',
+    repository: 'https://github.com/excalidraw/excalidraw.git',
+    pin: '02fbf77ded170d9405ca7c4b94f30c4652d8278a',
+    run4Pin: { run: 4, index: 0, sha: '02fbf77ded170d9405ca7c4b94f30c4652d8278a', date: '2026-12-09' },
+    packageManager: 'pnpm',
+    // Run 4 is Excalidraw's first.
+    commits: [],
+    forward: [],
+    buildInputs: [
+      'excalidraw-app',
+      'packages/common',
+      'packages/element',
+      'packages/excalidraw',
+      'packages/fractional-indexing',
+      'packages/history',
+      'packages/laser-pointer',
+      'packages/math',
+      'packages/sloppy',
+      'public',
+      'scripts/woff2',
+      '.env.production',
+      'tsconfig.json',
+      'pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
+      'package.json',
+    ],
+    buildDirectory: 'excalidraw-app',
+    build: { env: {}, command: ['corepack', 'pnpm', 'build:app:docker'] },
+    outputDirectory: 'excalidraw-app/build',
+    viteConfig: 'excalidraw-app/vite.config.mts',
+    pluginRoot: '.',
+    screens: ['canvas', 'main menu open', 'help dialog', 'library open', 'rectangle selected', 'export image dialog'],
+    flow: {
+      name: 'draw a rectangle, style it and export it',
+      rows: [
+        { id: 'E1', state: 'canvas', element: 'button: "Rectangle"' },
+        { id: 'E2', state: 'canvas', element: 'button: "Selection"' },
+        { id: 'E3', state: 'canvas', element: 'button: "Library"' },
+        { id: 'E4', state: 'canvas', element: 'button: "Undo"' },
+        { id: 'E5', state: 'canvas', element: 'button: the main menu (top left, unlabelled)' },
+        { id: 'E6', state: 'rectangle selected', element: 'button: the second stroke colour' },
+        { id: 'E7', state: 'rectangle selected', element: 'button: the second background colour' },
+        { id: 'E8', state: 'rectangle selected', element: 'radio: stroke width "Bold"' },
+        { id: 'E9', state: 'rectangle selected', element: 'radio: stroke style "Dashed"' },
+        { id: 'E10', state: 'rectangle selected', element: 'radio: edges "Round"' },
+        { id: 'E11', state: 'rectangle selected', element: 'slider: "Opacity"' },
+        { id: 'E12', state: 'rectangle selected', element: 'button: "Duplicate"' },
+        { id: 'E13', state: 'rectangle selected', element: 'button: "Delete"' },
+        { id: 'E14', state: 'main menu open', element: 'menu item: "Export image..."' },
+        { id: 'E15', state: 'main menu open', element: 'menu item: "Save to..."' },
+        { id: 'E16', state: 'main menu open', element: 'menu item: "Reset the canvas"' },
+        { id: 'E17', state: 'export image dialog', element: 'checkbox: "Background"' },
+        { id: 'E18', state: 'export image dialog', element: 'checkbox: "Embed scene"' },
+        { id: 'E19', state: 'export image dialog', element: 'button: "Export to PNG"' },
+        { id: 'E20', state: 'export image dialog', element: 'button: "Copy PNG to clipboard"' },
+      ],
+    },
+  },
 };
 
 /**
- * The commits the runner may build while it is being written: those the 2026-10-30 build
- * check had already built. Everything else stays unbuilt until the runner is frozen, so it
- * cannot be tuned on the numbers it produces.
- *
- * Actual's pin is commit 10. React-admin's pin is not in its list, but commit 10 builds the
- * same app (CORPUS.md: no build input changes between them), so commit 10 stands for it.
+ * The commits the runner may build while it is being written: run 4's pins (CORPUS.md, "Run 4":
+ * "Before the freeze, only they are built, to smoke-test the runner"). Everything else stays
+ * unbuilt by this runner until it is frozen, so it cannot be tuned on the numbers it produces.
+ * Runs 2 and 3 exposed their own pins, under their own freezes.
  */
 export const EXPOSED_COMMITS: Readonly<Record<AppId, string>> = {
-  actual: 'e82ea4dc3594e7e0c32ba7b1039913c19e6ce9f9',
-  'react-admin': '61acd3f62174b9c2d3c1aa5856c7411d7713aaab',
+  actual: CORPUS.actual.run4Pin.sha,
+  'react-admin': CORPUS['react-admin'].run4Pin.sha,
+  excalidraw: CORPUS.excalidraw.run4Pin.sha,
 };
 
-/** Both runs' commits, run 2's first. */
+/** Every recorded commit: run 2's, run 3's, then run 4's pin. */
 export function allCommits(app: CorpusApp): CorpusCommit[] {
-  return [...app.commits, ...app.forward];
+  return [...app.commits, ...app.forward, app.run4Pin];
 }
 
 /**
- * Resolve `3:4` (run 3's fourth), `2:10`, a sha prefix of 7 or more, or a full sha to one of an
- * app's commits, or throw. A bare index is refused: each run numbers its own commits from 1.
+ * Resolve `3:4` (run 3's fourth), `2:10`, `4:0` (run 4's pin), a sha prefix of 7 or more, or a
+ * full sha to one of an app's commits, or throw. A bare index is refused: each run numbers its
+ * own commits from 1.
  */
 export function findCommit(app: CorpusApp, ref: string): CorpusCommit {
-  const indexed = /^([23]):(\d+)$/.exec(ref);
+  const indexed = /^([234]):(\d+)$/.exec(ref);
   const matches = indexed !== null
     ? allCommits(app).filter((commit) => commit.run === Number(indexed[1]) && commit.index === Number(indexed[2]))
     : /^[0-9a-f]{7,40}$/.test(ref)
@@ -275,7 +351,7 @@ export function findCommit(app: CorpusApp, ref: string): CorpusCommit {
       : [];
   const [match] = matches;
   if (match === undefined || matches.length > 1) {
-    const hint = /^\d+$/.test(ref) ? ` Name the run too: 2:${ref} or 3:${ref}.` : '';
+    const hint = /^\d+$/.test(ref) ? ` Name the run too: 2:${ref}, 3:${ref} or 4:${ref}.` : '';
     throw new Error(`${app.id}: "${ref}" names none of CORPUS.md's commits.${hint}`);
   }
   return match;

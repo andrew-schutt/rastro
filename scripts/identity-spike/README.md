@@ -258,8 +258,13 @@ In the order agreed for §3.2:
    passes on react-admin. On rule 4, resolution dominates both cheaper proposers on Actual, and
    react-admin is unanswered. **Still open:** selector path's 466 untouched churn instances on
    Actual await their hand review. None of this can change run 3's verdict.
-5. **Next: a new candidate, pre-registered before its numbers.** Nothing is pre-registered
-   yet (`docs/VALIDATION-PLAN.md` §3.2, run 3's outcome).
+5. **Run 4: pre-registered 2026-12-09, runner in progress.** Two candidates, a deeper chain and
+   the same chain qualified by caller (`docs/VALIDATION-PLAN.md` §3.2, "Run 4"). Excalidraw was
+   admitted on 2026-12-10, after its build check, run conditions and a passing rebuild control
+   at its pin (`docs/CORPUS.md`, "Excalidraw is admitted"). The runner has run 4's pins and
+   Excalidraw, and run 3's freeze is retired. **Still to do before the freeze:** candidates A
+   and B in `src/`, caller reach per element, and smoke builds at Actual's and react-admin's
+   run 4 pins.
 
 ## Running it
 

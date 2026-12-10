@@ -790,6 +790,116 @@ before its window closes and before the runner is frozen:
 If any of it cannot be done, Excalidraw is dropped, and that is recorded here with why. Run 4
 then runs on Actual and react-admin, as the plan says.
 
+#### Amended 2026-12-10: Excalidraw is admitted
+
+Every item above was done at the pin (`4:0`) on 2026-12-10, before its window closed and before
+the freeze. No commit after the pin was listed, read or built.
+
+**The build check passed.** It was built by hand, locally, on the maintainer's Mac, never in CI.
+The committed lockfile installs unchanged, and both builds carry the stamps, the marks and the
+sites. Only the `call-site` build carries caller stamps, as `build.ts` requires.
+
+**Its own source** is `excalidraw-app` and the 8 workspace packages the app ships:
+`packages/common`, `element`, `excalidraw`, `fractional-indexing`, `history`, `laser-pointer`,
+`math` and `sloppy`. The list was read from the unpatched build's source maps. `packages/utils`
+is in the workspace but not in the app, and gets no stamps.
+
+#### Excalidraw's build
+
+| | Excalidraw |
+|---|---|
+| Install | `corepack pnpm install --frozen-lockfile` (pnpm `11.28.12`, the root `packageManager`) |
+| Build, in `excalidraw-app` | `corepack pnpm build:app:docker` |
+| Output | `excalidraw-app/build` |
+| Harness patch | `excalidraw-app/vite.config.mts`: a Babel step before `react()` (below) |
+| Plugin `root` | the clone root, so every stamped path reads `excalidraw-app/…` or `packages/…` |
+
+The build script is the app's own. It is `vite build` with `VITE_APP_DISABLE_SENTRY=true`, and
+`.env.production` already sets `VITE_APP_ENABLE_TRACKING=false`.
+
+**The harness patch adds its own Babel step.** The app's `@vitejs/plugin-react` (3.1.0) runs
+Babel only on files under the Vite root (`excalidraw-app/`), so the packages' source, which the
+app compiles from `packages/*`, would never be stamped. The step runs before `react()`, on
+`.js`, `.ts`, `.jsx` and `.tsx` files under `excalidraw-app/` or `packages/` and outside
+`node_modules`. It runs rastro's plugin, the marks and the sites, and the caller plugin on the
+`call-site` build, as for Actual. Babel only parses TypeScript, and esbuild strips it afterwards,
+as it does unpatched.
+
+Build inputs: `excalidraw-app`, `packages/common`, `packages/element`, `packages/excalidraw`,
+`packages/fractional-indexing`, `packages/history`, `packages/laser-pointer`, `packages/math`,
+`packages/sloppy`, `public` (the Vite `publicDir`), `scripts/woff2` (a Vite plugin the config
+imports), `.env.production`, `tsconfig.json` (the build's type check), `pnpm-lock.yaml`,
+`pnpm-workspace.yaml` and `package.json`.
+
+**Run conditions.** All of run 3's apply: the clock, the seeds, the time zone, the viewport, the
+locale, Chrome 157 and the local-only host rule. Each of the app's outside services, as found at
+the pin:
+- **Fonts.** The app asks a CDN (`excalidraw.nyc3.cdn.digitaloceanspaces.com`) for its font
+  files. The local-only rule refuses every request at once, on every load, and the app falls back
+  to the fonts it ships. Fonts shape canvas text, not the DOM capture reads.
+- **Analytics.** The production `index.html` always adds the Simple Analytics script
+  (`scripts.simpleanalyticscdn.com`). It is refused the same way and never runs. The app's own
+  tracking is off in `.env.production`.
+- **Error reporting.** Sentry is off in the build (`VITE_APP_DISABLE_SENTRY=true`).
+- **Collaboration.** It starts only from a room link, which no screen or flow opens. Firebase is
+  loaded lazily, only for collaboration and sharing, and is never loaded.
+- **The service worker** is Workbox's precache, a cache, so it is bypassed as Actual's is, and it
+  receives the run conditions.
+- **Browser storage.** The app restores its last scene from storage. Each screen and the flow
+  start on `about:blank`, then clear the origin's storage, then load, so none sees what another
+  drew. Each load is a fresh browser context, as for every app.
+
+These were the only requests refused, and there were no page errors.
+
+**The rebuild control passed at the pin** on both builds, with two loads of each. All 6 screens
+and all 4 flow states were captured with the same elements in both loads, and nothing was voided.
+
+**Screens.** The app has one route, so its screens are states reached from a fresh canvas by
+real input. Where a screen needs a shape, it is one rectangle, drawn with the Rectangle tool by
+dragging from viewport point (500, 300) to (700, 450). Excalidraw selects what it has just drawn.
+
+| | Screen | Reached by |
+|---|---|---|
+| S1 | canvas | loading `/` |
+| S2 | main menu open | clicking the main menu (top left) |
+| S3 | help dialog | clicking the help button (bottom right) |
+| S4 | library open | clicking "Library" |
+| S5 | rectangle selected | drawing the rectangle |
+| S6 | export image dialog | drawing the rectangle, then the main menu, then "Export image..." |
+
+#### Excalidraw: draw a rectangle, style it and export it
+
+The walk loads a fresh canvas, draws the rectangle, opens the main menu, then clicks "Export
+image...". Each state is captured once it is reached, and the table names them.
+
+| Row | State | Element | Why it matters |
+|---|---|---|---|
+| E1 | `canvas` | button: "Rectangle" | the tool the flow starts with |
+| E2 | `canvas` | button: "Selection" | the tool everything else is done with |
+| E3 | `canvas` | button: "Library" | |
+| E4 | `canvas` | button: "Undo" | |
+| E5 | `canvas` | button: the main menu (top left, unlabelled) | |
+| E6 | `rectangle selected` | button: the second stroke colour | |
+| E7 | `rectangle selected` | button: the second background colour | |
+| E8 | `rectangle selected` | radio: stroke width "Bold" | |
+| E9 | `rectangle selected` | radio: stroke style "Dashed" | |
+| E10 | `rectangle selected` | radio: edges "Round" | |
+| E11 | `rectangle selected` | slider: "Opacity" | |
+| E12 | `rectangle selected` | button: "Duplicate" | |
+| E13 | `rectangle selected` | button: "Delete" | |
+| E14 | `main menu open` | menu item: "Export image..." | the step the flow takes |
+| E15 | `main menu open` | menu item: "Save to..." | |
+| E16 | `main menu open` | menu item: "Reset the canvas" | |
+| E17 | `export image dialog` | checkbox: "Background" | |
+| E18 | `export image dialog` | checkbox: "Embed scene" | |
+| E19 | `export image dialog` | button: "Export to PNG" | the flow's end |
+| E20 | `export image dialog` | button: "Copy PNG to clipboard" | |
+
+The rows were chosen from what was on screen at the pin, by visible label, with no fingerprint
+read. Swatches are named by position, because their labels are colour values a theme change
+would rename. **What capture cannot see:** the canvas. A drawn shape is pixels, not DOM, so no
+row is a shape, and nothing here says whether a shape keeps its identity across a deploy.
+
 ### Builds: two per commit, as in run 3
 
 | Build | Plugins, in the app's own source | Measures |
@@ -814,3 +924,8 @@ which run 3's could not.
 The runner is frozen anew once it is built and Excalidraw is admitted or dropped, before any run
 4 capture, the reruns included. Run 3's freeze record (`b6d2d54`) is retired first, as run 2's
 was, so the runner can be smoke-tested at the pins.
+
+*Added 2026-12-10: run 3's freeze record is retired.* `freeze.json` is removed, which returns the
+guard to its pre-freeze state: only the run 4 pins build (`4:0` for each app). The smoke builds
+and captures go under `run-4/` and are not run 4's data. Run 3's scoring checks its captures
+against `b6d2d54` by name (`runtime.ts`, `RUN_3_FREEZE`), so it can still be rerun.

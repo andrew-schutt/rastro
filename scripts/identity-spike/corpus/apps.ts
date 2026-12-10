@@ -98,4 +98,78 @@ const reactAdmin: AppDriver = {
   },
 };
 
-export const DRIVERS: Readonly<Record<AppId, AppDriver>> = { actual, 'react-admin': reactAdmin };
+/** An in-page expression for the first element whose `aria-label` is exactly `label`. */
+export const labelled = (label: string) => `document.querySelector(${JSON.stringify(`[aria-label="${label}"]`)})`;
+
+/** Excalidraw's main menu trigger, top left. It has no accessible name. */
+export const EXCALIDRAW_MAIN_MENU = `document.querySelector('[data-testid="main-menu-trigger"]')`;
+/** The toolbar, rendered once the editor has mounted. */
+export const EXCALIDRAW_READY = `Boolean(${labelled('Rectangle')})`;
+/** A shape is selected once its properties panel offers to delete it. */
+export const EXCALIDRAW_SELECTED = `Boolean(${labelled('Delete')})`;
+/** CORPUS.md, "Run 4": the rectangle every Excalidraw state that needs one draws, in viewport px. */
+export const EXCALIDRAW_RECTANGLE = { from: { x: 500, y: 300 }, to: { x: 700, y: 450 } } as const;
+
+/** Pick the Rectangle tool and drag one rectangle out. Excalidraw selects what it just drew. */
+export async function drawRectangle(page: Page): Promise<void> {
+  await page.click(labelled('Rectangle'));
+  await page.drag(EXCALIDRAW_RECTANGLE.from, EXCALIDRAW_RECTANGLE.to);
+  await page.settle();
+  await expectLocation(page, EXCALIDRAW_SELECTED, 'the rectangle was not drawn and selected');
+}
+
+/**
+ * Excalidraw is one route. Its screens are states reached from a fresh canvas. The app restores
+ * its last scene from browser storage, so each starts by clearing the origin from about:blank:
+ * a screen never sees what an earlier one drew.
+ */
+async function freshCanvas(page: Page, base: string): Promise<Settle> {
+  await page.goto('about:blank');
+  await page.clearOrigin(base);
+  const settled = await page.goto(`${base}/`);
+  await page.waitFor(EXCALIDRAW_READY, 'the editor to render');
+  return settled;
+}
+
+const excalidraw: AppDriver = {
+  crossOriginIsolated: false,
+  // Its service worker is Workbox's precache: a cache, as Actual's is.
+  bypassServiceWorker: true,
+  enter: async (page, base) => {
+    await freshCanvas(page, base);
+  },
+  open: async (page, base, screen) => {
+    const fresh = await freshCanvas(page, base);
+    switch (screen) {
+      case 'canvas':
+        return fresh;
+      case 'main menu open':
+        await page.click(EXCALIDRAW_MAIN_MENU);
+        await page.waitFor(labelled('Export image...'), 'the main menu to open');
+        break;
+      case 'help dialog':
+        await page.click(`document.querySelector('.help-icon')`);
+        await page.waitFor(`document.querySelector('.HelpDialog')`, 'the help dialog to open');
+        break;
+      case 'library open':
+        await page.click(labelled('Library'));
+        await page.waitFor(`document.querySelector('.layer-ui__library')`, 'the library to open');
+        break;
+      case 'rectangle selected':
+        await drawRectangle(page);
+        break;
+      case 'export image dialog':
+        await drawRectangle(page);
+        await page.click(EXCALIDRAW_MAIN_MENU);
+        await page.waitFor(labelled('Export image...'), 'the main menu to open');
+        await page.click(labelled('Export image...'));
+        await page.waitFor(labelled('Export to PNG'), 'the export image dialog to open');
+        break;
+      default:
+        throw new Error(`excalidraw: no driver for ${screen}`);
+    }
+    return page.settle();
+  },
+};
+
+export const DRIVERS: Readonly<Record<AppId, AppDriver>> = { actual, 'react-admin': reactAdmin, excalidraw };

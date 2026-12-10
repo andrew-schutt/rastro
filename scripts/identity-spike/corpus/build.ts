@@ -1,11 +1,11 @@
 // scripts/identity-spike/corpus/build.ts
 // Build one corpus app at one CORPUS.md commit, with the harness patch, by hand.
 //
-//   node scripts/identity-spike/corpus/build.ts <actual|react-admin> <run:index|sha> [variant…]
+//   node scripts/identity-spike/corpus/build.ts <actual|react-admin|excalidraw> <run:index|sha> [variant…]
 //
 // The commit is a run and CORPUS.md's index in it (`2:10`, `3:4`) or a sha prefix. The variants
 // are `as-shipped` and `call-site` (manifest.ts), both by default.
-// Builds land in $RASTRO_CORPUS/run-3/builds/<app>/<nn>-<sha7>/<variant>/ (`r3-<nn>-<sha7>` for run 3's own),
+// Builds land in $RASTRO_CORPUS/run-4/builds/<app>/r<run>-<nn>-<sha7>/<variant>/ (runtime.ts, commitDirectory),
 // next to a build.json saying exactly what made them.
 //
 // THIRD-PARTY CODE. This clones the app and runs its own install scripts. It is run by hand,
@@ -109,6 +109,7 @@ function patchPaths(
     rastroPlugin,
     ...plugins,
     rolldownBabel: require.resolve('@rolldown/plugin-babel'),
+    babelCore: require.resolve('@babel/core'),
     pluginRoot: resolve(clone, app.pluginRoot),
   };
 }
@@ -231,7 +232,14 @@ function buildVariant(
  * yarn may rewrite the lockfile, and the build is refused unless what it installs is unchanged.
  * The committed lockfile is restored afterwards, so the clone is back at the commit.
  */
-function install(commit: CorpusCommit, clone: string, log: string): void {
+function install(app: CorpusApp, commit: CorpusCommit, clone: string, log: string): void {
+  if (app.packageManager === 'pnpm') {
+    // Excalidraw pins pnpm in `packageManager`; corepack runs that version. No pnpm commit has
+    // an out-of-step lockfile recorded, and none may be built without one recorded first.
+    if (commit.lockfileOutOfStep !== undefined) throw new Error(`${app.id}: no out-of-step install is defined for pnpm`);
+    run(['corepack', 'pnpm', 'install', '--frozen-lockfile'], { cwd: clone, log });
+    return;
+  }
   if (commit.lockfileOutOfStep === undefined) {
     run(['corepack', 'yarn', 'install', '--immutable'], { cwd: clone, log });
     return;
@@ -252,7 +260,7 @@ function main(argv: string[]): void {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error('usage: build.ts <actual|react-admin> <run:index|sha> [as-shipped|call-site…] [--after-freeze]');
+    throw new Error('usage: build.ts <actual|react-admin|excalidraw> <run:index|sha> [as-shipped|call-site…] [--after-freeze]');
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);
@@ -271,7 +279,7 @@ function main(argv: string[]): void {
   checkout(app, commit, clone);
   console.log('  installing');
   mkdirSync(join(root, 'logs'), { recursive: true });
-  install(commit, clone, join(root, 'logs', `${app.id}-${commit.sha.slice(0, 7)}-install.log`));
+  install(app, commit, clone, join(root, 'logs', `${app.id}-${commit.sha.slice(0, 7)}-install.log`));
 
   const commitDir = commitDirectory('builds', app, commit);
   for (const variant of variants as BuildVariant[]) {

@@ -27,7 +27,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { parseSync, traverse, type NodePath, type PluginItem, type types as BabelTypes } from '@babel/core';
 import { owningComponent } from 'babel-plugin-rastro';
-import { BUILD_VARIANTS, CORPUS, type CorpusApp } from '../corpus/manifest.ts';
+import { BUILD_VARIANTS, CORPUS, RUN_3_APPS, type CorpusApp } from '../corpus/manifest.ts';
 import { corpusRoot } from '../corpus/runtime.ts';
 import type { CapturedElement } from '../src/page.ts';
 import { groupSites } from '../src/repeat-oracle.ts';
@@ -170,4 +170,4 @@ function diagnose(app: CorpusApp) {
   return { app: app.id, voided, total, where, separable, stamp };
 }
 
-console.log(JSON.stringify(Object.values(CORPUS).map(diagnose), null, 2));
+console.log(JSON.stringify(RUN_3_APPS.map((id) => CORPUS[id]).map(diagnose), null, 2));

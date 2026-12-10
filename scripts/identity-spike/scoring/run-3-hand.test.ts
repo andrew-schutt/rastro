@@ -67,6 +67,8 @@ const APP: CorpusApp = {
   id: 'actual',
   repository: '',
   pin: '',
+  run4Pin: { run: 4, index: 0, sha: 'c'.repeat(40), date: '2026-12-09' },
+  packageManager: 'yarn',
   buildInputs: [],
   commits: [],
   forward: [commit(1), commit(2)],

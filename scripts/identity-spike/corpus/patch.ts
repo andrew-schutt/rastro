@@ -21,6 +21,8 @@ export interface PatchPaths {
   callerPlugin?: string;
   /** Absolute path to `@rolldown/plugin-babel`'s entry. Only react-admin needs it. */
   rolldownBabel: string;
+  /** Absolute path to `@babel/core`'s entry. Only Excalidraw needs it. */
+  babelCore: string;
   /** Absolute path the mark and site plugins' `root` resolves to: CORPUS.md's `root`. */
   pluginRoot: string;
 }
@@ -98,7 +100,59 @@ function patchReactAdmin(config: string, paths: PatchPaths): string {
   return out;
 }
 
+/**
+ * Excalidraw: its `@vitejs/plugin-react` (3.1.0) runs Babel only on files under the Vite root,
+ * `excalidraw-app/`, and the app compiles its workspace packages from their source in
+ * `packages/*`, outside that root (`resolve.conditions: ["excalidraw-source"]`). So the patch
+ * adds its own Babel step, before `react()`, scoped to both: Excalidraw's own source (CORPUS.md,
+ * "Run 4", "Excalidraw's admission"). Every plugin runs on all of it, as on Actual's.
+ *
+ * `@babel/core` is loaded with `createRequire` at config time, not imported: Vite bundles the
+ * config, and would inline an absolute import of Babel that then cannot load its own parts.
+ * Babel only parses TypeScript here; esbuild strips it afterwards, as it does unpatched.
+ */
+function patchExcalidraw(config: string, paths: PatchPaths): string {
+  const where = 'excalidraw excalidraw-app/vite.config.mts';
+  const anchor = 'import react from "@vitejs/plugin-react";\n';
+  let out = replaceOnce(
+    config,
+    anchor,
+    `${anchor}import { createRequire as rastroCorpusRequire } from "module"; ${PATCH_MARKER}\n` +
+      `const rastroCorpusBabel = rastroCorpusRequire(import.meta.url)(${JSON.stringify(paths.babelCore)});\n`,
+    where,
+  );
+  const scopes = ['excalidraw-app', 'packages'].map((dir) => `${paths.pluginRoot}/${dir}/`);
+  out = replaceOnce(
+    out,
+    '      react(),\n',
+    `      {
+        name: "rastro-corpus-babel",
+        enforce: "pre",
+        async transform(code, id) {
+          const file = id.split("?")[0];
+          if (!/\\.[cm]?[jt]sx?$/.test(file) || file.includes("/node_modules/")) return null;
+          if (!${JSON.stringify(scopes)}.some((scope) => file.startsWith(scope))) return null;
+          const result = await rastroCorpusBabel.transformAsync(code, {
+            filename: file,
+            babelrc: false,
+            configFile: false,
+            sourceMaps: true,
+            parserOpts: { plugins: ["jsx", "typescript"] },
+            plugins: [${pluginEntries(paths)}],
+          });
+          return result && { code: result.code, map: result.map };
+        },
+      },
+      react(),
+`,
+    where,
+  );
+  return out;
+}
+
 export function patchViteConfig(app: AppId, config: string, paths: PatchPaths): string {
   if (config.includes(PATCH_MARKER)) throw new Error(`${app}: the config is already patched`);
-  return app === 'actual' ? patchActual(config, paths) : patchReactAdmin(config, paths);
+  if (app === 'actual') return patchActual(config, paths);
+  if (app === 'react-admin') return patchReactAdmin(config, paths);
+  return patchExcalidraw(config, paths);
 }
