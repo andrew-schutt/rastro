@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allCommits, CORPUS, EXPOSED_COMMITS, findCommit, type AppId } from './manifest.ts';
+import { allCommits, CORPUS, EXPOSED_COMMITS, findCommit, RUN_3_APPS, type AppId } from './manifest.ts';
 
 const DOC = readFileSync(resolve(import.meta.dirname, '../../../docs/CORPUS.md'), 'utf8');
 
@@ -24,23 +24,27 @@ function commitRows(text: string): { index: number; sha: string; date: string }[
   );
 }
 
-const RUN_3_LABELS: Record<AppId, string> = { actual: 'Actual', 'react-admin': 'react-admin' };
+const RUN_3_LABELS: Partial<Record<AppId, string>> = { actual: 'Actual', 'react-admin': 'react-admin' };
 
 const HEADINGS: Record<AppId, string> = {
   actual: '### Actual Budget',
   'react-admin': '### react-admin demo',
+  excalidraw: "#### Excalidraw's build",
 };
 
 describe('manifest.ts against docs/CORPUS.md', () => {
   for (const id of Object.keys(CORPUS) as AppId[]) {
-    const app = CORPUS[id];
-
     it(`${id}: the build inputs match`, () => {
+      const app = CORPUS[id];
       const line = section(HEADINGS[id]).split('\n\n').find((p) => p.trim().startsWith('Build inputs:')) ?? '';
       // Parentheses explain an input, and may quote a path that is not one (react-admin's `src/`).
       const listed = [...line.replaceAll('\n', ' ').replace(/\([^)]*\)/g, '').matchAll(/`([^`]+)`/g)].map(([, path]) => path);
       expect([...app.buildInputs].sort()).toEqual([...listed].sort());
     });
+  }
+
+  for (const id of RUN_3_APPS) {
+    const app = CORPUS[id];
 
     it(`${id}: the ten commits match, in order`, () => {
       const rows = commitRows(section(HEADINGS[id]));
@@ -51,7 +55,7 @@ describe('manifest.ts against docs/CORPUS.md', () => {
 
     it(`${id}: run 3's ten commits match, in order`, () => {
       const commits = section('### The commits: a forward window');
-      const start = commits.indexOf(`**${RUN_3_LABELS[id]}, run 3:`);
+      const start = commits.indexOf(`**${RUN_3_LABELS[id] ?? id}, run 3:`);
       expect(start).not.toBe(-1);
       const rows = commitRows(commits.slice(start).split('\n\n**')[0] ?? '');
       expect(rows).toHaveLength(10);
@@ -106,13 +110,39 @@ describe('manifest.ts against docs/CORPUS.md', () => {
     expect(DOC).toContain(`### react-admin demo: ${CORPUS['react-admin'].flow.name}`);
   });
 
-  it('the exposed commits are the ones the 2026-10-30 build check built, or stand in for', () => {
-    // Actual's pin is its commit 10. React-admin's pin is not in its list; CORPUS.md says
-    // commit 10 builds the same app, so it stands in.
-    expect(EXPOSED_COMMITS.actual).toBe(CORPUS.actual.pin);
-    expect(CORPUS.actual.commits.at(-1)?.sha).toBe(CORPUS.actual.pin);
-    expect(EXPOSED_COMMITS['react-admin']).toBe(CORPUS['react-admin'].commits.at(-1)?.sha);
-    expect(DOC).toContain('So it builds the app that was build-checked.');
+  it("run 4's pins match its table, and are the exposed commits", () => {
+    const table = section('### The commits: a new forward window');
+    const pins = [...table.matchAll(/^\| (Actual|react-admin|Excalidraw) \| `([0-9a-f]{40})` \| `(\d{4}-\d{2}-\d{2})/gm)].map(
+      ([, label, sha, date]) => ({ label, sha, date }),
+    );
+    const byApp: Record<AppId, string> = { actual: 'Actual', 'react-admin': 'react-admin', excalidraw: 'Excalidraw' };
+    for (const id of Object.keys(CORPUS) as AppId[]) {
+      const pin = pins.find((row) => row.label === byApp[id]);
+      expect(pin, id).toBeDefined();
+      expect(CORPUS[id].run4Pin).toEqual({ run: 4, index: 0, sha: pin?.sha, date: pin?.date });
+      expect(EXPOSED_COMMITS[id]).toBe(pin?.sha);
+    }
+    expect(CORPUS.excalidraw.pin).toBe(CORPUS.excalidraw.run4Pin.sha);
+  });
+
+  it("Excalidraw's screens and flow match its admission", () => {
+    const admitted = section("### Excalidraw's admission, before its window closes");
+    const screens = [...admitted.matchAll(/^\| (S\d+) \| (.*?) \|/gm)].map(([, , screen]) => screen);
+    expect(CORPUS.excalidraw.screens).toEqual(screens);
+    const rows = [...admitted.matchAll(/^\| (E\d+) \| (.*?) \| (.*?) \| .*\|$/gm)].map(([, id, state, element]) => ({
+      id,
+      state: state?.replaceAll('`', ''),
+      element,
+    }));
+    expect(rows).toHaveLength(20);
+    expect(CORPUS.excalidraw.flow.rows).toEqual(rows);
+    expect(admitted).toContain(`#### Excalidraw: ${CORPUS.excalidraw.flow.name}`);
+    expect(admitted).toContain(`\`${CORPUS.excalidraw.build.command.join(' ')}\``);
+  });
+
+  it('Excalidraw has no run 2 or run 3 commits', () => {
+    expect(CORPUS.excalidraw.commits).toEqual([]);
+    expect(CORPUS.excalidraw.forward).toEqual([]);
   });
 });
 
@@ -132,12 +162,18 @@ describe('findCommit', () => {
   });
 
   it('refuses a bare index, which no longer says which run', () => {
-    expect(() => findCommit(CORPUS.actual, '10')).toThrow(/Name the run too: 2:10 or 3:10/);
+    expect(() => findCommit(CORPUS.actual, '10')).toThrow(/Name the run too: 2:10, 3:10 or 4:10/);
+  });
+
+  it("resolves run 4's pin as 4:0, and nothing else of run 4's yet", () => {
+    expect(findCommit(CORPUS.excalidraw, '4:0')).toBe(CORPUS.excalidraw.run4Pin);
+    expect(findCommit(CORPUS.actual, '10a8b34')).toBe(CORPUS.actual.run4Pin);
+    expect(() => findCommit(CORPUS.excalidraw, '4:1')).toThrow(/none of CORPUS.md's commits/);
   });
 
   it('refuses anything that is not one of the commits', () => {
     expect(() => findCommit(CORPUS.actual, '2:11')).toThrow(/none of CORPUS.md's commits/);
-    expect(() => findCommit(CORPUS.actual, '4:1')).toThrow(/none of CORPUS.md's commits/);
+    expect(() => findCommit(CORPUS.actual, '5:1')).toThrow(/none of CORPUS.md's commits/);
     expect(() => findCommit(CORPUS.actual, 'e82')).toThrow(/none of CORPUS.md's commits/);
     expect(() => findCommit(CORPUS['react-admin'], CORPUS['react-admin'].pin)).toThrow(
       /none of CORPUS.md's commits/,

@@ -15,8 +15,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StateRecord } from '../corpus/flows.ts';
-import { BUILD_VARIANTS, CORPUS, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
-import { commitDirectory, commitLabel, corpusRoot, readFreeze, RUNNER_RUN } from '../corpus/runtime.ts';
+import { BUILD_VARIANTS, CORPUS, RUN_3_APPS, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
+import { commitDirectory, commitLabel, corpusRoot, RUN_3_FREEZE } from '../corpus/runtime.ts';
 import { RULE_1_STRATEGIES, type CorpusStrategy } from '../src/strategies.ts';
 import { isVoid, readCaptureFrom, type Capture } from './captures.ts';
 import { churn, falseSplits, type ChurnInstance } from './churn.ts';
@@ -356,16 +356,15 @@ export function markdown(results: ReturnType<typeof scoreApp>[], frozen: string)
 }
 
 function main(argv: string[]): void {
-  const freeze = readFreeze();
-  if (freeze === null) throw new Error('the runner is not frozen; there is no run to score');
+  const freeze = RUN_3_FREEZE;
   const root = corpusRoot();
-  const apps = (argv.length === 0 ? Object.keys(CORPUS) : argv) as AppId[];
+  const apps = (argv.length === 0 ? RUN_3_APPS : argv) as AppId[];
   const sources: Sources = {
-    capture: (app, commit, variant) => readCaptureFrom(join(commitDirectory('captures', app, commit), variant), app, commit, variant),
+    capture: (app, commit, variant) => readCaptureFrom(join(commitDirectory('captures', app, commit, 3), variant), app, commit, variant),
     diff: (app, older, newer) => pairDiff(join(root, app.id), older.sha, newer.sha),
   };
   const results = apps.map((id) => scoreApp(CORPUS[id], sources, freeze.commit));
-  const out = join(root, `run-${RUNNER_RUN}`, 'scores', new Date().toISOString().replace(/[:.]/g, '-'));
+  const out = join(root, `run-3`, 'scores', new Date().toISOString().replace(/[:.]/g, '-'));
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'report.json'), `${JSON.stringify(results, null, 2)}\n`);
   const instances = Object.fromEntries(

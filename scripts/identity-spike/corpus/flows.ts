@@ -9,7 +9,18 @@
 //
 // Which elements are judged is manifest.ts's flow table, held to CORPUS.md. This file only says
 // how to reach each state the table names, and `flows.test.ts` holds the two together.
-import { ACCOUNT_REGISTER, button, DRIVERS, FIRST_ON_BUDGET_ACCOUNT, SIGNED_IN } from './apps.ts';
+import {
+  ACCOUNT_REGISTER,
+  button,
+  drawRectangle,
+  DRIVERS,
+  EXCALIDRAW_MAIN_MENU,
+  EXCALIDRAW_READY,
+  EXCALIDRAW_SELECTED,
+  FIRST_ON_BUDGET_ACCOUNT,
+  labelled,
+  SIGNED_IN,
+} from './apps.ts';
 import type { Page, Settle } from './browser.ts';
 import type { AppId } from './manifest.ts';
 import type { ScreenCapture } from './rebuild.ts';
@@ -247,7 +258,40 @@ const reactAdmin: FlowDriver = {
   ],
 };
 
-export const FLOWS: Readonly<Record<AppId, FlowDriver>> = { actual, 'react-admin': reactAdmin };
+// --- Excalidraw: draw a rectangle, style it and export it ----------------------------------
+
+const EXPORT_DIALOG = labelled('Export to PNG');
+
+const excalidraw: FlowDriver = {
+  steps: [
+    {
+      does: 'load a fresh canvas',
+      act: async (page, base) => { await DRIVERS.excalidraw.open(page, base, 'canvas'); },
+      reached: `${EXCALIDRAW_READY} && Boolean(${EXCALIDRAW_MAIN_MENU})`,
+      captures: 'canvas',
+    },
+    {
+      does: 'click "Rectangle" and drag a rectangle out',
+      act: drawRectangle,
+      reached: EXCALIDRAW_SELECTED,
+      captures: 'rectangle selected',
+    },
+    {
+      does: 'click the main menu',
+      act: click(EXCALIDRAW_MAIN_MENU),
+      reached: `Boolean(${labelled('Export image...')})`,
+      captures: 'main menu open',
+    },
+    {
+      does: 'click "Export image..."',
+      act: click(labelled('Export image...')),
+      reached: `Boolean(${EXPORT_DIALOG})`,
+      captures: 'export image dialog',
+    },
+  ],
+};
+
+export const FLOWS: Readonly<Record<AppId, FlowDriver>> = { actual, 'react-admin': reactAdmin, excalidraw };
 
 /**
  * Walk a flow once. `capture` records the whole document as it stands, like a screen.

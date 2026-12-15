@@ -1,9 +1,9 @@
 // scripts/identity-spike/corpus/capture.ts
 // Capture every pre-registered screen of a built corpus app, under every strategy, twice.
 //
-//   node scripts/identity-spike/corpus/capture.ts <actual|react-admin> <run:index|sha> [variant…]
+//   node scripts/identity-spike/corpus/capture.ts <actual|react-admin|excalidraw> <run:index|sha> [variant…]
 //
-// Needs the build from build.ts. Writes to $RASTRO_CORPUS/run-3/captures/<app>/<nn>-<sha7>/<variant>/
+// Needs the build from build.ts. Writes to $RASTRO_CORPUS/run-4/captures/<app>/r<run>-<nn>-<sha7>/<variant>/
 // (`r3-<nn>-<sha7>` for run 3's own):
 // load-1.json and load-2.json (every screen's elements and their fingerprints), and
 // rebuild-control.json. Prints counts and verdicts only, never a fingerprint, so a capture can be
@@ -283,7 +283,7 @@ async function main(argv: string[]): Promise<boolean> {
   const afterFreeze = argv.includes(AFTER_FREEZE_FLAG);
   const [appArg, commitArg, ...variantArgs] = argv.filter((arg) => arg !== AFTER_FREEZE_FLAG);
   if (appArg === undefined || commitArg === undefined || !(appArg in CORPUS)) {
-    throw new Error(`usage: capture.ts <actual|react-admin> <run:index|sha> [as-shipped|call-site…] [${AFTER_FREEZE_FLAG}]`);
+    throw new Error(`usage: capture.ts <actual|react-admin|excalidraw> <run:index|sha> [as-shipped|call-site…] [${AFTER_FREEZE_FLAG}]`);
   }
   const app = CORPUS[appArg as AppId];
   const commit = findCommit(app, commitArg);

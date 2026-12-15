@@ -9,6 +9,7 @@ const PATHS: PatchPaths = {
   markPlugin: '/corpus/builds/mark-plugin.cjs',
   sitePlugin: '/corpus/builds/site-plugin.cjs',
   rolldownBabel: '/r/node_modules/@rolldown/plugin-babel/dist/index.mjs',
+  babelCore: '/r/node_modules/@babel/core/lib/index.js',
   pluginRoot: '/corpus/app',
 };
 
@@ -148,5 +149,74 @@ describe('patchViteConfig — the call-site build', () => {
   it('as-shipped gets no caller plugin', () => {
     expect(patchViteConfig('actual', ACTUAL, PATHS)).not.toContain('caller');
     expect(patchViteConfig('react-admin', REACT_ADMIN, PATHS)).not.toContain('caller');
+  });
+});
+
+const EXCALIDRAW = `import path from "path";
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
+import svgrPlugin from "vite-plugin-svgr";
+export default defineConfig(({ mode }) => {
+  return {
+    resolve: {
+      conditions: ["excalidraw-source"],
+    },
+    plugins: [
+      woff2BrowserPlugin(),
+      react(),
+      checker({ typescript: true }),
+    ],
+  };
+});
+`;
+
+describe('patchViteConfig — Excalidraw', () => {
+  /** The patched config's own Babel step, run as Vite would run it, with a stand-in Babel. */
+  function step(out: string): { scoped: (file: string) => Promise<boolean>; plugins: unknown[] } {
+    const body = out.slice(out.indexOf('      {\n        name: "rastro-corpus-babel"'), out.indexOf('      react(),\n'));
+    const seen: unknown[] = [];
+    const rastroCorpusBabel = {
+      transformAsync: (_code: string, options: { plugins: unknown[] }) => {
+        seen.push(...options.plugins);
+        return Promise.resolve({ code: 'out', map: null });
+      },
+    };
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the patch writes code; running it is the test
+    const make = new Function('rastroCorpusBabel', `return (${body.trim().replace(/,$/, '')});`) as (
+      babel: typeof rastroCorpusBabel,
+    ) => { transform: (code: string, id: string) => Promise<unknown> };
+    const plugin = make(rastroCorpusBabel);
+    return { scoped: async (file) => (await plugin.transform('x', file)) !== null, plugins: seen };
+  }
+
+  it('loads Babel at config time and adds its own step before react(), scoped to the app and its packages', async () => {
+    const out = patchViteConfig('excalidraw', EXCALIDRAW, PATHS);
+    expect(out).toContain(`import { createRequire as rastroCorpusRequire } from "module"; ${PATCH_MARKER}`);
+    expect(out).toContain(`rastroCorpusRequire(import.meta.url)("/r/node_modules/@babel/core/lib/index.js")`);
+    expect(out.indexOf('name: "rastro-corpus-babel"')).toBeLessThan(out.indexOf('      react(),'));
+    expect(out).toContain('resolve: {\n      conditions: ["excalidraw-source"]');
+
+    const { scoped, plugins } = step(out);
+    expect(await scoped('/corpus/app/excalidraw-app/App.tsx')).toBe(true);
+    expect(await scoped('/corpus/app/packages/excalidraw/components/App.tsx?v=1')).toBe(true);
+    expect(await scoped('/corpus/app/packages/common/src/utils.ts')).toBe(true);
+    expect(await scoped('/corpus/app/node_modules/react/index.js')).toBe(false);
+    expect(await scoped('/corpus/app/packages/excalidraw/node_modules/x/index.js')).toBe(false);
+    expect(await scoped('/corpus/app/excalidraw-app/index.scss')).toBe(false);
+    expect(await scoped('/elsewhere/packages/x/index.ts')).toBe(false);
+    expect(plugins).toHaveLength(9);
+  });
+
+  it('adds the caller plugin last on the call-site build alone', () => {
+    const shipped = patchViteConfig('excalidraw', EXCALIDRAW, PATHS);
+    const called = patchViteConfig('excalidraw', EXCALIDRAW, { ...PATHS, callerPlugin: '/corpus/builds/caller-plugin.cjs' });
+    expect(shipped).toContain(`plugins: [${RASTRO}],`);
+    expect(called).toContain(`plugins: [${RASTRO}, "/corpus/builds/caller-plugin.cjs"],`);
+  });
+
+  it('refuses a config whose anchor has moved, or one already patched', () => {
+    expect(() => patchViteConfig('excalidraw', EXCALIDRAW.replace('      react(),\n', '      react({}),\n'), PATHS)).toThrow(/anchor not found/);
+    const once = patchViteConfig('excalidraw', EXCALIDRAW, PATHS);
+    expect(() => patchViteConfig('excalidraw', once, PATHS)).toThrow(/already patched/);
   });
 });

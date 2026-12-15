@@ -61,6 +61,13 @@ export interface Freeze {
   frozen: string;
 }
 
+/**
+ * Run 3's freeze record, retired 2026-12-10 for run 4's smoke builds (CORPUS.md, "Run 4", "The
+ * freeze"). Run 3's scoring checks its captures against this, not against whatever freeze is
+ * current, so it stays reproducible after later freezes.
+ */
+export const RUN_3_FREEZE: Freeze = { commit: 'b6d2d54ca2460f34f45a28b999da5e50e6992897', frozen: '2026-12-02' };
+
 export function readFreeze(): Freeze | null {
   const path = join(REPO_DIR, FREEZE_FILE);
   return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Freeze) : null;
@@ -141,20 +148,27 @@ export function prepareRunner(app: CorpusApp, commit: CorpusCommit, afterFreeze:
 }
 
 /**
- * The run this runner makes. Everything it builds or captures goes under `<root>/run-3/`, the
- * reruns of run 2's commits included, so nothing it writes can replace run 2's record in
- * `<root>/builds` and `<root>/captures` (build.ts clears its output directory first).
+ * The run this runner makes. Everything it builds or captures goes under `<root>/run-4/`, the
+ * reruns of run 3's commits included, so nothing it writes can replace an earlier run's record
+ * (build.ts clears its output directory first). Run 3's record stays under `<root>/run-3/`, and
+ * run 3's scoring reads it from there by passing `run`.
  */
-export const RUNNER_RUN = 3;
+export const RUNNER_RUN = 4;
 
 /**
- * `<root>/run-3/<kind>/<app>/<nn>-<sha7>/` for run 2's commits, rerun, and `r3-<nn>-<sha7>/` for
- * run 3's own: the directory every artifact for one commit lives under.
+ * The directory every artifact for one commit lives under, in run `run`'s record:
+ * `<root>/run-<run>/<kind>/<app>/r<commit run>-<nn>-<sha7>/`. Run 3's record named run 2's
+ * reruns without the prefix (`<nn>-<sha7>/`), and keeps that name.
  */
-export function commitDirectory(kind: 'builds' | 'captures', app: CorpusApp, commit: CorpusCommit): string {
-  const prefix = commit.run === RUNNER_RUN ? `r${commit.run}-` : '';
+export function commitDirectory(
+  kind: 'builds' | 'captures',
+  app: CorpusApp,
+  commit: CorpusCommit,
+  run: 3 | 4 = RUNNER_RUN,
+): string {
+  const prefix = run === 3 && commit.run === 2 ? '' : `r${commit.run}-`;
   const name = `${prefix}${String(commit.index).padStart(2, '0')}-${commit.sha.slice(0, 7)}`;
-  return join(corpusRoot(), `run-${RUNNER_RUN}`, kind, app.id, name);
+  return join(corpusRoot(), `run-${run}`, kind, app.id, name);
 }
 
 /** `3:4`, as findCommit takes it and logs print it. */

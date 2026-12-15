@@ -107,6 +107,12 @@ export interface Page {
   waitFor: (expression: string, what: string) => Promise<void>;
   /** Click the centre of the element the in-page expression returns. Throws if it has no box. */
   click: (elementExpression: string) => Promise<void>;
+  /** Press, drag and release the left button between two viewport points. */
+  drag: (from: { x: number; y: number }, to: { x: number; y: number }, steps?: number) => Promise<void>;
+  /** Press one key with no modifier: a single character, or `Escape`. */
+  press: (key: string) => Promise<void>;
+  /** Delete everything the origin stored in this context. Navigate away from it first. */
+  clearOrigin: (origin: string) => Promise<void>;
   /** Type into the focused element. */
   type: (text: string) => Promise<void>;
   /** Select all of the focused field's text, by the platform's own keystroke, so typing replaces it. */
@@ -328,6 +334,29 @@ export async function launch(chromePath: string = process.env.CHROME ?? DEFAULT_
         for (const type of ['mousePressed', 'mouseReleased']) {
           await send('Input.dispatchMouseEvent', { type, ...box, button: 'left', clickCount: 1 });
         }
+      },
+      drag: async (from, to, steps = 8) => {
+        // Excalidraw draws on a canvas: a shape exists only once a pointer has been dragged.
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...from, button: 'none' });
+        await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...from, button: 'left', buttons: 1, clickCount: 1 });
+        for (let step = 1; step <= steps; step += 1) {
+          const x = from.x + ((to.x - from.x) * step) / steps;
+          const y = from.y + ((to.y - from.y) * step) / steps;
+          await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 });
+        }
+        await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...to, button: 'left', buttons: 0, clickCount: 1 });
+      },
+      press: async (key) => {
+        // A printable key with no modifier, as a user types a shortcut. `text` makes it a keypress.
+        const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key === 'Escape' ? 'Escape' : '';
+        const keyCode = key === 'Escape' ? 27 : key.toUpperCase().charCodeAt(0);
+        const text = key.length === 1 ? { text: key } : {};
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: keyCode, ...text });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode });
+      },
+      clearOrigin: async (origin) => {
+        // Every kind of storage the origin holds: Excalidraw restores its last scene from them.
+        await send('Storage.clearDataForOrigin', { origin, storageTypes: 'all' });
       },
       type: async (text) => {
         await send('Input.insertText', { text });

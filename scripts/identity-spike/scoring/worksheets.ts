@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StateRecord } from '../corpus/flows.ts';
 import { BUILD_VARIANTS, CORPUS, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
-import { commitDirectory, commitLabel, corpusRoot, readFreeze } from '../corpus/runtime.ts';
+import { commitDirectory, commitLabel, corpusRoot, RUN_3_FREEZE } from '../corpus/runtime.ts';
 import type { ElementDescription } from '../src/describe.ts';
 import { isVoid, readCapture, readCaptureFrom, type Capture } from './captures.ts';
 import { worksheet, type DriftStrategy } from './drift.ts';
@@ -56,15 +56,14 @@ export function worksheetRun(app: CorpusApp, run: 2 | 3): WorksheetRun {
       answers: { matches: join(HERE, 'matches', `${app.id}.json`), labels: join(HERE, 'labels', `${app.id}.json`) },
     };
   }
-  const frozen = readFreeze()?.commit;
-  if (frozen === undefined) throw new Error('no freeze record: run 3 is read only from its frozen runner');
+  const frozen = RUN_3_FREEZE.commit;
   return {
     run,
     commits: app.forward,
     variant: 'call-site',
     strategy: 'call-site',
     capture: (commit, variant) => {
-      const capture = readCaptureFrom(join(commitDirectory('captures', app, commit), variant), app, commit, variant);
+      const capture = readCaptureFrom(join(commitDirectory('captures', app, commit, 3), variant), app, commit, variant);
       if (capture !== null && capture.frozen !== frozen) {
         throw new Error(`${app.id} ${commitLabel(commit)} ${variant} was captured under ${capture.frozen ?? 'no freeze'}, not the frozen runner ${frozen}`);
       }

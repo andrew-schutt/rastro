@@ -10,8 +10,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { StateRecord } from '../corpus/flows.ts';
-import { BUILD_VARIANTS, CORPUS, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
-import { commitDirectory, commitLabel, corpusRoot, readFreeze, RUNNER_RUN } from '../corpus/runtime.ts';
+import { BUILD_VARIANTS, CORPUS, RUN_3_APPS, type AppId, type BuildVariant, type CorpusApp, type CorpusCommit } from '../corpus/manifest.ts';
+import { commitDirectory, commitLabel, corpusRoot, RUN_3_FREEZE } from '../corpus/runtime.ts';
 import type { DriftLabel, DriftScore } from '../src/drift-proposers.ts';
 import { RULE_1_STRATEGIES, type CorpusStrategy } from '../src/strategies.ts';
 import { isVoid, readCaptureFrom, type Capture } from './captures.ts';
@@ -254,14 +254,13 @@ function readJson<T>(path: string): T | null {
 }
 
 function main(argv: string[]): void {
-  const freeze = readFreeze();
-  if (freeze === null) throw new Error('the runner is not frozen; there is no run to score');
+  const freeze = RUN_3_FREEZE;
   const here = import.meta.dirname;
-  const apps = (argv.length === 0 ? Object.keys(CORPUS) : argv) as AppId[];
+  const apps = (argv.length === 0 ? RUN_3_APPS : argv) as AppId[];
   const results = apps.map((id) => {
     const app = CORPUS[id];
     const capture: CaptureSource = (commit, variant) => {
-      const found = readCaptureFrom(join(commitDirectory('captures', app, commit), variant), app, commit, variant);
+      const found = readCaptureFrom(join(commitDirectory('captures', app, commit, 3), variant), app, commit, variant);
       if (found !== null && found.frozen !== freeze.commit) {
         throw new Error(`${app.id} ${commitLabel(commit)} ${variant} was captured under ${found.frozen ?? 'no freeze'}, not the frozen runner ${freeze.commit}`);
       }
@@ -270,11 +269,11 @@ function main(argv: string[]): void {
     return scoreHandSteps(
       app,
       capture,
-      readJson<Matches>(join(here, 'matches', `run-${RUNNER_RUN}`, `${id}.json`)),
-      readJson<Labels>(join(here, 'labels', `run-${RUNNER_RUN}`, `${id}.json`)),
+      readJson<Matches>(join(here, 'matches', `run-3`, `${id}.json`)),
+      readJson<Labels>(join(here, 'labels', `run-3`, `${id}.json`)),
     );
   });
-  const out = join(corpusRoot(), `run-${RUNNER_RUN}`, 'scores', `${new Date().toISOString().replace(/[:.]/g, '-')}-hand`);
+  const out = join(corpusRoot(), `run-3`, 'scores', `${new Date().toISOString().replace(/[:.]/g, '-')}-hand`);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'report.json'), `${JSON.stringify(results, null, 2)}\n`);
   writeFileSync(join(out, 'report.md'), markdown(results, freeze.commit));

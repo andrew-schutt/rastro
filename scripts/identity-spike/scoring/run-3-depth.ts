@@ -5,7 +5,7 @@
 //
 //   node scripts/identity-spike/scoring/run-3-depth.ts
 import { join } from 'node:path';
-import { CORPUS, type CorpusApp } from '../corpus/manifest.ts';
+import { CORPUS, RUN_3_APPS, type CorpusApp } from '../corpus/manifest.ts';
 import { commitDirectory } from '../corpus/runtime.ts';
 import { readCaptureFrom } from './captures.ts';
 
@@ -25,7 +25,7 @@ export function classify(attribute: string, callSite: string): ChainDifference {
 export function tally(app: CorpusApp): Map<ChainDifference, number> {
   const counts = new Map<ChainDifference, number>();
   for (const commit of app.forward) {
-    const capture = readCaptureFrom(join(commitDirectory('captures', app, commit), 'call-site'), app, commit, 'call-site');
+    const capture = readCaptureFrom(join(commitDirectory('captures', app, commit, 3), 'call-site'), app, commit, 'call-site');
     if (capture === null) throw new Error(`${app.id} ${commit.run}:${commit.index} has no call-site capture`);
     for (const screen of capture.load.screens.filter((s) => s.captured)) {
       for (const element of screen.elements) {
@@ -38,7 +38,7 @@ export function tally(app: CorpusApp): Map<ChainDifference, number> {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  for (const app of Object.values(CORPUS)) {
+  for (const app of RUN_3_APPS.map((id) => CORPUS[id])) {
     const counts = tally(app);
     const total = [...counts.values()].reduce((a, b) => a + b, 0);
     console.log(`${app.id}: ${total} elements`);

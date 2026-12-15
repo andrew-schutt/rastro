@@ -112,6 +112,8 @@ describe('scoreApp', () => {
     id: 'actual',
     repository: '',
     pin: '',
+    run4Pin: { run: 4, index: 0, sha: 'c'.repeat(40), date: '2026-12-09' },
+    packageManager: 'yarn',
     buildInputs: [],
     commits: [commit(2, 1), commit(2, 2)],
     forward: [commit(3, 1), commit(3, 2)],

@@ -33,7 +33,7 @@ export interface Window {
 }
 
 /** CORPUS.md's windows, as it writes them. */
-export const WINDOWS: Readonly<Record<2 | 3, Readonly<Record<AppId, Window>>>> = {
+export const WINDOWS: Readonly<Record<2 | 3 | 4, Readonly<Partial<Record<AppId, Window>>>>> = {
   2: {
     actual: { after: '2026-09-30T08:59:36Z', upTo: '2026-10-30T08:59:36Z' },
     'react-admin': { after: '2026-09-30T09:10:21+02:00', upTo: '2026-10-30T10:10:21+01:00' },
@@ -41,6 +41,12 @@ export const WINDOWS: Readonly<Record<2 | 3, Readonly<Record<AppId, Window>>>> =
   3: {
     actual: { after: '2026-10-30T08:59:36Z', upTo: '2026-11-29T08:59:36Z' },
     'react-admin': { after: '2026-10-30T10:10:21+01:00', upTo: '2026-11-29T10:10:21+01:00' },
+  },
+  // CORPUS.md, "Run 4": 30 days after each run 4 pin's committer date.
+  4: {
+    actual: { after: '2026-12-09T20:08:46Z', upTo: '2027-01-08T20:08:46Z' },
+    'react-admin': { after: '2026-12-07T16:40:54+01:00', upTo: '2027-01-06T16:40:54+01:00' },
+    excalidraw: { after: '2026-12-09T18:36:47+01:00', upTo: '2027-01-08T18:36:47+01:00' },
   },
 };
 
@@ -139,8 +145,11 @@ export function withPaths(clone: string, commits: readonly ChainCommit[]): Diffe
   }));
 }
 
-/** The chain run 3 reads: the default branch as fetched after the window closed, through the pin. */
-function run3Chain(app: CorpusApp, clone: string, window: Window): ChainCommit[] {
+/**
+ * The chain runs 3 and 4 read: the default branch as fetched after the window closed, after
+ * `pin` (run 3's: `app.pin`; run 4's: `app.run4Pin`).
+ */
+function forwardChain(app: CorpusApp, pinSha: string, clone: string, window: Window): ChainCommit[] {
   const fetched = join(clone, '.git', 'FETCH_HEAD');
   if (!existsSync(fetched) || statSync(fetched).mtimeMs <= Date.parse(window.upTo)) {
     throw new Error(
@@ -150,8 +159,8 @@ function run3Chain(app: CorpusApp, clone: string, window: Window): ChainCommit[]
   }
   const head = git(clone, ['symbolic-ref', 'refs/remotes/origin/HEAD']).trim();
   const chain = readChain(clone, head);
-  const pin = chain.findIndex((commit) => commit.sha === app.pin);
-  if (pin === -1) throw new Error(`${app.id}: the pin ${app.pin.slice(0, 7)} is not on ${head}'s first-parent chain`);
+  const pin = chain.findIndex((commit) => commit.sha === pinSha);
+  if (pin === -1) throw new Error(`${app.id}: the pin ${pinSha.slice(0, 7)} is not on ${head}'s first-parent chain`);
   // The window is by date, but nothing before the pin in the chain may be in it.
   const early = inWindow(chain.slice(0, pin + 1), window);
   if (early.length > 0) throw new Error(`${app.id}: ${early.length} commit(s) at or before the pin fall in the window`);
@@ -163,14 +172,16 @@ function main(argv: string[]): void {
   const runAt = argv.indexOf('--run');
   const run = Number(argv[runAt + 1]);
   const appId = argv[0];
-  if (appId === undefined || !(appId in CORPUS) || runAt === -1 || (run !== 2 && run !== 3)) {
-    throw new Error('usage: select.ts <actual|react-admin> --run <2|3> [--review]');
+  if (appId === undefined || !(appId in CORPUS) || runAt === -1 || (run !== 2 && run !== 3 && run !== 4)) {
+    throw new Error('usage: select.ts <actual|react-admin|excalidraw> --run <2|3|4> [--review]');
   }
   const app = CORPUS[appId as AppId];
   const window = WINDOWS[run][app.id];
+  if (window === undefined) throw new Error(`${app.id} is not in run ${run}`);
   const clone = join(process.env.RASTRO_CORPUS ?? join(process.env.HOME ?? '', 'rastro-corpus'), app.id);
 
-  const chain = run === 2 ? readChain(clone, app.pin) : run3Chain(app, clone, window);
+  const chain =
+    run === 2 ? readChain(clone, app.pin) : forwardChain(app, run === 3 ? app.pin : app.run4Pin.sha, clone, window);
   const windowed = withPaths(clone, inWindow(chain, window));
   console.log(`${app.id}, run ${run}: window after ${window.after}, up to and including ${window.upTo}`);
   console.log(`  build inputs: ${app.buildInputs.join(', ')}`);
@@ -189,7 +200,8 @@ function main(argv: string[]): void {
   }
   selection.selected.forEach((commit, i) => console.log(`  | ${i + 1} | \`${commit.sha}\` | ${commit.committed.slice(0, 10)} |`));
 
-  const recorded = run === 2 ? app.commits : app.forward;
+  // Run 4's ten are recorded once selected; until then nothing reproduces.
+  const recorded = run === 2 ? app.commits : run === 3 ? app.forward : [];
   const same = selection.selected.every((commit, i) => commit.sha === recorded[i]?.sha && commit.committed.slice(0, 10) === recorded[i]?.date);
   console.log(`  reproduces the ten commits CORPUS.md and manifest.ts record for run ${run}: ${same ? 'yes' : 'NO'}`);
 }
