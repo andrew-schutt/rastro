@@ -3,11 +3,21 @@
 // after the app has settled, never before it loads: nothing here touches the app's own start.
 import { COMPONENT_ATTRIBUTE, INTERACTIVE_SELECTOR } from 'rastro-core';
 import { markedAncestry } from './ancestry.ts';
-import type { ComponentMark } from './fiber.ts';
+import { CALLER_ATTRIBUTE, type ComponentMark } from './fiber.ts';
 import { describeForMatching, type ElementDescription } from './describe.ts';
 import { recordSites, type RecordedSite } from './repeat-oracle.ts';
 import { recordSequences, type RecordedSequence } from './site-referee.ts';
-import { CORPUS_PARTS, RULE_1_STRATEGIES, type CorpusStrategy, type StrategyParts } from './strategies.ts';
+import {
+  CAPTURED_STRATEGIES,
+  CORPUS_PARTS,
+  type CapturedStrategy,
+  type CorpusStrategy,
+  type Run4Candidate,
+  type StrategyParts,
+} from './strategies.ts';
+
+/** Run 3's strategies, always present; run 4's candidates, absent from runs 2 and 3's captures. */
+type ByStrategy<T> = Record<CorpusStrategy, T> & Partial<Record<Run4Candidate, T>>;
 
 export interface CapturedElement {
   /**
@@ -15,13 +25,19 @@ export interface CapturedElement {
    * every interactive element, and which ones to slice out is the analysis's call, not capture's.
    */
   visible: boolean;
-  /** The element's fingerprint under each of rule 1's strategies. */
-  fingerprints: Record<CorpusStrategy, string>;
+  /** The element's fingerprint under each captured strategy. */
+  fingerprints: ByStrategy<string>;
   /**
    * What each fingerprint was composed from: rule 4's proposers compare these (`DriftRecord`).
    * From the same computation as `fingerprints`, so the two cannot disagree.
    */
-  parts: Record<CorpusStrategy, Omit<StrategyParts, 'fingerprint'>>;
+  parts: ByStrategy<Omit<StrategyParts, 'fingerprint'>>;
+  /**
+   * Whether a caller stamp is on the element or any element above it: caller reach, which run 3
+   * reported and could not record. False on `as-shipped`, which has no caller stamps. Absent from
+   * runs 2 and 3's captures.
+   */
+  callerStamped?: boolean;
   /** Every first-party component above it, with files, uncapped: rule 2's "touched" (ancestry.ts). */
   ancestry: ComponentMark[];
   /**
@@ -68,7 +84,7 @@ export function capturePage(): PageCapture {
   const elements = found.map((element, i): CapturedElement => {
     const fingerprints = {} as CapturedElement['fingerprints'];
     const parts = {} as CapturedElement['parts'];
-    for (const strategy of RULE_1_STRATEGIES) {
+    for (const strategy of CAPTURED_STRATEGIES) {
       const { fingerprint, ...rest } = CORPUS_PARTS[strategy](element);
       fingerprints[strategy] = fingerprint;
       parts[strategy] = rest;
@@ -77,6 +93,7 @@ export function capturePage(): PageCapture {
       visible: isVisible(element),
       fingerprints,
       parts,
+      callerStamped: element.closest(`[${CALLER_ATTRIBUTE}]`) !== null,
       ancestry: markedAncestry(element),
       site: sites[i] ?? null,
       sequence: sequences.sequences[i] ?? null,
@@ -88,9 +105,9 @@ export function capturePage(): PageCapture {
 
 declare global {
   interface Window {
-    __rastroCorpus?: { capturePage: typeof capturePage; strategies: readonly CorpusStrategy[] };
+    __rastroCorpus?: { capturePage: typeof capturePage; strategies: readonly CapturedStrategy[] };
   }
 }
 
 // The strategy list travels with the bundle, so the Node side never needs a second copy.
-window.__rastroCorpus = { capturePage, strategies: RULE_1_STRATEGIES };
+window.__rastroCorpus = { capturePage, strategies: CAPTURED_STRATEGIES };

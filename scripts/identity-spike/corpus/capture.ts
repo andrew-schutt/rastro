@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build as esbuild } from 'esbuild';
 import type { CapturedElement, PageCapture } from '../src/page.ts';
-import type { CorpusStrategy } from '../src/strategies.ts';
+import type { CapturedStrategy } from '../src/strategies.ts';
 import { DRIVERS } from './apps.ts';
 import { launch, type Browser, type Page, type Settle, type WorkerCheck } from './browser.ts';
 import { assertPinnedBrowser, FIXED_TIME_MS, initScript, LOCALE, SEED, TIME_ZONE, VIEWPORT } from './conditions.ts';
@@ -34,7 +34,7 @@ const LOADS = 2;
  * elements_chain does, and Actual's react-aria ids come from React's useId, which numbers by
  * mount order. That is the strategy's own behaviour on a reload, not the runner's noise.
  */
-const REPORTED_ONLY: readonly CorpusStrategy[] = ['selector-path'];
+const REPORTED_ONLY: readonly CapturedStrategy[] = ['selector-path'];
 
 interface LoadRecord {
   load: number;
@@ -85,14 +85,14 @@ async function captureLoad(
   bundle: string,
   load: number,
   out: string,
-): Promise<{ record: LoadRecord; strategies: CorpusStrategy[] }> {
+): Promise<{ record: LoadRecord; strategies: CapturedStrategy[] }> {
   const driver = DRIVERS[app.id];
   const page = await browser.newPage({
     init: initScript(),
     pending,
     bypassServiceWorker: driver.bypassServiceWorker,
   });
-  let strategies: CorpusStrategy[] = [];
+  let strategies: CapturedStrategy[] = [];
   const record: LoadRecord = { load, entered: false, screens: [], workers: [], errors: [], refused: [] };
   try {
     try {
@@ -106,7 +106,7 @@ async function captureLoad(
     const captureDocument = async (name: string, kind: 'screen' | 'flow'): Promise<StateRecord> => {
       try {
         await page.evaluate(bundle);
-        const capture = await page.evaluate<PageCapture & { strategies: CorpusStrategy[] }>(
+        const capture = await page.evaluate<PageCapture & { strategies: CapturedStrategy[] }>(
           '({ ...window.__rastroCorpus.capturePage(), strategies: window.__rastroCorpus.strategies })',
         );
         if (!capture.annotated) {
@@ -184,7 +184,7 @@ async function captureVariant(
   });
 
   const loads: LoadRecord[] = [];
-  let strategies: CorpusStrategy[] = [];
+  let strategies: CapturedStrategy[] = [];
   try {
     for (let load = 1; load <= LOADS; load += 1) {
       console.log(`  ${variant}: load ${load}`);

@@ -31,8 +31,16 @@
 // The fingerprint is that chain, role and accessible name, composed as `fingerprint()` composes
 // them, the override included. `:` cannot appear in a JS identifier, so it never collides with a
 // name the plugins stamp.
+//
+// Run 4 (docs/VALIDATION-PLAN.md §3.2, "Run 4") reads the same walk twice more, both at a cap of 8:
+// - **A, `deep-chain`:** `attributeChain` itself, cap 8 (`deepChainParts`).
+// - **B, `qualified-chain`:** this chain at cap 8, without the plain-name rule above
+//   (`libraryCallers: false`), so an element with a caller and no component stamp adds nothing.
+//   Every other rule holds. B with its qualifiers removed is A, element for element
+//   (`unqualified`, and the tests).
 import {
   accName,
+  attributeChain,
   COMPONENT_ATTRIBUTE,
   defaultRedactor,
   MAX_CHAIN_DEPTH,
@@ -48,6 +56,9 @@ import type { StrategyParts } from './strategies.ts';
 /** Between a caller and the component it qualifies. */
 export const QUALIFIER = ':';
 
+/** Run 4's cap, for both of its candidates. A design parameter, not a measurement. */
+export const RUN_4_DEPTH = 8;
+
 /** One name in the chain: the component, and the caller that qualifies it, if any. */
 interface ChainName {
   component: string;
@@ -60,8 +71,15 @@ function stamp(element: Element, attribute: string): string | null {
   return value === null || value === '' || NOISE.test(value) ? null : value;
 }
 
-/** DOM → call-site chain, outermost → innermost. */
-export function callSiteChain(element: Element, max: number = MAX_CHAIN_DEPTH): string[] {
+export interface CallSiteOptions {
+  /** The cap, in names. Run 3's is `MAX_CHAIN_DEPTH`; run 4's is `RUN_4_DEPTH`. */
+  max?: number;
+  /** Run 3's plain-name rule: a caller on an element with no component stamp is a name. Run 4 drops it. */
+  libraryCallers?: boolean;
+}
+
+/** DOM → call-site chain, outermost → innermost. The defaults are run 3's chain. */
+export function callSiteChain(element: Element, { max = MAX_CHAIN_DEPTH, libraryCallers = true }: CallSiteOptions = {}): string[] {
   const names: ChainName[] = [];
   let current: Element | null = element;
 
@@ -80,7 +98,7 @@ export function callSiteChain(element: Element, max: number = MAX_CHAIN_DEPTH): 
       }
       if (names.length >= max) break;
       names.push({ component, caller: caller !== null && caller !== component ? caller : null });
-    } else if (caller !== null) {
+    } else if (caller !== null && libraryCallers) {
       // A library element carrying an app component's caller: the caller is the name.
       if (last !== undefined && last.component === caller && last.caller === null) continue;
       if (names.length >= max) break;
@@ -91,13 +109,35 @@ export function callSiteChain(element: Element, max: number = MAX_CHAIN_DEPTH): 
   return names.reverse().map(({ component, caller }) => (caller === null ? component : `${caller}${QUALIFIER}${component}`));
 }
 
-/** The call-site chain, role and accessible name, as `describeElement` composes its chain. */
+/** A qualified chain with its qualifiers removed: run 4's B, read back as A. */
+export function unqualified(chain: readonly string[]): string[] {
+  return chain.map((name) => name.slice(name.lastIndexOf(QUALIFIER) + 1));
+}
+
+/** Run 4's A: `attributeChain` at a cap of 8, and nothing else changed. */
+export function deepChainParts(element: Element, redactor: Redactor = defaultRedactor): StrategyParts {
+  return chainParts(element, attributeChain(element, RUN_4_DEPTH), redactor);
+}
+
+/** Run 4's B: A's chain, each name qualified by its call site, without run 3's plain-name rule. */
+export function qualifiedChainParts(element: Element, redactor: Redactor = defaultRedactor): StrategyParts {
+  return chainParts(element, callSiteChain(element, { max: RUN_4_DEPTH, libraryCallers: false }), redactor);
+}
+
+/** Run 3's candidate: the call-site chain, role and accessible name. */
 export function callSiteParts(element: Element, redactor: Redactor = defaultRedactor): StrategyParts {
+  return chainParts(element, callSiteChain(element), redactor);
+}
+
+/**
+ * A chain, role and accessible name, composed as `describeElement` composes them, the override
+ * included. The chain is computed before the override is checked, and discarded with it.
+ */
+function chainParts(element: Element, chain: readonly string[], redactor: Redactor): StrategyParts {
   const role = roleOf(element);
   const override = overrideOf(element);
   if (override !== undefined) return { fingerprint: `id:${override}`, role };
 
-  const chain = callSiteChain(element);
   const name = accName(element, redactor);
   const segments = [chain.length > 0 ? chain.join('>') : UNKNOWN_CHAIN, role];
   if (name !== undefined) segments.push(`"${name}"`);

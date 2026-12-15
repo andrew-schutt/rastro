@@ -15,7 +15,8 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
 import { INTERACTIVE_SELECTOR, UNKNOWN_CHAIN } from 'rastro-core';
-import { CORPUS_PARTS, RULE_1_STRATEGIES, type CorpusStrategy, type StrategyParts } from '../src/strategies.js';
+import { unqualified } from '../src/call-site.js';
+import { CAPTURED_STRATEGIES, CORPUS_PARTS, RULE_1_STRATEGIES, type CorpusStrategy, type StrategyParts } from '../src/strategies.js';
 import { loadApp, loadBaseApp, snapshotVariant, STRATEGIES, type Files } from './harness.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -39,7 +40,7 @@ function singleBuild(files: Files, build: CorpusBuild = 'as-shipped'): Record<st
     act(() => root.render(React.createElement(App)));
     const elements = [...container.querySelectorAll(INTERACTIVE_SELECTOR)];
     return Object.fromEntries(
-      RULE_1_STRATEGIES.map((strategy) => [
+      CAPTURED_STRATEGIES.map((strategy) => [
         strategy,
         elements.map((element) => CORPUS_PARTS[strategy](element)),
       ]),
@@ -107,4 +108,30 @@ describe('the recorded parts', () => {
       expect(single['selector-path']?.every((parts) => parts.fingerprint.startsWith('id:') || parts.chain !== undefined)).toBe(true);
     },
   );
+});
+
+// Run 4's B against its A, through the real plugins: B on the call-site build, A on as-shipped.
+describe("run 4's candidates on the fixture app", () => {
+  it.each([{ name: 'base', edit: (files: Files) => new Map(files) }, ...SCENARIOS])(
+    '$name: B with its qualifiers removed is A, element for element',
+    ({ edit }) => {
+      const files = edit(base);
+      const a = singleBuild(files, 'as-shipped')['deep-chain'] ?? [];
+      const b = singleBuild(files, 'call-site')['qualified-chain'] ?? [];
+      expect(a.length).toBeGreaterThan(0);
+      expect(b.map((parts) => unqualified((parts.chain ?? '').split('>')).join('>'))).toEqual(a.map((parts) => parts.chain ?? ''));
+      expect(singleBuild(files, 'as-shipped')['qualified-chain']).toEqual(a);
+    },
+  );
+
+  // Or the test above would hold trivially. The spread scenarios are where a caller lands.
+  it('B differs from A somewhere: the caller plugin reaches the fixture', () => {
+    const differs = SCENARIOS.filter(({ edit }) => {
+      const files = edit(base);
+      const a = singleBuild(files, 'as-shipped')['deep-chain'] ?? [];
+      const b = singleBuild(files, 'call-site')['qualified-chain'] ?? [];
+      return b.some((parts, i) => parts.fingerprint !== a[i]?.fingerprint);
+    });
+    expect(differs.length).toBeGreaterThan(0);
+  });
 });
