@@ -32,7 +32,7 @@ emitted as OpenTelemetry Events. Open source, pre-alpha, one maintainer.
 intended; NOTES records what shipped, every deviation and why. Where they disagree about the
 code, NOTES is right. Trust it over your own reading of the design, and over assumptions.
 
-## State, as of 2026-12-09
+## State, as of 2026-12-15
 
 **Active again since 2026-10-29, on §3.2 (the identity spike).** Work had paused on
 2026-09-02.
@@ -67,9 +67,11 @@ react-admin's screens did not change across the window. The fingerprint is still
 and the plugin is still host-only. **Run 4 is pre-registered (2026-12-09,
 `VALIDATION-PLAN.md` §3.2, "Run 4"; `CORPUS.md`, "Run 4")**. It runs two candidates that split
 run 3's confound: a deeper `attribute` chain (cap 8), and the same chain qualified by call
-site. It adds Excalidraw, if Excalidraw passes a build check, and judges react-admin without
-selector path. The window closes 2027-01-08. A candidate that ships passes §3.2 as a gate
-(settled 2026-12-10, before run 4's numbers). Its runner is not built or frozen yet. Rules 3 and 4 were scored
+site. It adds Excalidraw (admitted 2026-12-10, after its build check), and judges react-admin
+without selector path. A candidate that ships passes §3.2 as a gate (settled 2026-12-10, before
+run 4's numbers). The runner and both candidates are built and smoke-tested at the pins
+(2026-12-15). It is frozen only after the windows close (2027-01-08) and the commits are
+recorded, as `CORPUS.md` orders it. Rules 3 and 4 were scored
 on 2026-12-09 from an agent's hand steps (`scoring/run-3-hand.ts`): rule 3 fails on Actual, and
 rule 4's resolution proposer dominates there. Selector path's hand review is still open. None
 of these can change run 3's verdict.
