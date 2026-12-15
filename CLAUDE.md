@@ -68,7 +68,8 @@ and the plugin is still host-only. **Run 4 is pre-registered (2026-12-09,
 `VALIDATION-PLAN.md` §3.2, "Run 4"; `CORPUS.md`, "Run 4")**. It runs two candidates that split
 run 3's confound: a deeper `attribute` chain (cap 8), and the same chain qualified by call
 site. It adds Excalidraw, if Excalidraw passes a build check, and judges react-admin without
-selector path. The window closes 2027-01-08. Its runner is not built or frozen yet. Rules 3 and 4 were scored
+selector path. The window closes 2027-01-08. A candidate that ships passes §3.2 as a gate
+(settled 2026-12-10, before run 4's numbers). Its runner is not built or frozen yet. Rules 3 and 4 were scored
 on 2026-12-09 from an agent's hand steps (`scoring/run-3-hand.ts`): rule 3 fails on Actual, and
 rule 4's resolution proposer dominates there. Selector path's hand review is still open. None
 of these can change run 3's verdict.
