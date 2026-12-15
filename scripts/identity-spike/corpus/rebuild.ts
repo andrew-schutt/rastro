@@ -11,7 +11,7 @@
 // that is unstable across loads by its own definition says something about that strategy, and
 // nothing about whether the runner is deterministic. Its stability is still measured and kept.
 import type { CapturedElement } from '../src/page.ts';
-import type { CorpusStrategy } from '../src/strategies.ts';
+import type { CapturedStrategy } from '../src/strategies.ts';
 
 export interface ScreenCapture {
   screen: string;
@@ -28,9 +28,9 @@ export interface ScreenVerdict {
   /** Element counts on each load. */
   elements: [number, number];
   /** Judged strategies whose fingerprint sequence differs between the loads. Empty means it held. */
-  unstable: CorpusStrategy[];
+  unstable: CapturedStrategy[];
   /** Reported-only strategies that differ between the loads. Measured, never failing. */
-  reported: CorpusStrategy[];
+  reported: CapturedStrategy[];
   /** Set when either load could not capture the screen: a control that cannot be judged. */
   uncaptured?: true;
 }
@@ -40,8 +40,13 @@ export interface RebuildVerdict {
   screens: ScreenVerdict[];
 }
 
-function sequence(elements: readonly CapturedElement[], strategy: CorpusStrategy): string[] {
-  return elements.map((element) => element.fingerprints[strategy]);
+function sequence(elements: readonly CapturedElement[], strategy: CapturedStrategy): string[] {
+  return elements.map((element) => {
+    const fingerprint = element.fingerprints[strategy];
+    // A capture that names a strategy carries it on every element; anything else is a runner bug.
+    if (fingerprint === undefined) throw new Error(`an element has no ${strategy} fingerprint`);
+    return fingerprint;
+  });
 }
 
 /**
@@ -52,8 +57,8 @@ export function rebuildControl(
   expected: readonly string[],
   first: readonly ScreenCapture[],
   second: readonly ScreenCapture[],
-  strategies: readonly CorpusStrategy[],
-  reportedOnly: readonly CorpusStrategy[] = [],
+  strategies: readonly CapturedStrategy[],
+  reportedOnly: readonly CapturedStrategy[] = [],
 ): RebuildVerdict {
   const names = [...new Set([...expected, ...first.map((c) => c.screen), ...second.map((c) => c.screen)])];
   const screens = names.map((screen): ScreenVerdict => {
@@ -113,8 +118,8 @@ export function flowControl(
   expected: readonly string[],
   first: { states: readonly ScreenCapture[]; firsts: Readonly<Record<string, string | null>> },
   second: { states: readonly ScreenCapture[]; firsts: Readonly<Record<string, string | null>> },
-  strategies: readonly CorpusStrategy[],
-  reportedOnly: readonly CorpusStrategy[] = [],
+  strategies: readonly CapturedStrategy[],
+  reportedOnly: readonly CapturedStrategy[] = [],
 ): FlowVerdict {
   const states = rebuildControl(expected, first.states, second.states, strategies, reportedOnly);
   const rows = [...new Set([...Object.keys(first.firsts), ...Object.keys(second.firsts)])];

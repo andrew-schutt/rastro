@@ -4,7 +4,7 @@
 // plugins, are the continuity smoke test's `spread-primitive` and `spread-library` scenarios.
 import { attributeChain, fingerprint } from 'rastro-core';
 import { describe, expect, it } from 'vitest';
-import { callSiteChain, callSiteParts } from './call-site.ts';
+import { callSiteChain, callSiteParts, deepChainParts, qualifiedChainParts, RUN_4_DEPTH, unqualified } from './call-site.ts';
 
 function render(html: string): Element {
   document.body.innerHTML = html;
@@ -133,5 +133,72 @@ describe('callSiteChain', () => {
   it('composes chain, role and name with their parts', () => {
     const el = render(`<div data-rastro-component="View" data-rastro-caller="SelectCell"><input type="checkbox" aria-label="Pick" data-target /></div>`);
     expect(callSiteParts(el)).toEqual({ fingerprint: 'SelectCell:View|input:checkbox|"Pick"', role: 'input:checkbox', chain: 'SelectCell:View', name: 'Pick' });
+  });
+});
+
+// Run 4's two candidates (docs/VALIDATION-PLAN.md §3.2, "Run 4").
+describe("run 4: A, the deep chain, and B, the qualified chain", () => {
+  const ten = (attrs: (i: number) => string) =>
+    Array.from({ length: 10 }, (_, i) => `<div data-rastro-component="C${i}" ${attrs(i)}>`).join('') +
+    '<button data-target>Go</button>' +
+    '</div>'.repeat(10);
+
+  it('A is attributeChain at a cap of 8, composed as fingerprint() composes it', () => {
+    const el = render(ten(() => ''));
+    expect(attributeChain(el)).toEqual(['C6', 'C7', 'C8', 'C9']);
+    expect(deepChainParts(el)).toEqual({
+      fingerprint: 'C2>C3>C4>C5>C6>C7>C8>C9|button|"Go"',
+      role: 'button',
+      chain: 'C2>C3>C4>C5>C6>C7>C8>C9',
+      name: 'Go',
+    });
+  });
+
+  it('B qualifies each of the same 8 names', () => {
+    const el = render(ten((i) => `data-rastro-caller="K${i}"`));
+    expect(qualifiedChainParts(el).chain).toBe('K2:C2>K3:C3>K4:C4>K5:C5>K6:C6>K7:C7>K8:C8>K9:C9');
+  });
+
+  // The one run 3 rule B drops.
+  it('B adds nothing for a caller on an element with no component stamp', () => {
+    const el = render(`
+      <section data-rastro-component="OrderList">
+        <button class="MuiButton" data-rastro-caller="OrderActions" data-target>Ship</button>
+      </section>`);
+    expect(callSiteChain(el)).toEqual(['OrderList', 'OrderActions']);
+    expect(qualifiedChainParts(el).chain).toBe('OrderList');
+    expect(deepChainParts(el).chain).toBe('OrderList');
+  });
+
+  it('both honour the override, and say unknown without stamps', () => {
+    expect(deepChainParts(render(`<div data-telemetry-id="x"><button data-target>Go</button></div>`))).toEqual({ fingerprint: 'id:x', role: 'button' });
+    expect(qualifiedChainParts(render(`<button data-rastro-caller="X" data-target>Go</button>`)).fingerprint).toBe('unknown|button|"Go"');
+  });
+
+  it('B is A on a document with no caller stamps, as on the as-shipped build', () => {
+    const el = render(ten(() => ''));
+    expect(qualifiedChainParts(el)).toEqual(deepChainParts(el));
+  });
+
+  // The enforcement the pre-registration asks for: comparing B with A compares the caller alone.
+  it('B with its qualifiers removed is A, on random stamped trees', () => {
+    let seed = 7;
+    const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    const names = ['App', 'Grid', 'View', 'Button', 'ThemeProvider', 'QueryClientProvider', ''];
+    const pick = () => names[Math.floor(random() * names.length)]!;
+    for (let trial = 0; trial < 500; trial += 1) {
+      const depth = 1 + Math.floor(random() * 14);
+      let html = '<button data-target>Go</button>';
+      for (let i = 0; i < depth; i += 1) {
+        const component = random() < 0.75 ? ` data-rastro-component="${pick()}"` : '';
+        const caller = random() < 0.5 ? ` data-rastro-caller="${pick()}"` : '';
+        html = `<div${component}${caller}>${html}</div>`;
+      }
+      const el = render(html);
+      const a = attributeChain(el, RUN_4_DEPTH);
+      const b = callSiteChain(el, { max: RUN_4_DEPTH, libraryCallers: false });
+      expect(unqualified(b), html).toEqual(a);
+      expect(deepChainParts(el).chain ?? '', html).toBe(a.join('>'));
+    }
   });
 });
