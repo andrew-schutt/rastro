@@ -1,6 +1,7 @@
 # Rastro — Design
 
-*UX flow intelligence for React: turn interaction behavior into legible user flows.*
+*Frontend observability for JavaScript apps: turn interaction behavior into legible user flows.
+Written for React first; §1's 2026-12 direction widens it.*
 
 > **This is the seeding document for the project — the source of truth you build the first commits against.** Scope is deliberately narrow: a lean, open-source React UX-flow tool that reconstructs the paths users actually take, with zero instrumentation. The broader platform ideas are kept as north-star context, not as things to build first. The engineering reality is folded directly into the concept — every section carries its "here's what actually makes this hard" inline, and open unknowns are marked **`❓ Unknown`** and collected in §17 (they double as honest README material). **Start at §19** for the concrete kickoff — repo scaffold, the event contract, and the click-to-graph data shapes — and reach back into the earlier sections for the "why" as you need it. §4.2.1 (fingerprinting) and §19 are the two sections you'll actually be coding against first.
 
@@ -24,6 +25,8 @@ But the honest framing of the project is: **a developer-native UX observability 
 **A founding principle, promoted from an afterthought:** *AI is not the engine.* The durable value is instrumentation + sequence analysis + friction metrics. The AI is the layer that interprets and communicates that evidence. If the deterministic analytics aren't already useful with the AI turned off, the AI is lipstick. Build so the AI can be removed and the tool still earns its place.
 
 **A later direction (2026-11), recorded in [`CONSUMERS.md`](CONSUMERS.md):** the first reader of Rastro's output is an AI agent feeding a software factory, not a person at the dashboard, and the output is OpenTelemetry whatever produces or consumes it. Rastro is the output library, not the factory, and a person checks its output first and can always see what an agent is fed. This does not reverse the principle above. The agent is a consumer outside Rastro, not a model wired into it, and the `Interpreter` seam stays `none`. It does restate the test: a person must be able to verify every claim in the output against the raw events, with no model involved.
+
+**A later direction (2026-12), recorded in [`ROADMAP.md`](ROADMAP.md):** Rastro is observability for any JavaScript frontend, not a React tool. A framework-free browser package does the capture and sending, and each framework gets a small adapter: React keeps its provider, and Elm apps report their own messages through a port. The first target is the maintainer's Elm game, Forlorn Hope, whose board is a WebGL canvas. Where this document says "React app", read "frontend app" unless the passage is about React itself (§4.2's fiber walk, §4.3's Babel plugin, §4.8's SSR). An app that names its own events needs no fingerprint, so §4.2's identity problem applies to the automatic capture layer only.
 
 ---
 

@@ -8,9 +8,14 @@
 
 **See the paths your users actually take — with zero instrumentation.**
 
-Drop one provider into a React app and Rastro reconstructs real user flows from
-behavior: which elements people move between, how long they pause, and where they
-drop off. No manual event tagging, no flow definitions, no rewrites.
+Rastro is observability for JavaScript frontends. It reconstructs real user flows
+from behavior: which elements people move between, how long they pause, and where
+they drop off. React apps get it from one provider, with no manual event tagging.
+
+> **Direction, 2026-12-16:** Rastro is becoming framework-agnostic: a browser package
+> any frontend can load, with small adapters per framework. React keeps its provider;
+> an Elm adapter is next, and the first app it targets is an Elm game. Today only the
+> React adapter exists. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 Events are emitted in **OpenTelemetry** format (OTLP), so the same data can flow
 into your existing observability stack *and* into Rastro's UX-behavioral analysis.
@@ -29,7 +34,7 @@ rage click are reconstructed from behaviour alone. No events were tagged to prod
 
 ## What it is
 
-A developer-native UX-flow tool for React:
+A developer-native UX-flow tool, React first:
 
 1. A tiny SDK (`rastro-react`) auto-captures meaningful interactions and emits
    them as OpenTelemetry Events.
