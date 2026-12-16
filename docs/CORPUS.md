@@ -929,3 +929,13 @@ was, so the runner can be smoke-tested at the pins.
 guard to its pre-freeze state: only the run 4 pins build (`4:0` for each app). The smoke builds
 and captures go under `run-4/` and are not run 4's data. Run 3's scoring checks its captures
 against `b6d2d54` by name (`runtime.ts`, `RUN_3_FREEZE`), so it can still be rerun.
+
+*Added 2026-12-15: the runner is built and smoke-tested at the pins.* At rastro commit
+`cfbcd7ed209e6ba116564e896c8f0ffa3d057432`, with candidates A and B and per-element caller reach
+in, each app's `4:0` was built `as-shipped` and `call-site` and captured under `run-4/`. All six
+passed the rebuild control, flows included. The full check passed at that commit. react-admin
+logs about 330 to 360 page errors per load, all its mock service worker failing to pass through
+fetches the run conditions refuse, as at every run 3 commit. These smoke captures are not run 4's
+data, and no fingerprint in them was read. **Nothing is frozen yet:** the freeze is step 4 of the
+order above, after the windows close and the commits are recorded in `manifest.ts`, which the
+guard covers. Every capture is made again under it.
