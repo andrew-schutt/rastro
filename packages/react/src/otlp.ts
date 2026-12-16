@@ -1,16 +1,26 @@
 // packages/react/src/otlp.ts
-// UxEvent[] → the OTLP/HTTP logs envelope, under the SDK's own scope.
-//
-// The codec itself lives in `rastro-core` (otlp.ts), shared with the collector's decoder so
-// the two cannot drift. This file only pins the scope and keeps the published
-// `toOtlpLogs(batch)` signature.
-import type { OtlpLogsPayload, UxEvent } from 'rastro-core';
-import { encodeOtlpLogs } from 'rastro-core';
+// rastro-react's OTLP pieces: rastro-browser's, with records sent under the `rastro-react`
+// scope, as they always were, so a React app's wire output does not change with the split.
+import type { Exporter, UxEvent } from 'rastro-core';
+import {
+  otlpExporter as browserOtlpExporter,
+  sendBeaconOtlp as browserSendBeaconOtlp,
+  toOtlpLogs as browserToOtlpLogs,
+  type OtlpExporterOptions,
+  type OtlpLogsPayload,
+} from 'rastro-browser';
 
-export type { OtlpLogsPayload };
+export type { OtlpExporterOptions, OtlpLogsPayload };
 
 export const SCOPE_NAME = 'rastro-react';
 
-export function toOtlpLogs(batch: UxEvent[]): OtlpLogsPayload {
-  return encodeOtlpLogs(batch, { name: SCOPE_NAME });
+export function toOtlpLogs(batch: UxEvent[], scope: string = SCOPE_NAME): OtlpLogsPayload {
+  return browserToOtlpLogs(batch, scope);
+}
+
+export const otlpExporter = (options: OtlpExporterOptions): Exporter =>
+  browserOtlpExporter({ scope: SCOPE_NAME, ...options });
+
+export function sendBeaconOtlp(endpoint: string, batch: UxEvent[], scope: string = SCOPE_NAME): boolean {
+  return browserSendBeaconOtlp(endpoint, batch, scope);
 }

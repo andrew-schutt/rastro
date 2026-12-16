@@ -1,4 +1,4 @@
-// packages/react/src/dwell.test.ts
+// packages/browser/src/dwell.test.ts
 import { describe, expect, it } from 'vitest';
 import { MAX_DWELL_MS, cappedDwell, createActiveClock } from './dwell.js';
 

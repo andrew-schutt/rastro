@@ -1,44 +1,47 @@
-// packages/react/src/index.ts — rastro-react, the SDK devs install.
+// packages/react/src/index.ts — rastro-react, the React adapter for rastro-browser.
+// Everything framework-free lives in rastro-browser and is re-exported here, so an app that
+// installs only rastro-react keeps the same imports it always had.
 export { RastroProvider } from './Provider.js';
 export type { RastroProviderProps } from './Provider.js';
 
 export { useTelemetry } from './useTelemetry.js';
 export type { Telemetry, TrackProps } from './useTelemetry.js';
 
+// Records go out under the `rastro-react` scope (otlp.ts).
+export { otlpExporter, sendBeaconOtlp, SCOPE_NAME, toOtlpLogs } from './otlp.js';
+export type { OtlpExporterOptions, OtlpLogsPayload } from './otlp.js';
+
 export {
   buildEvent,
+  cappedDwell,
+  consoleExporter,
+  createActiveClock,
+  createFormTracker,
   createSessionState,
+  createTransport,
+  DEFAULT_FLUSH_INTERVAL_MS,
+  DEFAULT_MAX_BATCH_SIZE,
+  historyRouteAdapter,
   interactionMethodOf,
+  MAX_DWELL_MS,
+  multiExporter,
   sanitizeProps,
   startCapture,
-} from './capture.js';
+} from 'rastro-browser';
 export type {
+  ActiveClock,
+  ActiveClockOptions,
   BuildEventInput,
   CaptureOptions,
+  ConsoleExporterOptions,
+  FormOutcome,
+  FormTracker,
   InteractionSource,
   OptInAttributes,
   SessionState,
-} from './capture.js';
-
-export { MAX_DWELL_MS, cappedDwell, createActiveClock } from './dwell.js';
-export type { ActiveClock, ActiveClockOptions } from './dwell.js';
-
-export { createFormTracker } from './forms.js';
-export type { FormOutcome, FormTracker } from './forms.js';
-
-export { historyRouteAdapter } from './route.js';
-
-export { createTransport, DEFAULT_FLUSH_INTERVAL_MS, DEFAULT_MAX_BATCH_SIZE } from './transport.js';
-export type { Transport, TransportOptions } from './transport.js';
-
-export { otlpExporter, sendBeaconOtlp } from './exporters/otlp.js';
-export type { OtlpExporterOptions } from './exporters/otlp.js';
-export { consoleExporter } from './exporters/console.js';
-export type { ConsoleExporterOptions } from './exporters/console.js';
-export { multiExporter } from './exporters/multi.js';
-
-export { SCOPE_NAME, toOtlpLogs } from './otlp.js';
-export type { OtlpLogsPayload } from './otlp.js';
+  Transport,
+  TransportOptions,
+} from 'rastro-browser';
 
 // Re-exported so an app that only installs rastro-react still gets the contract.
 export type {

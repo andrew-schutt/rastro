@@ -6,6 +6,11 @@ The React SDK for [Rastro](https://github.com/andrew-schutt/rastro): drop one pr
 your app and it captures meaningful interactions — clicks, SPA route changes, form submits
 and abandonments — and emits them as **OpenTelemetry** Events over OTLP.
 
+It is the React adapter for
+[`rastro-browser`](https://github.com/andrew-schutt/rastro/tree/main/packages/browser), which
+does the capture and sending for any frontend. Everything `rastro-browser` exports is
+re-exported here, so a React app installs this package alone.
+
 > ⚠️ **Pre-alpha.** APIs, wire shapes, and the `ux.*` conventions will change. Read the
 > limitation below before using this for anything you intend to trust.
 
@@ -50,16 +55,15 @@ String props are redacted and reserved attribute namespaces are rejected, so a s
 
 ## ⚠️ The limitation to know about first
 
-Element identity is anchored on the **React component chain**, and a production build renames
-`SaveButton` to `t`. Minifiers reuse short names per module, so unrelated components collapse
-into a single identity — quietly, with no error, corrupting every count downstream.
+Element identity is the element's role and accessible name, plus the **React component
+chain** when a build plugin has stamped it. Without the chain, two buttons with the same role
+and label on different screens collapse into a single identity — quietly, with no error,
+corrupting every count downstream.
 
 **Install [`babel-plugin-rastro`](https://github.com/andrew-schutt/rastro/tree/main/packages/babel-plugin).**
 It stamps component names into the DOM at build time, where a minifier cannot reach them.
-Without it, identity falls back to reading React's internals, which is a development
-diagnostic, not a production feature: it breaks under minification, picks up library
-internals, and misses components written `memo(() => …)`. That is a real constraint, not a
-caveat to skim; see the
+Rastro reads nothing of React's internals at runtime, so without the plugin there is no chain
+at all. That is a real constraint, not a caveat to skim; see the
 [root README](https://github.com/andrew-schutt/rastro#readme) and
 [§4.2.1 and §4.3 of the plan](https://github.com/andrew-schutt/rastro/blob/main/docs/DESIGN.md).
 

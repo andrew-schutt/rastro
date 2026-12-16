@@ -3,8 +3,7 @@
 // Provider.tsx so the hook does not import a .tsx module for a type.
 import { createContext } from 'react';
 import type { Redactor } from 'rastro-core';
-import type { SessionState } from './capture.js';
-import type { Transport } from './transport.js';
+import type { SessionState, Transport } from 'rastro-browser';
 
 export interface RastroContextValue {
   state: SessionState;

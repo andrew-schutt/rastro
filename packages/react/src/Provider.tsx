@@ -6,9 +6,8 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Exporter, RouteAdapter, Redactor } from 'rastro-core';
 import { defaultRedactor } from 'rastro-core';
-import { createSessionState, startCapture, type OptInAttributes } from './capture.js';
+import { createSessionState, createTransport, startCapture, type OptInAttributes } from 'rastro-browser';
 import { RastroContext, type RastroContextValue } from './context.js';
-import { createTransport } from './transport.js';
 
 export interface RastroProviderProps {
   /** `service.name` on the resource — the instrumented application. */

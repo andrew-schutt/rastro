@@ -1,7 +1,7 @@
 {
   "name": "rastro-react",
   "version": "0.0.1",
-  "description": "rastro-react \u2014 the SDK: one provider, auto-capture, OTLP out.",
+  "description": "rastro-react — the React adapter for rastro-browser: one provider, auto-capture, OTLP out.",
   "license": "MIT",
   "author": "Andrew Schutt <me@andrew-schutt.com>",
   "homepage": "https://github.com/andrew-schutt/rastro/tree/main/packages/react#readme",
@@ -42,6 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "rastro-browser": "workspace:*",
     "rastro-core": "workspace:*"
   },
   "peerDependencies": {

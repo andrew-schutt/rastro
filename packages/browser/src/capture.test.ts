@@ -1,4 +1,4 @@
-// packages/react/src/capture.test.ts
+// packages/browser/src/capture.test.ts
 // `sanitizeProps` and `buildEvent` are pure, so they test without a DOM or a renderer.
 import { describe, expect, it, vi } from 'vitest';
 import { REDACTED, noopRedactor } from 'rastro-core';

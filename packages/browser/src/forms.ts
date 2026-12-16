@@ -1,4 +1,4 @@
-// packages/react/src/forms.ts
+// packages/browser/src/forms.ts
 // The form_submit / form_abandon lifecycle (SEMANTIC-CONVENTIONS.md "Events").
 //
 //   ux.form_submit   A form is submitted.                    ux.form.active_ms = time-to-complete

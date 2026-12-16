@@ -88,7 +88,7 @@ export function tokenizePath(path: string): string {
  * TODO(§4.9) still missing, in rough order of value:
  *   - An allow/deny model per attribute, rather than one blanket regex pass. That is what
  *     would let a numeric prop like `{ userId: 84213 }` be caught — see `sanitizeProps` in
- *     rastro-react, which deliberately passes numbers through because a blunt digit rule
+ *     rastro-browser, which deliberately passes numbers through because a blunt digit rule
  *     would also destroy legitimate metadata like `{ durationMs: 4200 }`.
  *   - Names, addresses, and other PII shapes no regex catches. The seam exists so an adopter
  *     can drop in enterprise DLP rules instead of this.

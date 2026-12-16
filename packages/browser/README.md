@@ -1,0 +1,53 @@
+# rastro-browser
+
+**Interaction capture and OpenTelemetry sending for any JavaScript frontend.**
+
+The framework-free core of [Rastro](https://github.com/andrew-schutt/rastro). It captures
+meaningful interactions (clicks, SPA route changes, form submits and abandonments) and sends them
+as **OpenTelemetry** Events over OTLP. Framework adapters build on it:
+[`rastro-react`](https://github.com/andrew-schutt/rastro/tree/main/packages/react) for React,
+with an Elm adapter planned ([`ROADMAP.md`](https://github.com/andrew-schutt/rastro/blob/main/docs/ROADMAP.md)).
+
+> ⚠️ **Pre-alpha, and not yet published.** APIs, wire shapes and the `ux.*` conventions will
+> change.
+
+## Use
+
+```ts
+import { otlpExporter, start } from "rastro-browser";
+
+const rastro = start({
+  app: "my-app",
+  exporter: otlpExporter({ endpoint: "http://localhost:4318/v1/logs" }),
+});
+
+// Where auto-capture can't see what an action meant:
+rastro.track("level.started", { level: "gatehouse" });
+```
+
+Call `start()` once, in the browser. `rastro.stop()` removes every listener and flushes what is
+queued. No backend handy? Use `consoleExporter()` and watch records in the browser console.
+`multiExporter([...])` fans out to several destinations at once.
+
+String props on `track()` are redacted and reserved attribute namespaces are rejected, so a
+stray `{ email }` cannot reach the wire. Numbers pass through untouched; see `sanitizeProps`.
+
+## What it emits
+
+`ux.click`, `ux.route_change`, `ux.form_submit`, `ux.form_abandon`, plus whatever you `track()`,
+under the instrumentation scope `rastro-browser` (an adapter names its own). Each carries an
+element fingerprint, a per-session sequence number, and visibility-adjusted dwell time.
+Attribute names follow
+[the `ux.*` semantic conventions](https://github.com/andrew-schutt/rastro/blob/main/docs/SEMANTIC-CONVENTIONS.md).
+
+## Element identity, and its limit
+
+A click's fingerprint is the element's role and accessible name, plus the component names a
+build plugin stamped into the DOM, if one ran. Without a plugin, two buttons with the same role
+and label on different screens share an identity. For React,
+[`babel-plugin-rastro`](https://github.com/andrew-schutt/rastro/tree/main/packages/babel-plugin)
+stamps component names. An app that reports its own events with `track()` needs no fingerprint
+for them: the event name is the identity.
+
+A `<canvas>` is one element to the page, so clicks inside it all share one fingerprint. Canvas
+click positions are planned (`ROADMAP.md` phase 3).
