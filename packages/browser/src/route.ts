@@ -1,4 +1,4 @@
-// packages/react/src/route.ts
+// packages/browser/src/route.ts
 // Route detection (docs/DESIGN.md §4.6) — the default `RouteAdapter` implementation.
 //
 // §4.6 is blunt that this is per-router integration work, not one function: React Router v5
@@ -16,7 +16,7 @@ type HistoryMethod = 'pushState' | 'replaceState';
 const PATCHED_METHODS: HistoryMethod[] = ['pushState', 'replaceState'];
 
 // There is exactly one `history` per window, so the patch is shared and reference-counted
-// rather than per-adapter. Two providers, or React StrictMode's remount, must not stack
+// rather than per-adapter. Two `start()` calls, or a framework remount (React StrictMode), must not stack
 // patches on top of each other or let one unsubscribe rip out another's instrumentation.
 const subscribers = new Set<(path: string) => void>();
 let originals: Map<HistoryMethod, History[HistoryMethod]> | null = null;

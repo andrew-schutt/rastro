@@ -1,4 +1,4 @@
-// packages/react/src/forms.test.ts
+// packages/browser/src/forms.test.ts
 import { describe, expect, it } from 'vitest';
 import { createFormTracker } from './forms.js';
 

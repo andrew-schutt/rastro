@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * packages/react/src/route.dom.test.ts
+ * packages/browser/src/route.dom.test.ts
  * The history patch is shared process-wide (there is one `history` per window), so these
  * assert the reference counting as much as the notification.
  */

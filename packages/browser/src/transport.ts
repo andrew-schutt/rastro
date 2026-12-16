@@ -1,4 +1,4 @@
-// packages/react/src/transport.ts
+// packages/browser/src/transport.ts
 // Batching + the flush lifecycle (docs/DESIGN.md §4.4, §19.6).
 //
 // This sits ABOVE the Exporter seam, generic and shared: the exporter only answers "deliver
@@ -79,7 +79,7 @@ export function createTransport({
 
     timer = setInterval(() => void flush(), flushIntervalMs);
 
-    // §4.8: guarded so the provider is safe to render on the server, where neither exists.
+    // §4.8: guarded so an adapter is safe to load on the server, where neither exists.
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', onVisibilityChange);
     }

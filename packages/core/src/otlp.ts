@@ -1,7 +1,7 @@
 // packages/core/src/otlp.ts
 // The OTLP/HTTP JSON logs codec: records ⇄ `resourceLogs → scopeLogs → logRecords`.
 //
-// One codec for both directions and both record kinds. `rastro-react` encodes interactions
+// One codec for both directions and both record kinds. `rastro-browser` encodes interactions
 // with it, the collector decodes them, and analysis output will be encoded with it too
 // (docs/CONSUMERS.md). It lives in `core` because every one of those sides needs it, and a
 // second hand-written copy is how an encoder and a decoder quietly disagree.
@@ -83,7 +83,7 @@ export interface DecodedLogRecord {
   attributes: Record<string, AnyValue>;
   resource: Record<string, AnyValue>;
   body?: AnyValue;
-  /** The instrumentation scope the record arrived under, e.g. `rastro-react`. */
+  /** The instrumentation scope the record arrived under, e.g. `rastro-browser` or `rastro-react`. */
   scope?: OtlpScope;
 }
 

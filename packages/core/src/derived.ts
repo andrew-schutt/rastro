@@ -15,7 +15,7 @@ export const DERIVED_SCOPE_NAME = 'rastro-analysis';
 /**
  * Is this scope Rastro's own output?
  *
- * A deny-list of one, not an allow-list of `rastro-react`. The conventions are a contract any
+ * A deny-list of one, not an allow-list of the SDK scopes. The conventions are a contract any
  * instrumentation may emit against, so an unknown scope, or none at all, is a third-party
  * emitter and stays welcome. Only Rastro's own output is refused as input.
  */

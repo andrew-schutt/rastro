@@ -1,4 +1,4 @@
-// packages/react/src/capture.ts
+// packages/browser/src/capture.ts
 // Delegated root capture (docs/DESIGN.md §4.1) — walking-skeleton step 2 (§19.4).
 //
 // One listener per event type at the document root, in the capture phase, passive. This
@@ -26,7 +26,7 @@ import { MAX_DWELL_MS, cappedDwell, createActiveClock } from './dwell.js';
 import { createFormTracker, type FormOutcome } from './forms.js';
 import { historyRouteAdapter } from './route.js';
 
-/** Per-session state the event factory needs. One instance per RastroProvider. */
+/** Per-session state the event factory needs. One instance per `start()` call, or per adapter. */
 export interface SessionState {
   app: string;
   serviceVersion?: string;
@@ -37,7 +37,7 @@ export interface SessionState {
 }
 
 /**
- * Mint the session identity for one provider instance.
+ * Mint the session identity for one `start()` call, or one adapter instance.
  *
  * ⚠ Both ids are in-memory and reset on every page load, because no browser storage API is
  * used yet. That makes `ux.anonymous_id` a per-page-load id, not the stable per-visitor id

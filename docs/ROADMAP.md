@@ -91,11 +91,11 @@ Done when a fresh reader of `CLAUDE.md` would build toward this plan, not toward
 
 ### Phase 2 — Split out `rastro-browser`
 
-- [ ] New package: capture, forms, dwell, route, transport and exporters move from `rastro-react`, their tests with them
-- [ ] A plain entry point: `start({ exporter, ... })` returns `track()` and `stop()`
-- [ ] `rastro-react` wraps it; its public API and tests unchanged
-- [ ] React wording out of `rastro-core` and `SEMANTIC-CONVENTIONS.md`; the component chain becomes optional build-time stamps
-- [ ] The demo app still works in a real browser
+- [x] New package: capture, forms, dwell, route, transport and exporters move from `rastro-react`, their tests with them
+- [x] A plain entry point: `start({ exporter, ... })` returns `track()` and `stop()`
+- [x] `rastro-react` wraps it; its public API and tests unchanged
+- [x] React wording out of `rastro-core` and `SEMANTIC-CONVENTIONS.md`; the component chain becomes optional build-time stamps
+- [x] The demo app still works in a real browser
 
 Done when a page with no framework can call `start()` and see events in the console exporter.
 

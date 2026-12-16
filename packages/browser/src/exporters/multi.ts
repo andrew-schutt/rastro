@@ -1,4 +1,4 @@
-// packages/react/src/exporters/multi.ts
+// packages/browser/src/exporters/multi.ts
 // Fan-out (§19.6): your UX analysis AND an existing observability backend at once. Because
 // the default is already OTLP, "bridge into existing observability" is not a special
 // adapter — it is a second otlpExporter pointed at their collector.

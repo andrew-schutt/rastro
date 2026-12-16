@@ -41,9 +41,10 @@ export default tseslint.config(
     },
   },
 
-  // The browser SDK and the two Vite apps.
+  // The browser SDK, its React adapter, and the two Vite apps.
   {
     files: [
+      'packages/browser/**/*.ts',
       'packages/react/**/*.{ts,tsx}',
       'apps/dashboard/**/*.{ts,tsx}',
       'examples/**/*.{ts,tsx}',

@@ -1,4 +1,4 @@
-// packages/react/src/exporters/otlp.ts
+// packages/browser/src/exporters/otlp.ts
 // The DEFAULT exporter (§19.6): post OTel records to any OTLP/HTTP endpoint — your own
 // collector, a shared OTel Collector, or straight to a backend. No translation, because the
 // events are already OTel records.
@@ -10,12 +10,14 @@ export interface OtlpExporterOptions {
   endpoint: string;
   /** Extra headers (auth, project key). Ignored on the sendBeacon unload path — beacons carry none. */
   headers?: Record<string, string>;
+  /** The instrumentation scope on every record. An adapter passes its own name. */
+  scope?: string;
 }
 
-export const otlpExporter = ({ endpoint, headers }: OtlpExporterOptions): Exporter => ({
+export const otlpExporter = ({ endpoint, headers, scope }: OtlpExporterOptions): Exporter => ({
   export: async (batch: UxEvent[]): Promise<void> => {
     if (batch.length === 0) return;
-    const body = JSON.stringify(toOtlpLogs(batch));
+    const body = JSON.stringify(toOtlpLogs(batch, scope));
 
     // §19.6 shows sendBeacon. We prefer fetch + keepalive for the normal path: beacons carry
     // no headers and report no status, so retry and auth are both impossible. transport.ts
@@ -43,8 +45,8 @@ export const otlpExporter = ({ endpoint, headers }: OtlpExporterOptions): Export
  *
  * @returns false when the browser refused to queue the beacon (payload too large).
  */
-export function sendBeaconOtlp(endpoint: string, batch: UxEvent[]): boolean {
+export function sendBeaconOtlp(endpoint: string, batch: UxEvent[], scope?: string): boolean {
   if (batch.length === 0) return true;
   if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return false;
-  return navigator.sendBeacon(endpoint, JSON.stringify(toOtlpLogs(batch)));
+  return navigator.sendBeacon(endpoint, JSON.stringify(toOtlpLogs(batch, scope)));
 }

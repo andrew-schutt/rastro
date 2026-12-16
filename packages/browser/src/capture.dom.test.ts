@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * packages/react/src/capture.dom.test.ts
+ * packages/browser/src/capture.dom.test.ts
  * The DOM wiring of startCapture: listener registration, target resolution, and the
  * interaction between clicks, focus, and the form lifecycle. The pure logic these sit on top
  * of is tested without a DOM in capture.test.ts, dwell.test.ts, and forms.test.ts.

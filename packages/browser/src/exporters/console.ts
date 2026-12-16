@@ -1,4 +1,4 @@
-// packages/react/src/exporters/console.ts
+// packages/browser/src/exporters/console.ts
 // Zero-backend local dev (§19.6): clone the repo, run the example, see records in the
 // console. No services required.
 import type { Exporter, UxEvent } from 'rastro-core';

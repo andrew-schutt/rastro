@@ -74,7 +74,7 @@ reinvent them.
 | `ux.active_ms` | Recommended | int | Visibility-adjusted dwell **before** this event, in ms: the time since the previous event in the session. MUST exclude time while `document.hidden` was true. Means the same on every event, form events included. Absent means unknown; consumers MUST NOT read absence as 0. |
 | `ux.form.active_ms` | Recommended | int | On `ux.form_submit` and `ux.form_abandon` only: visibility-adjusted time from focus first entering the form to the outcome, in ms. MUST be omitted when focus was never observed entering the form. Overlaps the `ux.active_ms` of the events inside the form, so MUST NOT be summed with them. |
 | `ux.from_path` | Opt-In | string | On `ux.route_change`, the previous `url.path` (tokenized). |
-| `ux.component_chain` | Recommended | string[] | Component ancestry, outermost → innermost. Emitted when it composed the fingerprint. |
+| `ux.component_chain` | Recommended | string[] | Component ancestry, outermost → innermost, as a build step stamped it into the DOM (for React, `babel-plugin-rastro`). Optional: an app with no such step has no chain. Emitted when it composed the fingerprint. |
 | `ux.role` | Recommended | string | Element role/tag (`button`, `input:email`, `a`). A queryable slice of the fingerprint. |
 | `ux.accessible_name` | Recommended | string | Element label. Emitted **only when it composed the fingerprint**. MUST be redacted before emit; MUST NOT contain raw user content. |
 

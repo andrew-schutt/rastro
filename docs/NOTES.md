@@ -96,8 +96,9 @@ works). Delete it to start clean.
 - **`rastro-core/events.ts`** — the `UxEvent` contract (§19.2) and `isUxEvent`, the Required-set
   check the collector rejects malformed records with.
 - **`rastro-core/seams.ts`** — all seven swap points from §19.5, typed.
-- **`rastro-core/otlp.ts`** — the OTLP/HTTP JSON logs codec, both directions. `rastro-react`
-  encodes with it under scope `rastro-react`; the collector decodes with it. It carries maps and
+- **`rastro-core/otlp.ts`** — the OTLP/HTTP JSON logs codec, both directions. `rastro-browser`
+  encodes with it under scope `rastro-browser`, or under an adapter's own (`rastro-react`); the
+  collector decodes with it. It carries maps and
   a structured `body` for analysis output ([`CONSUMERS.md`](CONSUMERS.md)), which interactions
   never use: the collector narrows decoded attributes back to `AttributeValue` before
   `isUxEvent`, so ingest stores exactly what the capture contract admits.
@@ -116,18 +117,24 @@ works). Delete it to start clean.
   back, by scope.
 - **`rastro-analysis/friction.ts`** — `detectFriction`: rage clicks and high abandonment,
   ranked, plus `frictionByNode` to roll them up per element.
-- **`rastro-react`** — provider, `useTelemetry().track()`, batching + flush lifecycle, and the
-  three exporters (`otlp`, `console`, `multi`). `track()` props become attributes with string
+- **`rastro-browser`** (split out of `rastro-react` on 2026-12-16, `ROADMAP.md` phase 2) —
+  everything framework-free: capture, forms, dwell, routes, batching + flush lifecycle, the
+  three exporters (`otlp`, `console`, `multi`), and `start()`, which wires a session, a
+  transport and capture on a page with no framework. `createTelemetry` is the one `track()`
+  every adapter hands out.
+- **`rastro-react`** — now a thin adapter over `rastro-browser`: provider and
+  `useTelemetry().track()`, with every other export re-exported under its old name. Its OTLP
+  exporter keeps the `rastro-react` scope, so a React app's wire output did not change. `track()` props become attributes with string
   values redacted and reserved-namespace keys (`session.`, `url.`, `service.`, `ux.`)
   dropped, so an app cannot overwrite the Required set.
-- **`react/capture.ts`** — delegated root capture (§4.1): one passive, capture-phase listener
+- **`browser/capture.ts`** — delegated root capture (§4.1): one passive, capture-phase listener
   per event type at the document root, never per element. Emits all four interaction events,
   resolves a click to the nearest interactive ancestor, and drops inert background clicks.
-- **`react/dwell.ts`** — the §4.5 clock. `ux.active_ms` only advances while the page is
+- **`browser/dwell.ts`** — the §4.5 clock. `ux.active_ms` only advances while the page is
   visible, so a backgrounded tab cannot inflate it, and dwell is capped at `MAX_DWELL_MS`
   so a walked-away-from-the-desk gap does not land in the data as engagement.
-- **`react/forms.ts`** — the submit/abandon state machine, pure and DOM-free.
-- **`react/route.ts`** — the default `RouteAdapter`: a reference-counted `history` patch plus
+- **`browser/forms.ts`** — the submit/abandon state machine, pure and DOM-free.
+- **`browser/route.ts`** — the default `RouteAdapter`: a reference-counted `history` patch plus
   `popstate`/`hashchange`.
 - **`rastro-core/fingerprint.ts`** — §4.2.1: the component chain from the build plugin's
   stamps, with noise filtering, role descriptor, approximated accessible name (redacted), and
@@ -760,7 +767,7 @@ submit button emits `ux.click` *and* `ux.form_submit`, so treating every non-cli
 made rage clicking a submit button — the likeliest place for it — undetectable. Found by
 driving it in a real browser, not by a unit test.
 
-**Three files in `packages/react` are not in §19.1's list**: `dwell.ts`, `forms.ts`, and
+**Three files in `packages/browser` (`packages/react` until 2026-12-16) are not in §19.1's list**: `dwell.ts`, `forms.ts`, and
 `route.ts`. Capture would otherwise be one 400-line file mixing four concerns, and each of
 these has one job. `forms.ts` and `dwell.ts` being separate is also what makes them pure and
 testable without a DOM.
