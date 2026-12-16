@@ -10,7 +10,7 @@ interaction behavior, emitted as OpenTelemetry Events, through a small adapter p
 React was the only target until 2026-12-16; the first new one is an Elm game. Open source,
 pre-alpha, one maintainer.
 `rastro-core` · `rastro-react` · `rastro-analysis` are published at `0.0.1`;
-`babel-plugin-rastro` is new and unpublished.
+`rastro-browser` and `babel-plugin-rastro` are unpublished.
 
 ## Where to look
 
@@ -38,16 +38,17 @@ code, NOTES is right. Trust it over your own reading of the design, and over ass
 ## State, as of 2026-12-16
 
 **The direction changed on 2026-12-16 (`docs/ROADMAP.md`).** Rastro becomes observability for
-any JavaScript frontend: a framework-free `rastro-browser` package (not built yet) does capture
-and sending, and each framework gets an adapter. React stays supported, with no React-specific
-language in the core. The first target is the maintainer's Elm game, Forlorn Hope
-(`~/src/forlorn-hope`, WebGL board, HTML menus), which will report its own `Msg` values through
-a port. Work goes in `ROADMAP.md`'s phase order; phase 1 (these docs) is done, phase 2 (the
-package split) is next.
+any JavaScript frontend: a framework-free `rastro-browser` package does capture and sending, and
+each framework gets an adapter. React stays supported, with no React-specific language in the
+core. The first target is the maintainer's Elm game, Forlorn Hope (`~/src/forlorn-hope`, WebGL
+board, HTML menus), which will report its own `Msg` values through a port. Work goes in
+`ROADMAP.md`'s phase order; phases 1 (docs) and 2 (the package split) are done, phase 3 (canvas
+click positions) is next.
 
-The walking skeleton is complete: SDK, collector, analysis, dashboard, all React-shaped today.
-Capture, forms, dwell, routes, transport and the exporters live in `packages/react` but import no
-React; only `Provider.tsx`, `context.ts` and `useTelemetry.ts` do.
+The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
+routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).
+`packages/react` is a thin adapter over it, `RastroProvider` and `useTelemetry`, and still sends
+under its own scope name, `rastro-react`.
 
 **The React phase's validation work is closed, and its record stands.** `docs/VALIDATION-PLAN.md`
 is superseded but kept. Its §3.2 identity spike measured React component fingerprints on
