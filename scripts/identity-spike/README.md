@@ -258,13 +258,11 @@ In the order agreed for §3.2:
    passes on react-admin. On rule 4, resolution dominates both cheaper proposers on Actual, and
    react-admin is unanswered. **Still open:** selector path's 466 untouched churn instances on
    Actual await their hand review. None of this can change run 3's verdict.
-5. **Run 4: pre-registered 2026-12-09, runner in progress.** Two candidates, a deeper chain and
-   the same chain qualified by caller (`docs/VALIDATION-PLAN.md` §3.2, "Run 4"). Excalidraw was
-   admitted on 2026-12-10, after its build check, run conditions and a passing rebuild control
-   at its pin (`docs/CORPUS.md`, "Excalidraw is admitted"). The runner has run 4's pins and
-   Excalidraw, and run 3's freeze is retired. **Still to do before the freeze:** candidates A
-   and B in `src/`, caller reach per element, and smoke builds at Actual's and react-admin's
-   run 4 pins.
+5. **Run 4: pre-registered 2026-12-09, retired 2026-12-16.** Two candidates, A (`deep-chain`)
+   and B (`qualified-chain`), in `src/call-site.ts`, on three apps with Excalidraw admitted.
+   The runner was built and smoke-tested at the pins, never frozen, and nothing was scored. It was
+   retired when the project's direction changed (`docs/ROADMAP.md`); where it stopped is in
+   `docs/CORPUS.md`, "Run 4 is retired". This directory is now a record.
 
 ## Running it
 

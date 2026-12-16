@@ -2,6 +2,11 @@
 
 *What comes after the walking skeleton, and why it is not more building.*
 
+> **Superseded 2026-12-16.** The direction changed: Rastro becomes observability for any
+> JavaScript frontend, Forlorn Hope first. The work plan is now [`ROADMAP.md`](ROADMAP.md), whose
+> §5 says which of this file's decisions still hold. This file is kept as the record of the React
+> phase. §3.2's run 4 is retired ([`CORPUS.md`](CORPUS.md), "Run 4 is retired").
+
 [`DESIGN.md`](DESIGN.md) §16 sequences the work to de-risk, and is explicit that the risky
 assumption is **"can auto-captured React behavior become a recommendation a professional
 trusts?"** — not "can a dev install a provider?" It puts two gates in front of everything:
@@ -539,6 +544,10 @@ both (agreed with the maintainer that day, before any rule 3 number).
 maintainer before any of its numbers, as run 3's were. *Run 4 is pre-registered below.*
 
 #### Run 4, pre-registered 2026-12-09, before any of its numbers
+
+*Retired 2026-12-16, before any of its data, when the direction changed
+([`ROADMAP.md`](ROADMAP.md)). Where it stopped is in [`CORPUS.md`](CORPUS.md), "Run 4 is
+retired". The pre-registration below stands as written.*
 
 Agreed with the maintainer on 2026-12-09. The inputs (apps, pins, windows, builds) are in
 [`CORPUS.md`](CORPUS.md), "Run 4". The scoring definitions run 3 added

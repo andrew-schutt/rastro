@@ -929,3 +929,23 @@ was, so the runner can be smoke-tested at the pins.
 guard to its pre-freeze state: only the run 4 pins build (`4:0` for each app). The smoke builds
 and captures go under `run-4/` and are not run 4's data. Run 3's scoring checks its captures
 against `b6d2d54` by name (`runtime.ts`, `RUN_3_FREEZE`), so it can still be rerun.
+
+## Run 4 is retired, 2026-12-16, before any of its data
+
+The maintainer changed the project's direction on 2026-12-16 ([`ROADMAP.md`](ROADMAP.md)):
+Rastro becomes observability for any JavaScript frontend, and its first target is an Elm game
+that names its own events. Run 4 measured React component fingerprints, which that path does
+not need, so it is retired. It is not paused: nothing more is built, captured or scored.
+
+**Where it stopped.** The runner was built with both candidates and per-element caller reach.
+At rastro commit `cfbcd7ed209e6ba116564e896c8f0ffa3d057432`, each app's `4:0` was built
+`as-shipped` and `call-site` and captured under `run-4/`. All six passed the rebuild control,
+flows included, and the full check passed. react-admin logged about 330 to 360 page errors per
+load, all its mock service worker failing to pass through fetches the run conditions refuse, as
+at every run 3 commit. No fingerprint in those captures was read. The runner was never frozen,
+and no commit after any pin was listed, read or built.
+
+**What stands.** Runs 2 and 3, their reports and verdicts, and this file's pre-registrations. The
+runner and scoring code stay in `scripts/identity-spike/` as the record, and still pass their
+tests.
+
