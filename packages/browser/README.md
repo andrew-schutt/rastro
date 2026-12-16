@@ -49,5 +49,12 @@ and label on different screens share an identity. For React,
 stamps component names. An app that reports its own events with `track()` needs no fingerprint
 for them: the event name is the identity.
 
-A `<canvas>` is one element to the page, so clicks inside it all share one fingerprint. Canvas
-click positions are planned (`ROADMAP.md` phase 3).
+## Clicks on a canvas
+
+A `<canvas>` is one element to the page, so clicks on it all share one fingerprint. Each one
+also carries where it landed: `ux.canvas.x` and `ux.canvas.y`, from 0 at the top-left to 1 at
+the bottom-right, and the canvas's size on the page as `ux.canvas.width` and
+`ux.canvas.height`. Scaled positions from different window sizes line up, which is what a
+heatmap of a game board or chart needs. A position says where, not what was drawn there: an app
+that knows the point was a tile or a unit says so with `track()`. Only the click point is
+recorded, never pointer movement or strokes.

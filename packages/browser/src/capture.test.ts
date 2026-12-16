@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { REDACTED, noopRedactor } from 'rastro-core';
 import {
   buildEvent,
+  canvasPositionOf,
   createSessionState,
   interactionMethodOf,
   sanitizeProps,
@@ -167,5 +168,38 @@ describe('buildEvent — route change', () => {
 
     expect(event.attributes['url.path']).toBe('/users/:id');
     expect(event.attributes['ux.from_path']).toBe('/orders/:id');
+  });
+});
+
+describe('canvasPositionOf', () => {
+  const rect = { left: 100, top: 50, width: 400, height: 200 };
+
+  it('scales the pointer to the canvas, 0 at the top left and 1 at the bottom right', () => {
+    expect(canvasPositionOf(rect, { clientX: 100, clientY: 50 })).toEqual({ x: 0, y: 0, width: 400, height: 200 });
+    expect(canvasPositionOf(rect, { clientX: 500, clientY: 250 })).toMatchObject({ x: 1, y: 1 });
+    expect(canvasPositionOf(rect, { clientX: 300, clientY: 100 })).toMatchObject({ x: 0.5, y: 0.25 });
+  });
+
+  it('gives the same position for the same spot on a canvas laid out at another size', () => {
+    const bigger = { left: 0, top: 0, width: 1200, height: 600 };
+    expect(canvasPositionOf(bigger, { clientX: 600, clientY: 150 })).toMatchObject({ x: 0.5, y: 0.25 });
+  });
+
+  it('clamps a click that rounds just outside the edge', () => {
+    expect(canvasPositionOf(rect, { clientX: 99.6, clientY: 250.4 })).toMatchObject({ x: 0, y: 1 });
+  });
+
+  it('keeps four decimal places, and whole CSS pixels for the size', () => {
+    const odd = { left: 0, top: 0, width: 300.4, height: 300.6 };
+    expect(canvasPositionOf(odd, { clientX: 100, clientY: 100 })).toEqual({
+      x: 0.3329,
+      y: 0.3327,
+      width: 300,
+      height: 301,
+    });
+  });
+
+  it('has no position on a canvas with no laid-out size', () => {
+    expect(canvasPositionOf({ left: 0, top: 0, width: 0, height: 0 }, { clientX: 0, clientY: 0 })).toBeUndefined();
   });
 });

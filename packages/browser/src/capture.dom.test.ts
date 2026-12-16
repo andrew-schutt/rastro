@@ -104,6 +104,57 @@ describe('startCapture', () => {
       expect(last().attributes['ux.interaction.method']).toBe('touch');
     });
 
+    describe('on a canvas', () => {
+      /** A canvas laid out at 400×200 from (100, 50), which jsdom cannot lay out itself. */
+      function board(): HTMLCanvasElement {
+        const canvas = document.createElement('canvas');
+        canvas.id = 'board';
+        canvas.getBoundingClientRect = () => new DOMRect(100, 50, 400, 200);
+        document.body.append(canvas);
+        return canvas;
+      }
+
+      function clickAt(element: Element, clientX: number, clientY: number): void {
+        const event = new MouseEvent('click', { bubbles: true, detail: 1, clientX, clientY });
+        Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+        element.dispatchEvent(event);
+      }
+
+      it('captures a click on a canvas, which is not otherwise an interactive element', () => {
+        clickAt(board(), 200, 100);
+
+        expect(names()).toEqual(['ux.click']);
+        expect(last().attributes['ux.fingerprint']).toBe('unknown|canvas');
+      });
+
+      it('records where on the canvas, scaled 0–1, and its size on the page', () => {
+        clickAt(board(), 200, 100);
+
+        expect(last().attributes).toMatchObject({
+          'ux.canvas.x': 0.25,
+          'ux.canvas.y': 0.25,
+          'ux.canvas.width': 400,
+          'ux.canvas.height': 200,
+        });
+      });
+
+      it('records no position for a keyboard activation, which has none', () => {
+        const canvas = board();
+        canvas.tabIndex = 0;
+        keyboardClick(canvas);
+
+        expect(last().attributes['ux.interaction.method']).toBe('keyboard');
+        expect(last().attributes['ux.canvas.x']).toBeUndefined();
+      });
+
+      it('leaves clicks on other elements without a position', () => {
+        board();
+        clickAt(el('save'), 200, 100);
+
+        expect(last().attributes['ux.canvas.x']).toBeUndefined();
+      });
+    });
+
     it('assigns a monotonic ux.seq across every event type', () => {
       pointerClick(el('save'));
       history.pushState({}, '', '/orders');

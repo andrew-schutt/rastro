@@ -129,7 +129,10 @@ works). Delete it to start clean.
   dropped, so an app cannot overwrite the Required set.
 - **`browser/capture.ts`** — delegated root capture (§4.1): one passive, capture-phase listener
   per event type at the document root, never per element. Emits all four interaction events,
-  resolves a click to the nearest interactive ancestor, and drops inert background clicks.
+  resolves a click to the nearest interactive ancestor, and drops inert background clicks. A
+  click on a `<canvas>` is captured too (conventions 0.6), with `ux.canvas.*`: the pointer
+  scaled 0–1 to the canvas's bounding box, and its size on the page. Canvas is not added to
+  `INTERACTIVE_SELECTOR`, which the identity spike shares; capture checks for it first.
 - **`browser/dwell.ts`** — the §4.5 clock. `ux.active_ms` only advances while the page is
   visible, so a backgrounded tab cannot inflate it, and dwell is capped at `MAX_DWELL_MS`
   so a walked-away-from-the-desk gap does not land in the data as engagement.
@@ -239,6 +242,15 @@ Driven against a real headless Chrome with genuine mouse and keyboard input, on 
   field and then clicking a nav button 1.2s later gave `ux.form_abandon` with 1207 and 1208,
   and 1 on the click that caused it. The gaps now sum to the session's active time. Records
   claim `0.4`.
+
+- **conventions 0.6's canvas clicks**, driven on 2026-12-16 (real mouse over CDP, headless
+  Chrome, a plain page using `start()`, no framework). A WebGL canvas with a 300×150 buffer,
+  laid out at 600×300 by CSS: clicks at its top-left corner, centre, a quarter across and three
+  quarters down, and its last pixel gave `ux.canvas.x`/`y` of 0/0, 0.5/0.5, 0.25/0.75 and
+  0.9983/0.9967, each with width 600 and height 300. A canvas laid out 200×100 and shown at
+  400×200 by `transform: scale(2)` gave 0.25/0.25 and 400×200 for a click a quarter of the way
+  into it. A button on the same page carried no position. An edge value of 0 goes on the wire as
+  `intValue`, which the conventions allow.
 
 The 6.5s median on the `input → form` edge above was measured under 0.3, so it was the form's
 time-to-complete, not a dwell. See "Form events carried a duration where every other event
