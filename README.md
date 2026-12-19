@@ -144,12 +144,15 @@ to do one thing — turn behavior into legible flows — well.
 ## Project layout
 
 ```
-packages/core        shared types, fingerprinting, redaction, seam interfaces
-packages/react       rastro-react — the SDK
-packages/analysis    pure functions: events → sessions → flow graph
-apps/collector       Fastify: OTLP ingest + graph/session API
-apps/dashboard       Vite + React Flow
-examples/demo-app    a React app to dogfood on
+packages/core          shared types, fingerprinting, redaction, seam interfaces
+packages/browser       rastro-browser — capture and sending for any frontend
+packages/react         rastro-react — the React adapter
+packages/elm           rastro-elm — an Elm app's own events, through a port
+packages/babel-plugin  babel-plugin-rastro — component names stamped at build time
+packages/analysis      pure functions: events → sessions → flow graph
+apps/collector         Fastify: OTLP ingest + graph/session API
+apps/dashboard         Vite + React Flow
+examples/demo-app      a React app to dogfood on
 ```
 
 ## Design principles
