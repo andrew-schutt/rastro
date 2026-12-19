@@ -1,0 +1,54 @@
+{
+  "name": "rastro-elm",
+  "version": "0.0.1",
+  "description": "rastro-elm \u2014 send an Elm app's own events to Rastro through a port.",
+  "license": "MIT",
+  "author": "Andrew Schutt <me@andrew-schutt.com>",
+  "homepage": "https://github.com/andrew-schutt/rastro/tree/main/packages/elm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrew-schutt/rastro.git",
+    "directory": "packages/elm"
+  },
+  "bugs": "https://github.com/andrew-schutt/rastro/issues",
+  "keywords": [
+    "elm",
+    "ports",
+    "browser",
+    "opentelemetry",
+    "otel",
+    "otlp",
+    "ux",
+    "telemetry",
+    "analytics",
+    "user-flows"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "rastro-browser": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
