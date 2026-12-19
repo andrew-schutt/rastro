@@ -75,6 +75,8 @@ export interface BuildEventInput {
   fromPath?: string;
   /** `ux.component_chain`, outermost → innermost. */
   componentChain?: string[];
+  /** `ux.canvas.*`: where a click landed on a `<canvas>`. */
+  canvas?: CanvasPosition;
   /** Custom attributes from `track(name, props)`. Already sanitized by `sanitizeProps`. */
   attributes?: Record<string, AttributeValue>;
 }
@@ -178,6 +180,14 @@ export function buildEvent(
       ...(input.fromPath === undefined
         ? {}
         : { 'ux.from_path': redactor.tokenizePath(input.fromPath) }),
+      ...(input.canvas === undefined
+        ? {}
+        : {
+            'ux.canvas.x': input.canvas.x,
+            'ux.canvas.y': input.canvas.y,
+            'ux.canvas.width': input.canvas.width,
+            'ux.canvas.height': input.canvas.height,
+          }),
     },
     resource: {
       'service.name': state.app,
@@ -223,6 +233,47 @@ export function interactionMethodOf(
       // `ux.interaction.method` is Recommended, so omitting beats guessing.
       return undefined;
   }
+}
+
+/** Where a click landed on a canvas: `ux.canvas.*` in the conventions. */
+export interface CanvasPosition {
+  /** 0 at the left edge, 1 at the right. */
+  x: number;
+  /** 0 at the top edge, 1 at the bottom. */
+  y: number;
+  /** Size as shown on the page, in CSS pixels after any CSS scaling; not the drawing buffer's. */
+  width: number;
+  height: number;
+}
+
+/** Decimal places kept on a scaled position: a ten-thousandth, under a pixel on any screen. */
+const POSITION_DECIMALS = 4;
+
+/**
+ * Scale a pointer's viewport position to a canvas's bounding box.
+ *
+ * `rect` is `getBoundingClientRect()`, which already reflects CSS scaling and translation, so
+ * a canvas stretched to fill the window reports the same 0–1 position for the same spot on the
+ * board at any window size. Clamped, because a click on the very edge can round just outside.
+ * Undefined for a canvas with no laid-out size, which has no position to scale to.
+ */
+export function canvasPositionOf(
+  rect: { left: number; top: number; width: number; height: number },
+  point: { clientX: number; clientY: number },
+): CanvasPosition | undefined {
+  if (!(rect.width > 0 && rect.height > 0)) return undefined;
+
+  const scaled = (offset: number, size: number): number => {
+    const factor = 10 ** POSITION_DECIMALS;
+    return Math.round(Math.min(1, Math.max(0, offset / size)) * factor) / factor;
+  };
+
+  return {
+    x: scaled(point.clientX - rect.left, rect.width),
+    y: scaled(point.clientY - rect.top, rect.height),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+  };
 }
 
 /**
@@ -330,9 +381,14 @@ export function startCapture({
   const onClick = (event: Event): void => {
     if (!(event.target instanceof Element)) return;
 
+    // A canvas is checked first: it is not an interactive element to the page, but a game
+    // board or a chart is where the interaction is. The click target is the canvas itself,
+    // since nothing inside a canvas can be a target.
+    const canvas = event.target instanceof HTMLCanvasElement ? event.target : null;
+
     // Walk up to the thing the user actually activated — a click almost always lands on a
     // span or an svg inside the control, not the control itself.
-    const element = event.target.closest(INTERACTIVE_SELECTOR);
+    const element = canvas ?? event.target.closest(INTERACTIVE_SELECTOR);
     if (element === null) return;
 
     // A click outside the active form ends that form's episode. Emitted before the click
@@ -349,6 +405,12 @@ export function startCapture({
     // the stamped ancestry rather than one per attribute (§4.7).
     const described = describeElement(element, redactor);
 
+    // A keyboard activation reports a pointer at 0,0, which is not where anything happened.
+    const position =
+      canvas === null || method === 'keyboard' || !(event instanceof MouseEvent)
+        ? undefined
+        : canvasPositionOf(canvas.getBoundingClientRect(), event);
+
     emit({
       eventName: 'ux.click',
       fingerprint: described.fingerprint,
@@ -356,6 +418,7 @@ export function startCapture({
       activeMs: dwellSinceLastEvent(),
       ...optInFrom(described, optIn),
       ...(method === undefined ? {} : { interactionMethod: method }),
+      ...(position === undefined ? {} : { canvas: position }),
     });
   };
 

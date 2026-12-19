@@ -6,6 +6,7 @@ export type { Rastro, StartOptions, Telemetry } from './start.js';
 
 export {
   buildEvent,
+  canvasPositionOf,
   createSessionState,
   interactionMethodOf,
   sanitizeProps,
@@ -13,6 +14,7 @@ export {
 } from './capture.js';
 export type {
   BuildEventInput,
+  CanvasPosition,
   CaptureOptions,
   InteractionSource,
   OptInAttributes,

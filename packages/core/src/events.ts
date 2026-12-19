@@ -35,6 +35,12 @@ export interface UxEvent {
 
     'ux.from_path'?: string;           // [SPEC] Opt-In — on ux.route_change, previous url.path
     'ux.component_chain'?: string[];   // [SPEC] Recommended — outermost → innermost
+    // [SPEC] Recommended — on a ux.click on a <canvas>: the pointer, scaled 0–1 to the canvas,
+    // and the canvas's size as shown, in CSS pixels. Absent for keyboard activations.
+    'ux.canvas.x'?: number;
+    'ux.canvas.y'?: number;
+    'ux.canvas.width'?: number;
+    'ux.canvas.height'?: number;
     'ux.role'?: string;                // [SPEC] Recommended — queryable slice of the fingerprint
     'ux.accessible_name'?: string;     // [SPEC] Recommended — redacted before emit (§4.9)
 
@@ -70,7 +76,7 @@ export function isReservedAttribute(key: string): boolean {
  * Rides on the resource as `ux.convention.version` so the analysis layer can handle
  * mixed-version data across migrations.
  */
-export const UX_CONVENTION_VERSION = '0.5';
+export const UX_CONVENTION_VERSION = '0.6';
 
 /**
  * The Required set from the semantic conventions: every conforming record MUST carry these

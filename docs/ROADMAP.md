@@ -101,9 +101,9 @@ Done when a page with no framework can call `start()` and see events in the cons
 
 ### Phase 3 — Canvas clicks
 
-- [ ] Canvas pointer position in the conventions: x and y scaled 0–1 to the canvas, and its size
-- [ ] Captured by `rastro-browser` on any `<canvas>`
-- [ ] Checked in a real browser, not only jsdom
+- [x] Canvas pointer position in the conventions: x and y scaled 0–1 to the canvas, and its size
+- [x] Captured by `rastro-browser` on any `<canvas>`
+- [x] Checked in a real browser, not only jsdom
 
 Done when clicking a canvas fixture produces events whose positions match the clicks.
 

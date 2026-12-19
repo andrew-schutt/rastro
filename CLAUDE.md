@@ -42,8 +42,8 @@ any JavaScript frontend: a framework-free `rastro-browser` package does capture 
 each framework gets an adapter. React stays supported, with no React-specific language in the
 core. The first target is the maintainer's Elm game, Forlorn Hope (`~/src/forlorn-hope`, WebGL
 board, HTML menus), which will report its own `Msg` values through a port. Work goes in
-`ROADMAP.md`'s phase order; phases 1 (docs) and 2 (the package split) are done, phase 3 (canvas
-click positions) is next.
+`ROADMAP.md`'s phase order; phases 1 (docs), 2 (the package split) and 3 (canvas click
+positions) are done, and phase 4 (`rastro-elm` and the game's port) is next.
 
 The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
 routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).

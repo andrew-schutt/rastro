@@ -1,6 +1,6 @@
 # Rastro Semantic Conventions
 
-**Version:** 0.5 · **Stability:** Development (expect breaking changes before 1.0)
+**Version:** 0.6 · **Stability:** Development (expect breaking changes before 1.0)
 
 This document defines how Rastro represents UX-behavioral telemetry on top of
 OpenTelemetry. It is the contract any instrumentation — first-party SDK or otherwise —
@@ -75,6 +75,10 @@ reinvent them.
 | `ux.form.active_ms` | Recommended | int | On `ux.form_submit` and `ux.form_abandon` only: visibility-adjusted time from focus first entering the form to the outcome, in ms. MUST be omitted when focus was never observed entering the form. Overlaps the `ux.active_ms` of the events inside the form, so MUST NOT be summed with them. |
 | `ux.from_path` | Opt-In | string | On `ux.route_change`, the previous `url.path` (tokenized). |
 | `ux.component_chain` | Recommended | string[] | Component ancestry, outermost → innermost, as a build step stamped it into the DOM (for React, `babel-plugin-rastro`). Optional: an app with no such step has no chain. Emitted when it composed the fingerprint. |
+| `ux.canvas.x` | Recommended | double | On a `ux.click` whose target is a `<canvas>`: where the pointer was, from 0 at the canvas's left edge to 1 at its right edge, as the canvas is shown on the page. MUST be omitted for a keyboard activation, which has no position. A value of exactly 0 or 1 may arrive as an int. |
+| `ux.canvas.y` | Recommended | double | As `ux.canvas.x`, from 0 at the top edge to 1 at the bottom. |
+| `ux.canvas.width` | Recommended | int | With `ux.canvas.x`: the canvas's width as shown on the page at the click, in CSS pixels after any CSS scaling. Not its drawing-buffer width. |
+| `ux.canvas.height` | Recommended | int | With `ux.canvas.x`: the canvas's height as shown on the page at the click, as `ux.canvas.width`. |
 | `ux.role` | Recommended | string | Element role/tag (`button`, `input:email`, `a`). A queryable slice of the fingerprint. |
 | `ux.accessible_name` | Recommended | string | Element label. Emitted **only when it composed the fingerprint**. MUST be redacted before emit; MUST NOT contain raw user content. |
 
@@ -82,7 +86,7 @@ reinvent them.
 
 | Attribute | Level | Type | Meaning |
 |---|---|---|---|
-| `ux.convention.version` | Recommended | string (resource) | Version of *this* spec the record conforms to (e.g. `"0.5"`). Lets the analysis layer handle mixed-version data across migrations. |
+| `ux.convention.version` | Recommended | string (resource) | Version of *this* spec the record conforms to (e.g. `"0.6"`). Lets the analysis layer handle mixed-version data across migrations. |
 
 ## Fingerprint format
 
@@ -133,7 +137,7 @@ plus `service.name` on the resource. Additional attributes per event below.
 
 | Event name | Emitted when | Notable attributes |
 |---|---|---|
-| `ux.click` | An element is activated by pointer or keyboard. | `ux.interaction.method` |
+| `ux.click` | An element is activated by pointer or keyboard, or a `<canvas>` is clicked. | `ux.interaction.method`; `ux.canvas.*` on a canvas |
 | `ux.route_change` | SPA navigation changes the route. | `ux.from_path` (opt-in) |
 | `ux.form_submit` | A form is submitted. | `ux.form.active_ms` = time-to-complete |
 | `ux.form_abandon` | Focus entered a form, then left without submitting. | `ux.form.active_ms` = time before leaving |
@@ -143,6 +147,18 @@ plus `service.name` on the resource. Additional attributes per event below.
 
 Custom event names SHOULD be namespaced to the application (e.g. `checkout.completed`)
 and MUST follow the static-naming rule (no dynamic values in the name).
+
+### Clicks on a canvas
+
+A `<canvas>` is one element to the page, so every click on it shares one fingerprint. The
+position is what tells those clicks apart: `ux.canvas.x` and `ux.canvas.y` are scaled to the
+canvas so that clicks from different window sizes land on the same scale, and
+`ux.canvas.width` and `ux.canvas.height` keep the size, so a consumer can tell a phone-sized
+board from a desktop one. A position says where on the canvas, not what was drawn there; an
+app that knows what a point means (a tile, a unit) reports that with a custom event.
+
+Positions are measured against the canvas's bounding box, which includes any CSS border and
+padding. A rotated or skewed canvas is not handled; scaling and translation are.
 
 ## Full example
 
@@ -168,7 +184,7 @@ exporter):
   "resource": {
     "service.name": "my-app",
     "service.version": "4.2.1",
-    "ux.convention.version": "0.5"
+    "ux.convention.version": "0.6"
   }
 }
 ```
@@ -180,6 +196,8 @@ exporter):
   patterns replaced) and MUST NOT carry raw input values.
 - The default capture level is **metadata, not content**: record *that* an input
   changed, never *what* was typed.
+- On a canvas, only the point of a click is recorded. Pointer movement, drags and strokes
+  are not, so a drawing or signature on a canvas never leaves the browser.
 
 ## Ordering and sessions
 
@@ -189,6 +207,12 @@ exporter):
   exact idle threshold is an implementation choice and is out of scope for this spec.
 
 ## Change history
+
+**0.6** — `ux.click` is now emitted for a click on a `<canvas>`, carrying `ux.canvas.x`,
+`ux.canvas.y`, `ux.canvas.width` and `ux.canvas.height`. Before 0.6 a canvas was not an
+interactive element, and clicks on one were not recorded at all. Additive: the Required set and
+the fingerprint format are unchanged, and nothing that conformed to 0.5 stops conforming. It
+changes what a conforming emitter sends, which is why the version moves.
 
 **0.5** — the fingerprint loses the `@<source file>` qualifier that 0.3 added, and
 `ux.source_file` leaves the parts. Rastro's identity spike ([`VALIDATION-PLAN.md`](VALIDATION-PLAN.md) §3.2, run
