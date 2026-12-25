@@ -1,6 +1,7 @@
 // apps/dashboard/src/App.tsx
-// Two views over the same collector: the aggregate flow graph (§19.4 step 5) and the raw
-// events table that step 1 started with. Selecting a session opens its timeline (§13.1).
+// Three views over the same collector: the aggregate flow graph (§19.4 step 5), what happened
+// on each level of a game (ROADMAP.md phase 5), and the raw events table that step 1 started
+// with. Selecting a session opens its timeline (§13.1).
 //
 // The events table survives the "swap the table for FlowGraph" instruction on purpose: it is
 // how you find a session to inspect, and while fingerprinting is still v1 it is how you spot
@@ -8,15 +9,18 @@
 // readable fingerprint.
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import type { FlowGraph as FlowGraphData, Session, UxEvent } from 'rastro-core';
-import type { FrictionByNode } from 'rastro-analysis';
-import { fetchEvents, fetchGraph, fetchSession } from './api.js';
+import type { FrictionByNode, LevelReport } from 'rastro-analysis';
+import { fetchEvents, fetchGraph, fetchLevels, fetchSession } from './api.js';
 import { FlowGraph } from './FlowGraph.js';
+import { Levels } from './Levels.js';
 import { SessionTimeline } from './SessionTimeline.js';
 
-const DEFAULT_APP = 'demo-app';
+/** `?app=forlorn-hope` opens the dashboard on that app, so a link or bookmark can. */
+const DEFAULT_APP = new URLSearchParams(location.search).get('app') ?? 'demo-app';
 const POLL_MS = 2_000;
 
-type View = 'flow' | 'events';
+type View = 'flow' | 'levels' | 'events';
+const VIEWS: Record<View, string> = { flow: 'Flow', levels: 'Levels', events: 'Events' };
 
 export function App(): ReactElement {
   const [app, setApp] = useState(DEFAULT_APP);
@@ -24,19 +28,22 @@ export function App(): ReactElement {
   const [events, setEvents] = useState<UxEvent[]>([]);
   const [graph, setGraph] = useState<FlowGraphData | null>(null);
   const [friction, setFriction] = useState<FrictionByNode[]>([]);
+  const [levels, setLevels] = useState<LevelReport | null>(null);
   const [sessionCount, setSessionCount] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async (): Promise<void> => {
     try {
-      const [eventsResponse, graphResponse] = await Promise.all([
+      const [eventsResponse, graphResponse, levelsResponse] = await Promise.all([
         fetchEvents(app),
         fetchGraph(app),
+        fetchLevels(app),
       ]);
       setEvents(eventsResponse.events);
       setGraph(graphResponse.graph);
       setFriction(graphResponse.friction);
+      setLevels(levelsResponse);
       setSessionCount(graphResponse.sessions);
       setError(null);
     } catch (cause) {
@@ -74,14 +81,14 @@ export function App(): ReactElement {
         </label>
 
         <nav className="views">
-          {(['flow', 'events'] as const).map((candidate) => (
+          {(Object.keys(VIEWS) as View[]).map((candidate) => (
             <button
               key={candidate}
               type="button"
               className={view === candidate ? 'view view--active' : 'view'}
               onClick={() => setView(candidate)}
             >
-              {candidate === 'flow' ? 'Flow' : 'Events'}
+              {VIEWS[candidate]}
             </button>
           ))}
         </nav>
@@ -100,6 +107,10 @@ export function App(): ReactElement {
       )}
 
       {view === 'flow' && graph !== null && <FlowGraph graph={graph} friction={friction} />}
+
+      {view === 'levels' && levels !== null && (
+        <Levels report={levels} onOpenSession={(sessionId) => void openSession(sessionId)} />
+      )}
 
       {view === 'events' && events.length > 0 && (
         <table>

@@ -127,9 +127,12 @@ Done when a level played on the dev server shows its events in the local dashboa
 
 ### Phase 5 — Questions the analysis can answer
 
-- [ ] A canvas click heatmap per level
-- [ ] Per level: attempts, wins, losses, quits, time to win
-- [ ] Where players quit: the last events before `ReturnToLevelSelect` or the tab closing
+- [x] A canvas click heatmap per level, one per board shape
+- [x] Per level: attempts, wins, losses, quits, time to win
+- [x] Where players quit: the last events before `ReturnToLevelSelect` or the tab closing
+
+Built 2026-12-25: `GET /projects/:app/levels` and the dashboard's Levels view. It has been checked
+on scripted play only, so the "done" below still waits for the maintainer's own sessions.
 
 Done when "which level do players quit most, and what were they doing?" can be answered from
 the maintainer's own sessions.

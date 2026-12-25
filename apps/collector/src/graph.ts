@@ -8,13 +8,13 @@ import type { EventStore } from 'rastro-core';
 import { buildGraph, detectFriction, frictionByNode, sessionize } from 'rastro-analysis';
 
 /**
- * Cap on events loaded per graph request.
+ * Cap on events loaded per graph or levels request.
  *
  * TODO(§8): this is the honest limit of "store the record as JSON and read it all back".
  * Beyond this the aggregation belongs in the store — which is exactly the pressure toward
  * ClickHouse that §8 describes, not something to paper over with a bigger number.
  */
-const MAX_EVENTS = 50_000;
+export const MAX_EVENTS = 50_000;
 
 export function registerGraph(app: FastifyInstance, store: EventStore): void {
   app.get<{ Params: { app: string }; Querystring: { minEdgeCount?: string } }>(

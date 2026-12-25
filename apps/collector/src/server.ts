@@ -7,6 +7,7 @@ import type { EventStore } from 'rastro-core';
 import { createSqliteEventStore } from './db.ts';
 import { registerGraph } from './graph.ts';
 import { registerIngest } from './ingest.ts';
+import { registerLevels } from './levels.ts';
 import { registerSession } from './session.ts';
 
 export const DEFAULT_PORT = 4318; // the OTLP/HTTP default, and what the README points at
@@ -49,6 +50,7 @@ export function buildServer({ store, logger = true }: BuildServerOptions): Fasti
   registerIngest(app, store);
   registerSession(app, store);
   registerGraph(app, store);
+  registerLevels(app, store);
 
   return app;
 }

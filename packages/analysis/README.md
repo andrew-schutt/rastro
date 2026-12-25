@@ -36,6 +36,12 @@ session would drag a mean somewhere meaningless.
 **`detectFriction`** returns ranked deterministic signals — rage clicks and high-abandonment
 elements. Ranking uses sessions affected, the one measure comparable across signal kinds.
 
+**`summarizeLevels`** is for games. Send `level.started`, `level.restarted`, `level.won`,
+`level.lost` and `level.left` as custom events, each with a `level` prop, and it reports per
+level how attempts ended, the median time to win, where the canvas was clicked, and the last
+events before a player stopped. `level.left` and `level.restarted` may carry a `stage`, where
+`won` and `lost` mean the level was already over.
+
 These are evidence, never a diagnosis. A rage click can be a slow network as easily as a
 confusing control; an exit point can be where the task legitimately finishes.
 
