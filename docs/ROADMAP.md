@@ -109,11 +109,19 @@ Done when clicking a canvas fixture produces events whose positions match the cl
 
 ### Phase 4 — The Elm adapter and the game
 
-- [ ] `rastro-elm`: subscribes to a named port and turns each message into a `track()` event
-- [ ] In forlorn-hope: a `Telemetry.elm` module with an outgoing port, encoding the chosen `Msg` values
-- [ ] Wrap `update` to send them, and to report won or lost by comparing the model before and after
-- [ ] Wire both into the game's `main.js`, dev server only, sending to the local collector
-- [ ] The game's `npm run check` still passes
+- [x] `rastro-elm`: subscribes to a named port and turns each message into a `track()` event
+- [x] In forlorn-hope: a `Telemetry.elm` module with an outgoing port, encoding the chosen `Msg` values
+- [x] Wrap `update` to send them, and to report won or lost by comparing the model before and after
+- [x] Wire both into the game's `main.js`, dev server only, sending to the local collector
+- [x] The game's `npm run check` still passes
+
+Done 2026-12-18 (forlorn-hope PR #7). Two things the first played level showed, for phase 5:
+
+- **Rage-click detection misreads the game.** Ordering ten footmen is ten clicks on "Deploy to
+  Road lane", and the dashboard flagged it `RAGE_CLICK`. Repeated clicks are how this game is
+  played, so friction rules made for web forms need rethinking before they say anything here.
+- **A click on a disabled button is never recorded.** Browsers send no click event for one, so
+  a player clicking a greyed-out Deploy is invisible to Rastro and to the game alike.
 
 Done when a level played on the dev server shows its events in the local dashboard.
 
