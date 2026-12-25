@@ -23,3 +23,13 @@ export type {
   FrictionKind,
   FrictionSignal,
 } from './friction.js';
+
+export { LAST_EVENTS, summarizeLevels } from './levels.js';
+export type {
+  AttemptEvent,
+  AttemptOutcome,
+  BoardClick,
+  LevelAttempt,
+  LevelReport,
+  LevelSummary,
+} from './levels.js';

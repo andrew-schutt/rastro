@@ -2,7 +2,7 @@
 // The collector is the only backend (§19.1), so this is the whole data layer. Requests are
 // same-origin in dev via the Vite proxy in vite.config.ts.
 import type { FlowGraph, Session, UxEvent } from 'rastro-core';
-import type { FrictionByNode, FrictionSignal } from 'rastro-analysis';
+import type { FrictionByNode, FrictionSignal, LevelReport } from 'rastro-analysis';
 
 export interface EventsResponse {
   app: string;
@@ -52,4 +52,13 @@ export function fetchGraph(app: string, minEdgeCount = 1): Promise<GraphResponse
   return get<GraphResponse>(
     `/projects/${encodeURIComponent(app)}/graph?minEdgeCount=${minEdgeCount}`,
   );
+}
+
+export interface LevelsResponse extends LevelReport {
+  app: string;
+}
+
+/** What happened on each level, for an app that reports levels (ROADMAP.md phase 5). */
+export function fetchLevels(app: string): Promise<LevelsResponse> {
+  return get<LevelsResponse>(`/projects/${encodeURIComponent(app)}/levels`);
 }

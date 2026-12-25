@@ -82,6 +82,7 @@ the browser console.
 | `GET /projects/:app/sessions/:id` | **implemented** — §13.1, via `sessionize` |
 | `GET /projects/:app/events` | **implemented** — not in §19.1; step 1's table needs it |
 | `GET /projects/:app/graph` | **implemented** — sessionize → buildGraph → detectFriction. `?minEdgeCount=` prunes rare transitions (§8) |
+| `GET /projects/:app/levels` | **implemented** — not in §19.1; `ROADMAP.md` phase 5. Empty for an app that sends no `level.*` events |
 | `GET /health` | implemented |
 
 The SQLite file is `apps/collector/rastro.sqlite` (override with `RASTRO_DB`; `:memory:`
@@ -117,6 +118,11 @@ works). Delete it to start clean.
   back, by scope.
 - **`rastro-analysis/friction.ts`** — `detectFriction`: rage clicks and high abandonment,
   ranked, plus `frictionByNode` to roll them up per element.
+- **`rastro-analysis/levels.ts`** — `summarizeLevels`: for a game that sends `level.started`,
+  `level.restarted`, `level.won`, `level.lost` and `level.left` with a `level` prop, how each
+  attempt ended, the median time to win, board clicks per level, and the last events before a
+  player stopped. The names are an app's own events, not part of the `ux.*` conventions. Shown in
+  the dashboard's **Levels** view; `?app=forlorn-hope` opens the dashboard on that app.
 - **`rastro-browser`** (split out of `rastro-react` on 2026-12-16, `ROADMAP.md` phase 2) —
   everything framework-free: capture, forms, dwell, routes, batching + flush lifecycle, the
   three exporters (`otlp`, `console`, `multi`), and `start()`, which wires a session, a
@@ -242,6 +248,14 @@ Driven against a real headless Chrome with genuine mouse and keyboard input, on 
   field and then clicking a nav button 1.2s later gave `ux.form_abandon` with 1207 and 1208,
   and 1 on the click that caused it. The gaps now sum to the session's active time. Records
   claim `0.4`.
+
+- **phase 5, the Levels view**, on 2026-12-25 (headless Chrome over CDP, Forlorn Hope's dev server
+  with its phone layout merged, `rastro-elm`, a scratch database). One session by mouse in a
+  1280×800 window won The Approach, then restarted, quit and left unfinished Two Roads; one by
+  touch at 390×844 quit The Approach. All 59 events arrived, touch clicks marked `touch`, with no
+  page errors. The view gave exactly those endings, the right last events before each stop, and
+  two separate heatmaps for The Approach (boards 920×713 and 390×234). A loss was not played; it
+  is covered by unit tests only.
 
 - **conventions 0.6's canvas clicks**, driven on 2026-12-16 (real mouse over CDP, headless
   Chrome, a plain page using `start()`, no framework). A WebGL canvas with a 300×150 buffer,
@@ -865,6 +879,14 @@ Verified: replaying a batch stores nothing new.
   output format for every consumer. `GET /projects/:app/graph` and `/sessions/:id` return
   bespoke JSON, and the dashboard reads that. It is a deviation until an output vocabulary
   exists. That waits behind both gates, so nothing changes yet.
+- **A level's `unfinished` attempts mix three things**: a closed tab, a reload, and someone still
+  playing. The events cannot tell them apart until sessions persist (`ROADMAP.md` phase 6), so the
+  Levels view keeps them out of `quit`. A closed tab can also lose its last few seconds of events.
+- **Time to win is clock time.** App events carry no `ux.active_ms`, so pauses and time in another
+  tab count toward it, and 2× speed shortens it.
+- **Heatmap positions are places on the canvas, not tiles.** Boards are grouped by width over
+  height to one decimal, because the game fits its camera to the window. The heatmap does not
+  draw the level under the clicks.
 - **`ux.anonymous_id` and `session.id` are per-page-load.** No browser storage is used, so
   every reload looks like a new visitor and a new session. The real §4.5 session rule — idle
   threshold, long-lived SPA tabs, backgrounded mobile — is unwritten.
