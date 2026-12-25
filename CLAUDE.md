@@ -35,7 +35,7 @@ pre-alpha, one maintainer.
 intended; NOTES records what shipped, every deviation and why. Where they disagree about the
 code, NOTES is right. Trust it over your own reading of the design, and over assumptions.
 
-## State, as of 2026-12-16
+## State, as of 2026-12-25
 
 **The direction changed on 2026-12-16 (`docs/ROADMAP.md`).** Rastro becomes observability for
 any JavaScript frontend: a framework-free `rastro-browser` package does capture and sending, and
@@ -43,8 +43,9 @@ each framework gets an adapter. React stays supported, with no React-specific la
 core. The first target is the maintainer's Elm game, Forlorn Hope (`~/src/forlorn-hope`, WebGL
 board, HTML menus), which will report its own `Msg` values through a port. Work goes in
 `ROADMAP.md`'s phase order; phases 1 to 4 are done (docs, the package split, canvas click
-positions, and `rastro-elm` with the game's port), and phase 5 (questions the analysis can
-answer about the game) is next. Read phase 4's two findings before building phase 5.
+positions, and `rastro-elm` with the game's port). Phase 5 (questions the analysis can answer
+about the game) is built, as the dashboard's Levels view, and waits for the maintainer's own
+sessions to show it answers them. Phase 6 (real players) is next.
 
 The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
 routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).
