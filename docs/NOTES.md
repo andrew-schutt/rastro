@@ -127,6 +127,12 @@ works). Delete it to start clean.
   exporter keeps the `rastro-react` scope, so a React app's wire output did not change. `track()` props become attributes with string
   values redacted and reserved-namespace keys (`session.`, `url.`, `service.`, `ux.`)
   dropped, so an app cannot overwrite the Required set.
+- **`rastro-elm`** (2026-12-18, `ROADMAP.md` phase 4) — `connectPort(app.ports.<name>, rastro)`
+  turns each `{ name, props }` message from an Elm outgoing port into `track()`. A message that
+  cannot be an event (no name, a name with capitals or spaces, props that are not an object) is
+  dropped with a console warning, and a prop that is not a string, number or boolean is dropped
+  alone; nothing is thrown into Elm's runtime. Re-exports `rastro-browser`. Forlorn Hope loads it
+  from a rastro checkout on its dev server (`VITE_RASTRO_DIR`), since nothing is published.
 - **`browser/capture.ts`** — delegated root capture (§4.1): one passive, capture-phase listener
   per event type at the document root, never per element. Emits all four interaction events,
   resolves a click to the nearest interactive ancestor, and drops inert background clicks. A
@@ -251,6 +257,18 @@ Driven against a real headless Chrome with genuine mouse and keyboard input, on 
   400×200 by `transform: scale(2)` gave 0.25/0.25 and 400×200 for a click a quarter of the way
   into it. A button on the same page carried no position. An edge value of 0 goes on the wire as
   `intValue`, which the conventions allow.
+
+- **phase 4, Forlorn Hope through `rastro-elm`**, played on 2026-12-18 (real mouse over CDP,
+  headless Chrome, the game's dev server with `VITE_RASTRO_DIR`, collector on a scratch
+  database). Choosing The Approach, ordering ten footmen, two board clicks, starting the assault
+  at 2× and returning to the list after the win stored 33 events in `ux.seq` order. Each HUD
+  click was followed by the game event it caused (`ux.click` on "Deploy to Road lane", then
+  `unit.ordered` with unit, lane and `accepted: true`); the board clicks carried
+  `ux.canvas.x`/`y` 0.25/0.5 and 0.75/0.2 on a 920×800 board; the session ended `level.won`,
+  then `level.left` with stage `won`. The dashboard showed it as one session of 33 events, and
+  flagged the ten deploy clicks as a rage click (`ROADMAP.md` phase 4, for phase 5). An
+  eleventh deploy click, on the button disabled once the budget ran out, produced no event at
+  all.
 
 The 6.5s median on the `input → form` edge above was measured under 0.3, so it was the form's
 time-to-complete, not a dwell. See "Form events carried a duration where every other event

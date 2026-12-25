@@ -10,7 +10,7 @@ interaction behavior, emitted as OpenTelemetry Events, through a small adapter p
 React was the only target until 2026-12-16; the first new one is an Elm game. Open source,
 pre-alpha, one maintainer.
 `rastro-core` · `rastro-react` · `rastro-analysis` are published at `0.0.1`;
-`rastro-browser` and `babel-plugin-rastro` are unpublished.
+`rastro-browser`, `rastro-elm` and `babel-plugin-rastro` are unpublished.
 
 ## Where to look
 
@@ -42,8 +42,9 @@ any JavaScript frontend: a framework-free `rastro-browser` package does capture 
 each framework gets an adapter. React stays supported, with no React-specific language in the
 core. The first target is the maintainer's Elm game, Forlorn Hope (`~/src/forlorn-hope`, WebGL
 board, HTML menus), which will report its own `Msg` values through a port. Work goes in
-`ROADMAP.md`'s phase order; phases 1 (docs), 2 (the package split) and 3 (canvas click
-positions) are done, and phase 4 (`rastro-elm` and the game's port) is next.
+`ROADMAP.md`'s phase order; phases 1 to 4 are done (docs, the package split, canvas click
+positions, and `rastro-elm` with the game's port), and phase 5 (questions the analysis can
+answer about the game) is next. Read phase 4's two findings before building phase 5.
 
 The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
 routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).
