@@ -2,8 +2,10 @@
 // The only backend process: OTLP ingest AND the graph/session API, so there is one thing to
 // run (docs/DESIGN.md §19.1).
 import { pathToFileURL } from 'node:url';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { EventStore } from 'rastro-core';
+import { accessFromEnv, registerAccess, type Access } from './access.ts';
+import { registerDashboard } from './dashboard.ts';
 import { createSqliteEventStore } from './db.ts';
 import { registerGraph } from './graph.ts';
 import { registerIngest } from './ingest.ts';
@@ -15,10 +17,25 @@ export const DEFAULT_PORT = 4318; // the OTLP/HTTP default, and what the README 
 export interface BuildServerOptions {
   store: EventStore;
   logger?: boolean;
+  /** Left out, the collector is open to anyone who can reach it: local development only. */
+  access?: Access | undefined;
+  /** A built dashboard to serve at `/`. In development Vite serves it instead. */
+  dashboard?: string | undefined;
 }
 
-export function buildServer({ store, logger = true }: BuildServerOptions): FastifyInstance {
-  const app = Fastify({ logger });
+export function buildServer({
+  store,
+  logger = true,
+  access,
+  dashboard,
+}: BuildServerOptions): FastifyInstance {
+  // The query string stays out of the log, because it carries the ingest key.
+  const logging: FastifyServerOptions['logger'] = logger && {
+    serializers: {
+      req: (request) => ({ method: request.method, url: request.url.split('?')[0] ?? '' }),
+    },
+  };
+  const app = Fastify({ logger: logging });
 
   // `navigator.sendBeacon` with a string body sends `text/plain`, and that is the only send
   // that survives page teardown (§4.4) — so the unload path arrives here, not as JSON.
@@ -36,13 +53,15 @@ export function buildServer({ store, logger = true }: BuildServerOptions): Fasti
 
   // Dev CORS: the demo app and the dashboard are on other origins during local development.
   // Hand-rolled rather than pulling in @fastify/cors for four headers.
-  // TODO: this is wide open. Before anything but localhost, restrict the origin and add the
-  // project key the plan assumes ("no auth beyond a project key", §19).
+  // Any origin is allowed, because apps send from their own. It exposes nothing on a hosted
+  // collector: reads need the password, and without `allow-credentials` a browser will not let
+  // another site's page read a response that used it.
   app.addHook('onRequest', async (request, reply) => {
     reply.header('access-control-allow-origin', request.headers.origin ?? '*');
     reply.header('access-control-allow-headers', 'content-type');
     reply.header('access-control-allow-methods', 'GET,POST,OPTIONS');
   });
+  if (access !== undefined) registerAccess(app, access);
   app.options('/*', async (_request, reply) => reply.code(204).send());
 
   app.get('/health', () => ({ ok: true }));
@@ -51,6 +70,7 @@ export function buildServer({ store, logger = true }: BuildServerOptions): Fasti
   registerSession(app, store);
   registerGraph(app, store);
   registerLevels(app, store);
+  if (dashboard !== undefined) registerDashboard(app, dashboard);
 
   return app;
 }
@@ -58,8 +78,9 @@ export function buildServer({ store, logger = true }: BuildServerOptions): Fasti
 export async function start(): Promise<void> {
   const filename = process.env['RASTRO_DB'] ?? 'rastro.sqlite';
   const port = Number(process.env['PORT'] ?? DEFAULT_PORT);
+  const access = accessFromEnv(process.env); // before the store, so a refusal opens nothing
   const store = createSqliteEventStore({ filename });
-  const app = buildServer({ store });
+  const app = buildServer({ store, access, dashboard: process.env['RASTRO_DASHBOARD'] });
 
   const shutdown = async (): Promise<void> => {
     await app.close();

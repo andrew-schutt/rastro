@@ -139,7 +139,7 @@ the maintainer's own sessions.
 
 ### Phase 6 — Real players
 
-- [ ] A hosted collector the game on GitHub Pages can send to
+- [x] A hosted collector the game on GitHub Pages can send to (2026-12-26, `NOTES.md` "Hosting"): one password, one ingest key, for the maintainer's own play
 - [ ] The privacy minimum (`VALIDATION-PLAN.md` §3.4): a plain statement of what is collected, and an opt-out
 - [ ] Session persistence and the unload path (`VALIDATION-PLAN.md` §3.3), so a reload or a closed tab neither splits nor loses a session
 - [ ] Turned on in the production build
@@ -147,6 +147,10 @@ the maintainer's own sessions.
 Done when real players' sessions arrive and the statement is linked from the game.
 
 ## 5. Decisions
+
+**Decided 2026-12-26:** the hosted collector runs on Fly.io, one 256 MB machine that sleeps when
+idle and a 1 GB volume, about $2.34 a month at most before any free allowance, plus outbound data.
+Fly has no hard spending cap.
 
 **Decided 2026-12-16:**
 - React stays supported, as an adapter, with no React-specific language in the core.
@@ -166,7 +170,6 @@ Done when real players' sessions arrive and the statement is linked from the gam
   *OpenTelemetry output* all hold unchanged.
 
 **Open:**
-- Where the hosted collector runs for phase 6, and what it costs.
 - Which `Msg` values to send, decided at phase 4.
 - Whether Forlorn Hope has players besides the maintainer. Phase 5 works on the maintainer's own
   sessions; phase 6 needs others.

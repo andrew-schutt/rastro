@@ -90,6 +90,23 @@ works). Delete it to start clean.
 
 ---
 
+
+### Hosting
+
+The root `Dockerfile` builds one process that takes events and serves the dashboard at `/`.
+`fly.toml` runs it on Fly.io with the database on a volume. It needs two secrets:
+
+| Variable | Guards |
+|---|---|
+| `RASTRO_PASSWORD` | The dashboard and every read. HTTP Basic auth; the user name is ignored. |
+| `RASTRO_INGEST_KEY` | `POST /v1/logs`, as `?key=` on the endpoint. It ships in the app, so it is not a secret. |
+
+```bash
+fly apps create <name>
+fly secrets set --stage --app <name> RASTRO_PASSWORD=... RASTRO_INGEST_KEY=...
+fly deploy --app <name> --ha=false      # one machine: SQLite lives on one volume
+```
+
 ## Implemented vs. stubbed
 
 ### Implemented
@@ -918,7 +935,10 @@ Verified: replaying a batch stores nothing new.
   the default text rule is "4+ consecutive digits" and applying it to numbers would destroy
   legitimate metadata (`{ durationMs: 4200 }`) while catching numeric PII only by accident.
   `{ userId: 84213 }` needs the §4.9 allow/deny model.
-- **CORS on the collector is wide open** and there is no project key.
+- **A collector without `RASTRO_PASSWORD` and `RASTRO_INGEST_KEY` is open** to anyone who can
+  reach it. That is the local default; `NODE_ENV=production` refuses to start that way.
+- **A hosted collector has one password and one ingest key for every project,** no limit on how
+  fast either can be tried or used, and no retention limit on the database.
 - **The unload path is not wired.** `transport.ts` relies on the exporter's `fetch` keepalive.
   `sendBeaconOtlp()` exists but is unused, because the one-method `Exporter` interface has no
   way to express "deliver this during teardown". Resolving that is the real §4.4 work, and
