@@ -399,3 +399,35 @@ th {
   font-size: 0.85rem;
   opacity: 0.7;
 }
+
+/* Phones: the page keeps the screen's width, and anything wider scrolls inside itself. */
+@media (max-width: 40rem) {
+  body {
+    padding: 1rem;
+  }
+
+  header,
+  .friction li,
+  .step {
+    flex-wrap: wrap;
+  }
+
+  input {
+    font-size: 16px; /* anything smaller makes iOS zoom in on focus */
+  }
+
+  table,
+  .levels table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .friction-kind {
+    width: auto;
+  }
+
+  .friction-detail {
+    margin-left: 0;
+    white-space: normal;
+  }
+}
