@@ -16,7 +16,8 @@ Setup, the dev loop, and what is implemented vs. stubbed live in
 | [`docs/OUTPUT-CONVENTIONS.md`](docs/OUTPUT-CONVENTIONS.md) | The output contract: the `rastro.finding` record Rastro derives. Versioned apart from the capture conventions, via `rastro.output.version`. |
 | [`docs/NOTES.md`](docs/NOTES.md) | The accurate record: what is implemented vs. stubbed, every deviation from the design and why, and the known holes. |
 | [`docs/UX-DIRECTION.md`](docs/UX-DIRECTION.md) | What the dashboard must keep doing, what guards each rule, and the known loose ends. |
-| [`docs/VALIDATION-PLAN.md`](docs/VALIDATION-PLAN.md) | The current body of work and its sequencing. |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | The current body of work and its sequencing. |
+| [`docs/VALIDATION-PLAN.md`](docs/VALIDATION-PLAN.md) | The React phase's plan. Superseded, kept as record. |
 | [`docs/IDENTITY-RESOLUTION.md`](docs/IDENTITY-RESOLUTION.md) | Design for surviving fingerprint drift across deploys. Unbuilt; folds into `DESIGN.md` at its next revision. |
 | [`docs/CORPUS.md`](docs/CORPUS.md) | The §3.2 corpus, pre-registered: apps, commits, screens, run conditions and rule 3's flows. Changes after a corpus number is seen make a different run. |
 | [`docs/PRIOR-ART.md`](docs/PRIOR-ART.md) | Field survey: what is genuinely novel here and what is not. A dated snapshot — re-check before leaning on it. |

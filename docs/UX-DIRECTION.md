@@ -31,6 +31,9 @@ Known and not fixed. Remove a line when it is fixed, or when the maintainer deci
 - [ ] Repeated Deploy clicks are flagged as rage clicks, though that is how the game is played
       (`ROADMAP.md`, phase 4).
 - [ ] A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
+- [ ] A button whose name changes becomes several boxes. The game's reads "Ram (cost 30)" on one
+      level and "Ram (cost 30, 5 left)" on another, and the name is part of its identity. A stable
+      `data-telemetry-id` on the game's unit buttons would fix it. Against rule 4.
 - [ ] The header's event count stops at 200, the most the Events view loads, while its session
       count covers everything. Against rule 6.
 - [ ] The dashboard has no `favicon.ico`, which is its one console error.
