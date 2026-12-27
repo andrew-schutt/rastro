@@ -1,11 +1,11 @@
 // apps/collector/src/graph.ts
 // GET /projects/:app/graph — load events → analysis (docs/DESIGN.md §19.1).
 //
-// The whole spine in four lines: load events → sessionize → buildGraph → send. Everything
+// The whole spine: load events → foldGestures → sessionize → buildGraph → send. Everything
 // interesting is in the pure analysis layer, which is the point of §19.3's shape.
 import type { FastifyInstance } from 'fastify';
 import type { EventStore } from 'rastro-core';
-import { buildGraph, detectFriction, frictionByNode, sessionize } from 'rastro-analysis';
+import { buildGraph, detectFriction, foldGestures, frictionByNode, sessionize } from 'rastro-analysis';
 
 /**
  * Cap on events loaded per graph or levels request.
@@ -21,7 +21,9 @@ export function registerGraph(app: FastifyInstance, store: EventStore): void {
     '/projects/:app/graph',
     async (request, reply) => {
       const events = await store.listByApp(request.params.app, MAX_EVENTS);
-      const sessions = sessionize(events);
+      // Folded before friction too, so every signal names a node the graph has. Rage clicks come
+      // out the same either way: an app's own events never break or extend a run.
+      const sessions = sessionize(foldGestures(events));
 
       // §8's spaghetti-taming, exposed so the dashboard can dial it without a redeploy.
       const minEdgeCount = Number(request.query.minEdgeCount ?? '1');
