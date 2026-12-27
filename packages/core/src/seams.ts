@@ -33,6 +33,12 @@ export interface EventStore {
  */
 export interface Exporter {
   export(batch: UxEvent[]): Promise<void> | void;   // UxEvent = OTel Event record (§19.2)
+  /**
+   * Deliver a batch while the page may be going away: hidden, or being unloaded (§4.4). Must hand
+   * it to the browser before returning, because nothing after the return is sure to run. Leave it
+   * out and `export` is called instead.
+   */
+  exportOnUnload?(batch: UxEvent[]): void;
 }
 
 /**

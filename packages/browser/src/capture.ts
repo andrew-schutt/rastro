@@ -411,8 +411,8 @@ export function startCapture({
     emitFormOutcome(forms.focusEntered(form, clock.elapsed()));
   };
 
-  // The §4.4 signal that dies on unload. transport.ts flushes on the same event, so the
-  // abandonment is queued before the flush rather than after it.
+  // The §4.4 signal that dies on unload. transport.ts sends anything queued after this event at
+  // once, so it does not matter whose `pagehide` listener runs first.
   const onPageHide = (): void => emitFormOutcome(forms.pageHidden(clock.elapsed()));
 
   function emitFormOutcome(outcome: FormOutcome | null): void {

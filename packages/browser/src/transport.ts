@@ -35,6 +35,17 @@ export interface Transport {
 export const DEFAULT_MAX_BATCH_SIZE = 20;
 export const DEFAULT_FLUSH_INTERVAL_MS = 5_000;
 
+/** Hand a batch over while the page may be going away. Never throws: another target may follow. */
+export function deliverOnUnload(exporter: Exporter, batch: UxEvent[]): void {
+  const failed = (error: unknown): void => console.warn('[rastro] unload export failed:', error);
+  try {
+    if (exporter.exportOnUnload !== undefined) exporter.exportOnUnload(batch);
+    else void Promise.resolve(exporter.export(batch)).catch(failed);
+  } catch (error) {
+    failed(error);
+  }
+}
+
 export function createTransport({
   exporter,
   maxBatchSize = DEFAULT_MAX_BATCH_SIZE,
@@ -61,18 +72,36 @@ export function createTransport({
     }
   };
 
+  // Set from `pagehide` until the page is shown again. No timer is sure to fire in between, so
+  // whatever is queued then goes at once, such as the form abandonment capture reports from its
+  // own `pagehide` listener, which runs after this one.
+  let leaving = false;
+
+  const flushOnUnload = (): void => {
+    if (queue.length === 0) return;
+    const batch = queue;
+    queue = [];
+    deliverOnUnload(exporter, batch);
+  };
+
   const enqueue = (event: UxEvent): void => {
     queue.push(event);
-    if (queue.length >= maxBatchSize) void flush();
+    if (leaving) flushOnUnload();
+    else if (queue.length >= maxBatchSize) void flush();
   };
 
   // The only reliable "user is leaving" signal on mobile Safari (§4.4). `pagehide` covers the
   // bfcache path that `visibilitychange` alone misses.
   const onVisibilityChange = (): void => {
-    if (document.visibilityState !== 'hidden') return;
-    void flush();
+    if (document.visibilityState === 'hidden') flushOnUnload();
   };
-  const onPageHide = (): void => void flush();
+  const onPageHide = (): void => {
+    leaving = true;
+    flushOnUnload();
+  };
+  const onPageShow = (): void => {
+    leaving = false;
+  };
 
   const start = (): void => {
     if (timer !== undefined) return; // already started
@@ -85,14 +114,9 @@ export function createTransport({
     }
     if (typeof window !== 'undefined') {
       window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
     }
   };
-
-  // TODO(§4.4, §19.6): the unload flush currently relies on the exporter's own keepalive.
-  // `navigator.sendBeacon` is the only send that reliably survives teardown, but it is
-  // destination-specific and the one-method `Exporter` interface has no way to express it.
-  // Resolving that — probably an optional `exportOnUnload?(batch)` on the seam — is the real
-  // §4.4 work. `sendBeaconOtlp` in exporters/otlp.ts is the piece waiting to be wired in.
 
   const stop = async (): Promise<void> => {
     if (timer !== undefined) {
@@ -104,6 +128,7 @@ export function createTransport({
     }
     if (typeof window !== 'undefined') {
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
     }
     await flush();
   };
