@@ -22,9 +22,11 @@ import { DEFAULT_MIN_DROPOFF_RATE, labelFor, type FrictionByNode } from 'rastro-
 import {
   NODE_HEIGHT,
   NODE_WIDTH,
+  commonPaths,
   edgeId,
   edgeWidth,
   layoutGraph,
+  pathChoices,
   routeEdges,
   type Route,
 } from './layout.js';
@@ -79,10 +81,15 @@ function FitOnGrowth({ nodeKey }: { nodeKey: string }): null {
   return null;
 }
 
-export function FlowGraph({ graph, friction }: FlowGraphProps): ReactElement {
+export function FlowGraph({ graph: whole, friction }: FlowGraphProps): ReactElement {
+  const [minSessions, setMinSessions] = useState(1);
   const [tapped, setTapped] = useState<string | null>(null);
 
-  // The box may have gone, with another app.
+  const choices = pathChoices(whole);
+  // Another app may have no path this common, so fall back to the nearest choice it has.
+  const shownMin = Math.max(...choices.filter((choice) => choice <= minSessions));
+  const graph = useMemo(() => commonPaths(whole, shownMin), [whole, shownMin]);
+  // The box may have gone, with a new filter or another app.
   const selected = graph.nodes.some((node) => node.id === tapped) ? tapped : null;
 
   const { nodes, edges } = useMemo(() => {
@@ -195,12 +202,33 @@ export function FlowGraph({ graph, friction }: FlowGraphProps): ReactElement {
     return { nodes: flowNodes, edges: flowEdges };
   }, [graph, friction, selected]);
 
-  if (graph.nodes.length === 0) {
+  if (whole.nodes.length === 0) {
     return <p className="note">No flow yet — interact with the demo app and it will appear.</p>;
   }
 
   return (
     <>
+      {choices.length > 1 && (
+        <p className="paths">
+          <label>
+            Show{' '}
+            <select value={shownMin} onChange={(event) => setMinSessions(Number(event.target.value))}>
+              {choices.map((choice) => (
+                <option key={choice} value={choice}>
+                  {choice === 1 ? 'every path' : `paths ${choice}+ sessions took`}
+                </option>
+              ))}
+            </select>
+          </label>
+          {shownMin > 1 && (
+            <span className="paths-hidden">
+              Hidden: {whole.edges.length - graph.edges.length} of {whole.edges.length} arrows,{' '}
+              {whole.nodes.length - graph.nodes.length} of {whole.nodes.length} boxes
+            </span>
+          )}
+        </p>
+      )}
+
       <div className="flow">
         <ReactFlow
           nodes={nodes}

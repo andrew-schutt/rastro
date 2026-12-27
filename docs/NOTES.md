@@ -81,7 +81,7 @@ the browser console.
 | `POST /v1/logs` | **implemented** — OTLP logs in, `observedTimeUnixNano` assigned, insert |
 | `GET /projects/:app/sessions/:id` | **implemented** — §13.1, via `sessionize` |
 | `GET /projects/:app/events` | **implemented** — not in §19.1; step 1's table needs it |
-| `GET /projects/:app/graph` | **implemented** — sessionize → buildGraph → detectFriction. `?minEdgeCount=` prunes rare transitions (§8) |
+| `GET /projects/:app/graph` | **implemented** — foldGestures → sessionize → buildGraph → detectFriction. `?minEdgeCount=` prunes rare transitions (§8) |
 | `GET /projects/:app/levels` | **implemented** — not in §19.1; `ROADMAP.md` phase 5. Empty for an app that sends no `level.*` events |
 | `GET /health` | implemented |
 
@@ -924,6 +924,30 @@ Verified: replaying a batch stores nothing new.
 
 ---
 
+**The flow graph folds a click and the app event it caused, and draws loops quietly
+(2026-12-26).** `VALIDATION-PLAN.md` §5 deferred this until there was a real graph to judge by.
+The first one, two plays of Forlorn Hope, was 20 nodes and 29 edges, and unreadable. It had two
+causes, and neither was the popular paths:
+
+- *Every action was two nodes.* The browser records the click, the game reports what it meant, and
+  repeating the action is a cycle between them: 46 of the 47 clicks. `foldGestures`
+  (`rastro-analysis`) drops the app's event when it follows the click within 50 ms and is the
+  event that usually follows that control. The time limit is ours: the 46 measured gaps were 0 to
+  6 ms, and the nearest unrelated event came after 1,220 ms. The click is the one kept, because it
+  says which control, and a rarer outcome of the same control keeps its own node. It applies to
+  `/graph` only. Friction is computed on the same folded sessions, so a drop-off names a node that
+  exists; rage clicks come out identical.
+- *Edges that do not go down crossed everything.* `layout.ts` now routes them through the gaps
+  between rows and a lane beside them. Loops are thin and unlabelled until a box is tapped.
+
+`FlowNode.starts`, new and optional, says how many sessions began at a node. The layout needs it:
+in a game everybody returns to the level list, so no node lacks an incoming edge, and the graph
+used to hang from whichever id sorted first.
+
+Pruning is a control on the page, off by default, and says how many arrows and boxes it hides. It
+filters in the browser, because a graph pruned by `?minEdgeCount=` cannot say what it lost. On the
+two plays there is nothing to prune: after folding, no path is shared by both.
+
 ## Known holes that will bite
 
 - **Abandonment rates are pooled across deploys.** `high_abandonment` divides sessions that
@@ -1016,9 +1040,14 @@ Verified: replaying a batch stores nothing new.
 - **Ranking is half-built.** §11 wants `Impact × Confidence × Frequency`; this has Frequency
   only. Confidence in particular is theatre until it is calibrated against a measured
   outcome, which is why no number pretends to it.
-- **Spaghetti-taming is barely started.** `minEdgeCount` prunes rare transitions and nothing
-  else. §8 wants loop collapsing and folding the long tail into an "other" edge rather than
-  deleting it. On the demo's ten nodes it does not matter; on a real app it will.
+- **Spaghetti-taming is partly done.** Click-and-event pairs fold into one step, loops are drawn
+  quietly, and the dashboard can hide paths few sessions took (the decision entry on the flow
+  graph). §8 also wants the long tail folded into an "other" edge rather than hidden; that waits
+  for enough players to have a long tail.
+- **A click whose usual event is missing looks like any other.** The flow graph folds a click and
+  its usual event into one box, so if "Pay" normally reports `order.placed` and sometimes reports
+  nothing, the graph does not show the difference. A *different* event does show, as its own box.
+  The Events table and the timeline always have both records.
 - **Dead clicks are dropped, not recorded.** A click resolving to no interactive target is
   ignored. Those are the raw material for §10's dead-click signal, which needs state-change
   observation to tell "clicked nothing" from "clicked something that did nothing".

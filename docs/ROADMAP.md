@@ -160,6 +160,9 @@ Fly has no hard spending cap.
 - §3.2's run 4 is retired, not paused.
 
 **Standing decisions this touches:**
+- *No spaghetti-taming yet* (`VALIDATION-PLAN.md` §5) waited for a first real graph. The game's
+  arrived on 2026-12-26 and was unreadable, so the parts it called for are built (`NOTES.md`,
+  "The flow graph folds a click"). Folding the long tail into an "other" edge still waits.
 - *No funnels or segmentation yet* (`VALIDATION-PLAN.md` §5). "Which level do players quit" is
   a funnel over levels, defined by the game's own events rather than by a person picking steps,
   which was the reason for the deferral. Phase 5 builds it for levels only.

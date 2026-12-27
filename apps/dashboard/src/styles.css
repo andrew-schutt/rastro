@@ -127,6 +127,23 @@ input {
   opacity: 0.35 !important; /* over the inline weight by hits */
 }
 
+.paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+
+.paths select {
+  font: inherit;
+}
+
+.paths-hidden {
+  opacity: 0.6;
+}
+
 .react-flow__edge-text {
   fill: currentColor;
   font-size: 10px;
@@ -423,7 +440,8 @@ th {
     flex-wrap: wrap;
   }
 
-  input {
+  input,
+  .paths select {
     font-size: 16px; /* anything smaller makes iOS zoom in on focus */
   }
 

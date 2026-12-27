@@ -5,8 +5,10 @@ import {
   NODE_HEIGHT,
   NODE_WIDTH,
   RANK_SPACING,
+  commonPaths,
   edgeWidth,
   layoutGraph,
+  pathChoices,
   rankNodes,
   routeEdges,
 } from './layout.js';
@@ -298,5 +300,34 @@ describe('routeEdges', () => {
 
     expect(points.at(0)).toEqual([(b?.x ?? 0) + NODE_WIDTH / 2, (b?.y ?? 0) + NODE_HEIGHT]);
     expect(points.at(-1)).toEqual([(a?.x ?? 0) + NODE_WIDTH / 2, a?.y]);
+  });
+});
+
+describe('commonPaths', () => {
+  const graph = graphOf(
+    [node('A'), node('B'), node('C')],
+    [{ ...edge('A', 'B'), count: 3 }, edge('B', 'C')],
+  );
+
+  it('changes nothing at 1', () => {
+    expect(commonPaths(graph, 1)).toBe(graph);
+  });
+
+  it('drops rarer paths and the boxes only they reached', () => {
+    const common = commonPaths(graph, 2);
+
+    expect(common.edges.map(({ to }) => to)).toEqual(['B']);
+    expect(common.nodes.map(({ id }) => id)).toEqual(['A', 'B']);
+  });
+
+  it('offers only choices that leave something on screen', () => {
+    expect(pathChoices(graph)).toEqual([1, 2, 3]);
+    for (const choice of pathChoices(graph)) {
+      expect(commonPaths(graph, choice).edges.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('offers no choice when every path is a single session', () => {
+    expect(pathChoices(graphOf([node('A')], []))).toEqual([1]);
   });
 });

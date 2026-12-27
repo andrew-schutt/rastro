@@ -48,10 +48,8 @@ export interface GraphResponse {
 }
 
 /** The aggregate flow across every stored session (§19.3, §9). */
-export function fetchGraph(app: string, minEdgeCount = 1): Promise<GraphResponse> {
-  return get<GraphResponse>(
-    `/projects/${encodeURIComponent(app)}/graph?minEdgeCount=${minEdgeCount}`,
-  );
+export function fetchGraph(app: string): Promise<GraphResponse> {
+  return get<GraphResponse>(`/projects/${encodeURIComponent(app)}/graph`);
 }
 
 export interface LevelsResponse extends LevelReport {

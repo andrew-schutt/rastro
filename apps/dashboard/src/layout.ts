@@ -256,3 +256,22 @@ export function routeEdges(graph: FlowGraph, positioned: PositionedNode[]): Map<
 export function edgeId({ from, to }: { from: string; to: string }): string {
   return `${from}->${to}`;
 }
+
+/** Choices for "only paths this many sessions took": round numbers some path here reaches. */
+export function pathChoices(graph: FlowGraph): number[] {
+  const most = graph.edges.reduce((max, edge) => Math.max(max, edge.count), 0);
+  return [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000].filter((n) => n === 1 || n <= most);
+}
+
+/**
+ * Only the transitions at least `minSessions` sessions made, and the nodes they join.
+ *
+ * Done here rather than with the collector's `minEdgeCount`, because the screen has to say how
+ * much it is hiding, and a graph that arrives already pruned cannot tell it.
+ */
+export function commonPaths(graph: FlowGraph, minSessions: number): FlowGraph {
+  if (minSessions <= 1) return graph;
+  const edges = graph.edges.filter((edge) => edge.count >= minSessions);
+  const joined = new Set(edges.flatMap((edge) => [edge.from, edge.to]));
+  return { nodes: graph.nodes.filter((node) => joined.has(node.id)), edges };
+}
