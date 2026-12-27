@@ -20,7 +20,7 @@ import { labelFor } from './graph.js';
 /**
  * How one attempt ended.
  *
- * `unfinished` is the session's last event arriving mid-attempt. That is a closed tab, a reload,
+ * `unfinished` is the page's last event arriving mid-attempt. That is a closed tab, a reload,
  * or someone still playing, and the events cannot tell those apart, so it is never folded
  * into `quit`, which the player did on purpose.
  */
@@ -191,7 +191,17 @@ function walkSession(
     open = undefined;
   };
 
+  let page: string | undefined;
   for (const event of events) {
+    // A session outlives a reload but the game in the page does not, so what comes after belongs
+    // to no attempt from before. A game that restores its level is counted as a new attempt.
+    const nextPage = propOf(event, 'ux.page_id');
+    if (nextPage !== page) {
+      end('unfinished');
+      finished = undefined;
+      page = nextPage;
+    }
+
     const level = isAppEvent(event) ? propOf(event, 'level') : undefined;
 
     if (event.eventName === 'level.started' && level !== undefined) {
