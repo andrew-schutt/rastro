@@ -107,6 +107,12 @@ fly secrets set --stage --app <name> RASTRO_PASSWORD=... RASTRO_INGEST_KEY=...
 fly deploy --app <name> --ha=false      # one machine: SQLite lives on one volume
 ```
 
+Without those secrets the collector is open, so it only accepts connections from the computer it
+runs on.
+
+What this does not protect against: the ingest key is public, and nothing limits how much is sent
+with it. Someone could send junk events until the volume is full. They could not read anything.
+
 ## Implemented vs. stubbed
 
 ### Implemented

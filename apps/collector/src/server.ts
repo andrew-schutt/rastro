@@ -89,7 +89,8 @@ export async function start(): Promise<void> {
   process.once('SIGINT', () => void shutdown());
   process.once('SIGTERM', () => void shutdown());
 
-  await app.listen({ port, host: '0.0.0.0' });
+  // Without a password, only this computer may connect: not everyone on the same network.
+  await app.listen({ port, host: access === undefined ? '127.0.0.1' : '0.0.0.0' });
   app.log.info({ filename }, 'rastro collector ready');
 }
 

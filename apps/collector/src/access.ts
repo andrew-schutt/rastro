@@ -29,18 +29,21 @@ function basicPassword(header: string | undefined): string | undefined {
 }
 
 /**
- * The password is the default for every request. The exceptions are exact matches, so a path
- * this function does not recognise is locked rather than open.
+ * The password is the default for every request. The exceptions are routes, as the router
+ * matched them, so a path it does not recognise is locked rather than open. Never parse
+ * `request.url` here: a URL parser tidies `..` and `\` and the router does not, so a crafted
+ * path can look open to one and reach a locked route in the other.
  */
 export function registerAccess(app: FastifyInstance, access: Access): void {
   app.addHook('onRequest', async (request, reply) => {
-    const { pathname, searchParams } = new URL(request.url, 'http://collector');
+    const route = request.routeOptions.url;
 
     if (request.method === 'OPTIONS') return; // a CORS preflight never carries credentials
-    if (request.method === 'GET' && pathname === '/health') return;
+    if (request.method === 'GET' && route === '/health') return;
 
-    if (request.method === 'POST' && pathname === '/v1/logs') {
-      if (same(searchParams.get('key') ?? '', access.ingestKey)) return;
+    if (request.method === 'POST' && route === '/v1/logs') {
+      const { key } = request.query as { key?: unknown };
+      if (typeof key === 'string' && same(key, access.ingestKey)) return;
       return reply.code(401).send({ error: 'missing or wrong key' });
     }
 
