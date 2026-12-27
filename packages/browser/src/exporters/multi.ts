@@ -3,6 +3,7 @@
 // the default is already OTLP, "bridge into existing observability" is not a special
 // adapter — it is a second otlpExporter pointed at their collector.
 import type { Exporter, UxEvent } from 'rastro-core';
+import { deliverOnUnload } from '../transport.js';
 
 /**
  * Fan a batch out to several exporters.
@@ -21,5 +22,8 @@ export const multiExporter = (targets: Exporter[]): Exporter => ({
         console.warn('[rastro] exporter failed:', result.reason);
       }
     }
+  },
+  exportOnUnload: (batch: UxEvent[]): void => {
+    for (const target of targets) deliverOnUnload(target, batch);
   },
 });

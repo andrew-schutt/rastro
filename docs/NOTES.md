@@ -188,6 +188,8 @@ plays are refused too. The answer then is a new ingest key, and deleting the jun
 - **`browser/dwell.ts`** — the §4.5 clock. `ux.active_ms` only advances while the page is
   visible, so a backgrounded tab cannot inflate it, and dwell is capped at `MAX_DWELL_MS`
   so a walked-away-from-the-desk gap does not land in the data as engagement.
+- **`browser/session.ts`** — the §4.5 session rule and its storage. See "A session lives in a tab".
+- **`browser/transport.ts`** — batching, and the §4.4 unload path through `exportOnUnload`.
 - **`browser/forms.ts`** — the submit/abandon state machine, pure and DOM-free.
 - **`browser/route.ts`** — the default `RouteAdapter`: a reference-counted `history` patch plus
   `popstate`/`hashchange`.
@@ -222,7 +224,7 @@ plays are refused too. The answer then is a new ingest key, and deleting the jun
 | Thing | State |
 |---|---|
 | `core/redact.ts` | Text redaction and path tokenization are **real**. Still missing the per-attribute allow/deny model, which is what would catch numeric PII like `{ userId: 84213 }`. |
-| `session.start` / `session.end` | Defined in the conventions, not emitted. Neither is needed by any analysis today, and `session.end` is unanswerable without the §4.5 idle rule. |
+| `session.start` / `session.end` / `session.previous_id` | Defined in the conventions, not emitted. No analysis needs them today. |
 | `Interpreter` seam | Interface only, default `none`. The analytics must stand alone first (§1, §11). |
 
 ### Tests
@@ -948,6 +950,38 @@ Pruning is a control on the page, off by default, and says how many arrows and b
 filters in the browser, because a graph pruned by `?minEdgeCount=` cannot say what it lost. On the
 two plays there is nothing to prune: after folding, no path is shared by both.
 
+---
+
+**A session lives in a tab (2026-12-26, `ROADMAP.md` phase 6).** This is the §4.5 rule, which was
+unwritten until now: a session lives in one tab, continues across reloads
+with its `ux.seq`, and ends after 30 minutes without an event (`sessionIdleMs`). The 30 minutes is
+the usual default, not a measurement. It applies to a page left open too, so an SPA tab that never
+reloads still gets a new session the next morning.
+
+- **A page takes over a stored session only if the last page marked it left**, on `pagehide`.
+  Duplicating a tab copies its sessionStorage, and without the mark both tabs would hand out the
+  same `ux.seq` for one session, which corrupts the order everything depends on. Splitting a
+  session is the cheaper mistake.
+- **`persist` has three settings.** `visitor` is what the conventions ask of `ux.anonymous_id`;
+  `session` gives reloads without recognising anyone later; `none` is the old behaviour.
+- **`ux.page_id` was added because persistence broke the Levels view without it.** Clicks on the
+  level list after a reload would have joined the attempt the reload ended, as the last things the
+  player did. An attribute was chosen over a page-load event, which would have put a box in every
+  flow graph.
+- **`Exporter` grew an optional `exportOnUnload`**, so existing exporters stay valid. `otlpExporter`
+  sends a beacon there, which needs no CORS preflight, and falls back to `fetch` when the beacon is
+  refused or headers are set.
+- **Form abandonment was queued after the last flush.** The transport's `pagehide` listener ran
+  before capture's, so the event waited for a `visibilitychange` that never comes when the tab was
+  already in the background. Anything queued after `pagehide` now goes at once.
+
+Driven on 2026-12-26 in headless Chrome over CDP, against a collector on another origin with a key
+and the hosted limits: a reload, and a return from the back/forward cache, gave one session
+numbered 1 to 4; a page whose clock was 31 minutes on started a new session for the same visitor; a
+tab opened with copied storage got its own session; and a form abandoned by closing its tab arrived
+8 times out of 8, both from a tab in view and from one in the background. The same drive on the
+code before this, from the background: 0 out of 8. Only Chrome was driven, not Safari or a phone.
+
 ## Known holes that will bite
 
 - **Abandonment rates are pooled across deploys.** `high_abandonment` divides sessions that
@@ -962,16 +996,21 @@ two plays there is nothing to prune: after folding, no path is shared by both.
   bespoke JSON, and the dashboard reads that. It is a deviation until an output vocabulary
   exists. That waits behind both gates, so nothing changes yet.
 - **A level's `unfinished` attempts mix three things**: a closed tab, a reload, and someone still
-  playing. The events cannot tell them apart until sessions persist (`ROADMAP.md` phase 6), so the
-  Levels view keeps them out of `quit`. A closed tab can also lose its last few seconds of events.
+  playing. So the Levels view keeps them out of `quit`. Since conventions 0.7 a reload can be told
+  apart, because the session goes on under a new `ux.page_id`, but nothing reports it separately yet.
+- **A game that restores its level after a reload counts as two attempts**, the first
+  `unfinished`. Forlorn Hope does not restore one.
 - **Time to win is clock time.** App events carry no `ux.active_ms`, so pauses and time in another
   tab count toward it, and 2× speed shortens it.
 - **Heatmap positions are places on the canvas, not tiles.** Boards are grouped by width over
   height to one decimal, because the game fits its camera to the window. The heatmap does not
   draw the level under the clicks.
-- **`ux.anonymous_id` and `session.id` are per-page-load.** No browser storage is used, so
-  every reload looks like a new visitor and a new session. The real §4.5 session rule — idle
-  threshold, long-lived SPA tabs, backgrounded mobile — is unwritten.
+- **A session can still split where nothing went idle.** A page that ends without `pagehide` (a
+  crash, or a phone discarding a background tab) never marks its session as left, so the next load
+  starts a new one. That is the price of not merging duplicated tabs. Two tabs are always two
+  sessions, and events are the only activity: half an hour of watching without a click ends one.
+- **`ux.anonymous_id` is stored in the visitor's browser by default** (`persist: 'visitor'`), and
+  Rastro asks nobody. Whether that needs a notice or consent is the app's to settle.
 - **Path tokenization is a heuristic, and it has a real blind spot.** It recognizes the
   *shape* of identifiers, so numbers, UUIDs, hashes, emails and nanoids are caught. It cannot
   catch `/users/johndoe` or `/posts/my-divorce-settlement`, because nothing distinguishes
@@ -986,10 +1025,8 @@ two plays there is nothing to prune: after folding, no path is shared by both.
   reach it. That is the local default; `NODE_ENV=production` refuses to start that way.
 - **A hosted collector has one password and one ingest key for every project,** no limit on how
   fast either can be tried or used, and no retention limit on the database.
-- **The unload path is not wired.** `transport.ts` relies on the exporter's `fetch` keepalive.
-  `sendBeaconOtlp()` exists but is unused, because the one-method `Exporter` interface has no
-  way to express "deliver this during teardown". Resolving that is the real §4.4 work, and
-  until it is done the abandonment and exit signals are the ones most likely to vanish.
+- **A failed send is dropped.** There is no retry (§4.4), and an unload beacon cannot even report
+  that it failed: a collector that refuses it, or a blocker that eats it, loses it silently.
 - **Submit and abandon of one form are one node.** Nodes are keyed on `ux.fingerprint` alone,
   and both form events carry the form's fingerprint. So the graph has one `SettingsForm form`
   node whose `hits` add completions to abandonments. An edge into it cannot say which outcome

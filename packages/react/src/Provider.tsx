@@ -6,10 +6,10 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import type { Exporter, RouteAdapter, Redactor } from 'rastro-core';
 import { defaultRedactor } from 'rastro-core';
-import { createSessionState, createTransport, startCapture, type OptInAttributes } from 'rastro-browser';
+import { createSessionState, createTransport, startCapture, type OptInAttributes, type SessionOptions } from 'rastro-browser';
 import { RastroContext, type RastroContextValue } from './context.js';
 
-export interface RastroProviderProps {
+export interface RastroProviderProps extends SessionOptions {
   /** `service.name` on the resource — the instrumented application. */
   app: string;
   /** Where events go (§19.6). Defaults are the caller's choice, never implicit. */
@@ -46,6 +46,8 @@ export function RastroProvider({
   routeAdapter,
   optIn,
   autoCapture = true,
+  persist,
+  sessionIdleMs,
   children,
 }: RastroProviderProps): ReactNode {
   // One session identity and one transport per provider instance. `exporter` is intentionally
@@ -53,11 +55,14 @@ export function RastroProvider({
   // otherwise tear down and rebuild the transport on every render, losing the queue.
   const value = useMemo<RastroContextValue>(
     () => ({
-      state: createSessionState(app, version),
+      state: createSessionState(app, version, {
+        ...(persist === undefined ? {} : { persist }),
+        ...(sessionIdleMs === undefined ? {} : { sessionIdleMs }),
+      }),
       transport: createTransport({ exporter }),
       redactor,
     }),
-    [app, version, exporter, redactor],
+    [app, version, persist, sessionIdleMs, exporter, redactor],
   );
 
   // §4.8: effects never run on the server, which is what keeps the provider safe to render

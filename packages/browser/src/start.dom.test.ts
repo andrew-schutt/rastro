@@ -4,11 +4,12 @@
  * packages/browser/src/start.dom.test.ts
  * `start()` on a page with no framework: auto-capture, `track()`, and a clean `stop()`.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Exporter, UxEvent } from 'rastro-core';
 import { start, type Rastro } from './start.js';
 import { toOtlpLogs } from './otlp.js';
-import { buildEvent, createSessionState } from './capture.js';
+import { buildEvent } from './capture.js';
+import { createSessionState } from './session.js';
 
 function collecting(): { exporter: Exporter; sent: UxEvent[] } {
   const sent: UxEvent[] = [];
@@ -47,6 +48,19 @@ describe('start', () => {
     expect(sent[0]?.attributes['session.id']).toBe(running.sessionId);
     expect(sent[0]?.attributes['level']).toBe('gatehouse');
     expect(sent[0]?.attributes['contact']).not.toContain('someone@example.com');
+  });
+
+  it('reports the session as it stands, not as it was at the start', () => {
+    vi.useFakeTimers();
+    try {
+      running = start({ app: 'plain-page', exporter: { export: () => {} }, sessionIdleMs: 1000 });
+      const first = running.sessionId;
+      vi.advanceTimersByTime(1001);
+      running.track('level.started');
+      expect(running.sessionId).not.toBe(first);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('captures nothing with autoCapture off, and nothing after stop()', async () => {

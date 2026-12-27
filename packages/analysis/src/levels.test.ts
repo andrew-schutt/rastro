@@ -94,6 +94,25 @@ describe('summarizeLevels', () => {
     ]);
   });
 
+  it('ends an attempt at a reload, and keeps what came after out of it', () => {
+    const page = (id: string, [name, attributes = {}]: Row): Row => [name, { ...attributes, 'ux.page_id': id }];
+    const { levels, unplacedBoardClicks } = summarizeLevels(
+      session([
+        page('p1', ['level.started', A]),
+        page('p1', ['unit.ordered', A]),
+        page('p2', ['ux.click']),
+        page('p2', board(0.5, 0.5)),
+        page('p2', ['level.started', A]),
+        page('p2', ['level.won', A]),
+        page('p3', board(0.5, 0.5)),
+      ]),
+    );
+    expect(levels).toHaveLength(1);
+    expect(levels[0]).toMatchObject({ sessions: 1, attempts: 2, unfinished: 1, won: 1, boardClicks: [] });
+    expect(levels[0]!.stopped[0]!.lastEvents.map(({ eventName }) => eventName)).toEqual(['level.started', 'unit.ordered']);
+    expect(unplacedBoardClicks).toBe(2);
+  });
+
   it('opens no attempt for what happens on a finished level', () => {
     expect(only(session([['level.started', A], ['level.won', A], ['game.speed_changed', A], ['level.left', { ...A, stage: 'won' }]]))).toMatchObject({ attempts: 1, won: 1 });
   });

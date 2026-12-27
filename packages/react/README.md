@@ -37,6 +37,11 @@ export default function App() {
 }
 ```
 
+By default the provider keeps the session in sessionStorage and a random visitor id in
+localStorage, so reloads and return visits are recognised. `persist="session"` or
+`persist="none"` keeps less; see
+[`rastro-browser`](https://github.com/andrew-schutt/rastro/tree/main/packages/browser#readme).
+
 That's the whole integration. No backend handy? Swap in `consoleExporter()` and watch records
 in the browser console — zero services required. `multiExporter([...])` fans out to several
 destinations at once, so you can feed your own collector *and* an existing OTel one.
