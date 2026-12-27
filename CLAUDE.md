@@ -24,6 +24,7 @@ pre-alpha, one maintainer.
 | What does a finding (Rastro's output) have to contain? | `docs/OUTPUT-CONVENTIONS.md` |
 | What is actually built vs. stubbed? Where does it break? How do I run it? | `docs/NOTES.md` |
 | What should I work on? | `docs/ROADMAP.md` |
+| What must the dashboard keep doing, and what is still loose? | `docs/UX-DIRECTION.md` |
 | What was the React-phase plan, and what did it decide not to do? | `docs/VALIDATION-PLAN.md` (superseded, kept as record) |
 | How do I commit / branch / merge / verify? | `CONTRIBUTING.md` |
 | Is this idea novel? Who else does it? | `docs/PRIOR-ART.md` |
@@ -96,6 +97,8 @@ Each is documented with its reasoning; the pointer is where to argue with it.
 - **The stack is fixed.** Additions go to an issue first, not into a diff — `CONTRIBUTING.md`.
 - **No Prettier**, and **squash-merge is disabled** — both in `CONTRIBUTING.md`, both for
   reasons that will look like preferences until you read them.
+- **The dashboard's UX rules hold until the maintainer changes them** — `docs/UX-DIRECTION.md`.
+  Check any dashboard change, and any review of loose ends, against it.
 - **Interactions are Events, never spans** — `SEMANTIC-CONVENTIONS.md`.
 - **Output is OpenTelemetry, whoever produces or consumes it; AI agents read it first** —
   `docs/CONSUMERS.md`. Rastro is the output library, not the factory, and a person can always
