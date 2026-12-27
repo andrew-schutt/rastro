@@ -32,6 +32,20 @@ queued. No backend handy? Use `consoleExporter()` and watch records in the brows
 String props on `track()` are redacted and reserved attribute namespaces are rejected, so a
 stray `{ email }` cannot reach the wire. Numbers pass through untouched; see `sanitizeProps`.
 
+## Sessions, and what is stored in the browser
+
+A session lives in one tab. It continues across reloads and ends after 30 minutes without an event
+(`sessionIdleMs`). `persist` says what is kept to make that work:
+
+| `persist` | Stored | Effect |
+|---|---|---|
+| `"visitor"` (default) | the session in sessionStorage, a random visitor id in localStorage | returning visitors are recognised |
+| `"session"` | sessionStorage only | reloads continue the session; nothing outlives the tab |
+| `"none"` | nothing | every page load is a new visitor and session |
+
+Rastro shows no notice and asks for no consent. If your visitors should be told or asked, do that
+before calling `start()`. The keys are `rastro.<app>.session` and `rastro.<app>.visitor`.
+
 ## What it emits
 
 `ux.click`, `ux.route_change`, `ux.form_submit`, `ux.form_abandon`, plus whatever you `track()`,

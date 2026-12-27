@@ -1,6 +1,6 @@
 # Rastro Semantic Conventions
 
-**Version:** 0.6 · **Stability:** Development (expect breaking changes before 1.0)
+**Version:** 0.7 · **Stability:** Development (expect breaking changes before 1.0)
 
 This document defines how Rastro represents UX-behavioral telemetry on top of
 OpenTelemetry. It is the contract any instrumentation — first-party SDK or otherwise —
@@ -70,6 +70,7 @@ reinvent them.
 | `ux.seq` | Required | int | Per-session monotonic counter assigned at capture. The authoritative ordering — consumers MUST order by this, not by timestamp. |
 | `ux.fingerprint` | Required | string | Stable element identity. The join key for every flow, funnel, and friction metric. See "Fingerprint format" below. |
 | `ux.anonymous_id` | Required | string | Stable per-visitor/device identifier. MUST NOT be a login or any PII. |
+| `ux.page_id` | Recommended | string | One page load: a random id, new each time a document loads. A session MAY span several, so a change of `ux.page_id` within a `session.id` is where the page was reloaded or left. |
 | `ux.interaction.method` | Recommended | enum | How the interaction occurred: `mouse` \| `keyboard` \| `touch`. Powers accessibility/ergonomics signals. |
 | `ux.active_ms` | Recommended | int | Visibility-adjusted dwell **before** this event, in ms: the time since the previous event in the session. MUST exclude time while `document.hidden` was true. Means the same on every event, form events included. Absent means unknown; consumers MUST NOT read absence as 0. |
 | `ux.form.active_ms` | Recommended | int | On `ux.form_submit` and `ux.form_abandon` only: visibility-adjusted time from focus first entering the form to the outcome, in ms. MUST be omitted when focus was never observed entering the form. Overlaps the `ux.active_ms` of the events inside the form, so MUST NOT be summed with them. |
@@ -86,7 +87,7 @@ reinvent them.
 
 | Attribute | Level | Type | Meaning |
 |---|---|---|---|
-| `ux.convention.version` | Recommended | string (resource) | Version of *this* spec the record conforms to (e.g. `"0.6"`). Lets the analysis layer handle mixed-version data across migrations. |
+| `ux.convention.version` | Recommended | string (resource) | Version of *this* spec the record conforms to (e.g. `"0.7"`). Lets the analysis layer handle mixed-version data across migrations. |
 
 ## Fingerprint format
 
@@ -178,13 +179,14 @@ exporter):
     "ux.seq": 42,
     "ux.fingerprint": "Settings>ProfileForm>SaveButton|button|\"Save Profile\"",
     "ux.anonymous_id": "a77c…",
+    "ux.page_id": "c41d…",
     "ux.interaction.method": "mouse",
     "ux.active_ms": 4200
   },
   "resource": {
     "service.name": "my-app",
     "service.version": "4.2.1",
-    "ux.convention.version": "0.6"
+    "ux.convention.version": "0.7"
   }
 }
 ```
@@ -205,8 +207,19 @@ exporter):
   Timestamps are for display and latency only.
 - A new `session.id` is assigned after inactivity or an explicit session reset. The
   exact idle threshold is an implementation choice and is out of scope for this spec.
+- A page load does not by itself end a session. An emitter SHOULD continue the session, and its
+  `ux.seq`, across a reload; `ux.page_id` marks the boundary. Two pages open at once MUST NOT
+  give out `ux.seq` for the same `session.id`.
+- An event noticed only after the idle threshold, such as a `ux.form_abandon` for a form left
+  overnight, belongs to the session it happened in. The first event of a session begun that way
+  has no known dwell, so `ux.active_ms` is omitted.
 
 ## Change history
+
+**0.7** — adds `ux.page_id`, and says a session continues across a page load. Additive: the
+Required set is unchanged and nothing that conformed to 0.6 stops conforming. Before 0.7 Rastro's
+own emitter started a new session and a new `ux.anonymous_id` on every load, so counts of sessions
+and visitors on either side of the boundary do not compare.
 
 **0.6** — `ux.click` is now emitted for a click on a `<canvas>`, carrying `ux.canvas.x`,
 `ux.canvas.y`, `ux.canvas.width` and `ux.canvas.height`. Before 0.6 a canvas was not an

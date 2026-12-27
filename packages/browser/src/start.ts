@@ -11,13 +11,12 @@ import type { Exporter, Redactor, RouteAdapter } from 'rastro-core';
 import { defaultRedactor } from 'rastro-core';
 import {
   buildEvent,
-  createSessionState,
   sanitizeProps,
   startCapture,
   type OptInAttributes,
-  type SessionState,
   type TrackProps,
 } from './capture.js';
+import { createSessionState, type SessionOptions, type SessionState } from './session.js';
 import { createTransport, type Transport } from './transport.js';
 
 export interface Telemetry {
@@ -34,14 +33,19 @@ export interface Telemetry {
   track: (name: string, props?: TrackProps) => void;
   /** Force a flush. Useful right before a deliberate navigation. */
   flush: () => Promise<void>;
-  /** The current `session.id` — the handle for GET /projects/:app/sessions/:id (§13.1). */
-  sessionId: string;
+  /**
+   * The current `session.id` — the handle for GET /projects/:app/sessions/:id (§13.1). Read it
+   * when you need it rather than keeping a copy: an idle session ends and a new one takes over.
+   */
+  readonly sessionId: string;
 }
 
 /** The `track()`, `flush()` and session id for one session and transport. */
 export function createTelemetry(state: SessionState, transport: Transport, redactor: Redactor): Telemetry {
   return {
-    sessionId: state.sessionId,
+    get sessionId() {
+      return state.sessionId;
+    },
     flush: () => transport.flush(),
     track: (name, props) => {
       // A custom event still carries the Required set — `ux.fingerprint` included. The event
@@ -53,7 +57,7 @@ export function createTelemetry(state: SessionState, transport: Transport, redac
   };
 }
 
-export interface StartOptions {
+export interface StartOptions extends SessionOptions {
   /** `service.name` on the resource — the instrumented application. */
   app: string;
   /** Where events go (§19.6). Defaults are the caller's choice, never implicit. */
@@ -90,8 +94,13 @@ export function start({
   routeAdapter,
   optIn,
   autoCapture = true,
+  persist,
+  sessionIdleMs,
 }: StartOptions): Rastro {
-  const state = createSessionState(app, version);
+  const state = createSessionState(app, version, {
+    ...(persist === undefined ? {} : { persist }),
+    ...(sessionIdleMs === undefined ? {} : { sessionIdleMs }),
+  });
   const transport = createTransport({ exporter });
   transport.start();
 
@@ -105,11 +114,11 @@ export function start({
       })
     : () => {};
 
-  return {
-    ...createTelemetry(state, transport, redactor),
+  // Not a spread, which would read `sessionId` once and freeze it.
+  return Object.assign(createTelemetry(state, transport, redactor), {
     stop: async () => {
       stopCapture();
       await transport.stop();
     },
-  };
+  });
 }

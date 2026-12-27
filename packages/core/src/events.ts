@@ -32,6 +32,7 @@ export interface UxEvent {
     // outcome. Not `ux.active_ms`, which means the gap since the previous event on every event.
     'ux.form.active_ms'?: number;
     'ux.anonymous_id': string;
+    'ux.page_id'?: string;             // [SPEC] Recommended — one page load; a session spans several
 
     'ux.from_path'?: string;           // [SPEC] Opt-In — on ux.route_change, previous url.path
     'ux.component_chain'?: string[];   // [SPEC] Recommended — outermost → innermost
@@ -76,7 +77,7 @@ export function isReservedAttribute(key: string): boolean {
  * Rides on the resource as `ux.convention.version` so the analysis layer can handle
  * mixed-version data across migrations.
  */
-export const UX_CONVENTION_VERSION = '0.6';
+export const UX_CONVENTION_VERSION = '0.7';
 
 /**
  * The Required set from the semantic conventions: every conforming record MUST carry these

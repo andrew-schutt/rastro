@@ -5,10 +5,10 @@ import { REDACTED, noopRedactor } from 'rastro-core';
 import {
   buildEvent,
   canvasPositionOf,
-  createSessionState,
   interactionMethodOf,
   sanitizeProps,
 } from './capture.js';
+import { createSessionState } from './session.js';
 
 describe('sanitizeProps', () => {
   it('passes ordinary props through as attributes', () => {
@@ -69,7 +69,7 @@ describe('sanitizeProps', () => {
 });
 
 describe('buildEvent', () => {
-  const state = () => createSessionState('test-app');
+  const state = () => createSessionState('test-app', undefined, { persist: 'none' });
 
   it('tokenizes the route before it reaches url.path', () => {
     const event = buildEvent(state(), {
@@ -159,7 +159,7 @@ describe('interactionMethodOf', () => {
 
 describe('buildEvent — route change', () => {
   it('tokenizes ux.from_path like url.path', () => {
-    const event = buildEvent(createSessionState('test-app'), {
+    const event = buildEvent(createSessionState('test-app', undefined, { persist: 'none' }), {
       eventName: 'ux.route_change',
       fingerprint: 'route:/users/:id',
       route: '/users/99',

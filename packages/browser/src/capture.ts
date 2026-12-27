@@ -25,39 +25,7 @@ import {
 import { MAX_DWELL_MS, cappedDwell, createActiveClock } from './dwell.js';
 import { createFormTracker, type FormOutcome } from './forms.js';
 import { historyRouteAdapter } from './route.js';
-
-/** Per-session state the event factory needs. One instance per `start()` call, or per adapter. */
-export interface SessionState {
-  app: string;
-  serviceVersion?: string;
-  sessionId: string;
-  anonymousId: string;
-  /** Per-session monotonic counter, assigned at capture. The authoritative ordering. */
-  nextSeq(): number;
-}
-
-/**
- * Mint the session identity for one `start()` call, or one adapter instance.
- *
- * ⚠ Both ids are in-memory and reset on every page load, because no browser storage API is
- * used yet. That makes `ux.anonymous_id` a per-page-load id, not the stable per-visitor id
- * the convention requires — every reload looks like a new visitor.
- *
- * TODO(§4.5): a real session rule — 30-minute inactivity is the usual default, but an SPA
- * that never reloads, a tab left open overnight, and a backgrounded mobile tab all need an
- * answer, and the choice changes every downstream number. Write the rule down.
- * TODO(§4.5): persist `ux.anonymous_id`, and mint `session.previous_id` on continuation.
- */
-export function createSessionState(app: string, serviceVersion?: string): SessionState {
-  let seq = 0;
-  return {
-    app,
-    ...(serviceVersion === undefined ? {} : { serviceVersion }),
-    sessionId: crypto.randomUUID(),
-    anonymousId: crypto.randomUUID(),
-    nextSeq: () => (seq += 1),
-  };
-}
+import type { SessionState } from './session.js';
 
 export interface BuildEventInput {
   eventName: string;
@@ -77,6 +45,8 @@ export interface BuildEventInput {
   componentChain?: string[];
   /** `ux.canvas.*`: where a click landed on a `<canvas>`. */
   canvas?: CanvasPosition;
+  /** Reports something already over, so it neither starts a session nor keeps one alive. */
+  trailing?: boolean;
   /** Custom attributes from `track(name, props)`. Already sanitized by `sanitizeProps`. */
   attributes?: Record<string, AttributeValue>;
 }
@@ -148,6 +118,9 @@ export function buildEvent(
   // cannot tell `/users/johndoe` from `/docs/getting-started`.
   const rawRoute = input.route ?? (typeof location === 'undefined' ? '/' : location.pathname);
   const route = redactor.tokenizePath(rawRoute);
+  const { sessionId, anonymousId, seq, resumedAfterIdle } = state.next({ trailing: input.trailing === true });
+  // The gap before a new session's first event was spent in the old one, so it is not known here.
+  const activeMs = resumedAfterIdle ? undefined : input.activeMs;
 
   return {
     eventName: input.eventName,
@@ -159,16 +132,17 @@ export function buildEvent(
       // and it is what stops a stray prop from redefining the Required set.
       ...input.attributes,
 
-      'session.id': state.sessionId,
+      'session.id': sessionId,
       'url.path': route,
       'ux.event_id': crypto.randomUUID(),
-      'ux.seq': state.nextSeq(),
+      'ux.seq': seq,
       'ux.fingerprint': input.fingerprint,
-      'ux.anonymous_id': state.anonymousId,
+      'ux.anonymous_id': anonymousId,
+      'ux.page_id': state.pageId,
       ...(input.interactionMethod === undefined
         ? {}
         : { 'ux.interaction.method': input.interactionMethod }),
-      ...(input.activeMs === undefined ? {} : { 'ux.active_ms': input.activeMs }),
+      ...(activeMs === undefined ? {} : { 'ux.active_ms': activeMs }),
       ...(input.formActiveMs === undefined ? {} : { 'ux.form.active_ms': input.formActiveMs }),
       ...(input.role === undefined ? {} : { 'ux.role': input.role }),
       ...(input.componentChain === undefined
@@ -359,6 +333,8 @@ export function startCapture({
 }: CaptureOptions): () => void {
   if (typeof document === 'undefined') return () => {}; // SSR: nothing to attach to (§4.8)
 
+  void state.sessionId; // take over the tab's session now, before this tab can be duplicated
+
   const target: Document | Element = root ?? document;
   const clock = createActiveClock();
   const forms = createFormTracker();
@@ -447,6 +423,8 @@ export function startCapture({
 
     emit({
       eventName: outcome.kind === 'form_submit' ? 'ux.form_submit' : 'ux.form_abandon',
+      // Often noticed long after: a form left overnight was abandoned in last night's session.
+      trailing: outcome.kind === 'form_abandon',
       fingerprint: described.fingerprint,
       route: currentPath,
       // The gap since the last event, as on every other event. Time-to-complete used to ride

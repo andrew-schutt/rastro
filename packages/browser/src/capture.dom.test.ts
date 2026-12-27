@@ -8,7 +8,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UxEvent } from 'rastro-core';
-import { createSessionState, startCapture } from './capture.js';
+import { startCapture } from './capture.js';
+import { createSessionState } from './session.js';
 
 /** A click carrying a pointerType, which jsdom has no PointerEvent to provide. */
 function pointerClick(element: Element, pointerType = 'mouse'): void {
@@ -57,7 +58,7 @@ describe('startCapture', () => {
 
     events = [];
     stop = startCapture({
-      state: createSessionState('test-app'),
+      state: createSessionState('test-app', undefined, { persist: 'none' }),
       onEvent: (event) => events.push(event),
     });
   });
@@ -233,7 +234,7 @@ describe('startCapture', () => {
         nowMs = 0;
         vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
         stop = startCapture({
-          state: createSessionState('test-app'),
+          state: createSessionState('test-app', undefined, { persist: 'none' }),
           onEvent: (event) => events.push(event),
         });
       });

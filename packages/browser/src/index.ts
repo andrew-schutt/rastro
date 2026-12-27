@@ -7,7 +7,6 @@ export type { Rastro, StartOptions, Telemetry } from './start.js';
 export {
   buildEvent,
   canvasPositionOf,
-  createSessionState,
   interactionMethodOf,
   sanitizeProps,
   startCapture,
@@ -18,9 +17,11 @@ export type {
   CaptureOptions,
   InteractionSource,
   OptInAttributes,
-  SessionState,
   TrackProps,
 } from './capture.js';
+
+export { createSessionState, DEFAULT_SESSION_IDLE_MS } from './session.js';
+export type { Persist, SessionOptions, SessionPosition, SessionState } from './session.js';
 
 export { MAX_DWELL_MS, cappedDwell, createActiveClock } from './dwell.js';
 export type { ActiveClock, ActiveClockOptions } from './dwell.js';
