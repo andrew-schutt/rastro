@@ -15,15 +15,15 @@
   "dependencies": {
     "rastro-analysis": "workspace:*",
     "rastro-core": "workspace:*",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "reactflow": "^11.11.4"
   },
   "devDependencies": {
-    "@types/react": "^19.1.9",
-    "@types/react-dom": "^19.1.7",
-    "@vitejs/plugin-react": "^5.0.0",
-    "typescript": "^5.9.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^4.1.12"
   }
