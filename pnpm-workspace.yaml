@@ -7,7 +7,8 @@ packages:
   # as the SDK rather than a hand-rolled one.
   - 'scripts/identity-spike'
 
-# better-sqlite3 compiles a native binding; esbuild fetches its platform binary (via Vite).
+# esbuild fetches its platform binary (via Vite). better-sqlite3 ships its binaries inside the
+# package, so its build stays off: compiling needs Python, which the hosted image does not have.
 allowBuilds:
-  better-sqlite3: true
+  better-sqlite3: false
   esbuild: true

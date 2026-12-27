@@ -40,7 +40,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # Builds every package in topological order, and type-checks the two Vite apps
-      # (their build scripts run `tsc --noEmit` first). better-sqlite3 compiles here.
+      # (their build scripts run `tsc --noEmit` first).
       - run: pnpm -r build
 
       # Type-checks the test files, which the build configs exclude so they stay out of dist.
