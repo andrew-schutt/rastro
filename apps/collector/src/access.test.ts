@@ -1,3 +1,4 @@
+import { request } from 'node:http';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -35,6 +36,25 @@ describe('a hosted collector', () => {
     const response = await app.inject({ method: 'GET', url });
     expect(response.statusCode).toBe(401);
     expect(response.headers['www-authenticate']).toContain('Basic');
+  });
+
+  // A URL parser turns each of these into `/health` or `/v1/logs`; the router does not.
+  it.each([
+    ['GET', '/projects/game/sessions/..\\..\\..\\..\\health'],
+    ['GET', '/projects/game/events/../../../health'],
+    ['GET', '/projects/game/events;/../../../../health'],
+    ['GET', '//projects/health'],
+    ['POST', '/projects/game/sessions/..\\..\\..\\..\\v1\\logs?key=send-key'],
+  ] as const)('locks %s %s, which only looks like an open path', async (method, url) => {
+    // Straight to the hook's input: `inject` would tidy the path before the server saw it.
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const status = await new Promise((resolve, reject) => {
+      request({ host: '127.0.0.1', port: new URL(address).port, method, path: url }, (response) => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on('error', reject).end();
+    });
+    expect(status).toBe(401);
   });
 
   it('refuses a wrong password, the ingest key as a password, and a malformed header', async () => {
