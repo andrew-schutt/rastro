@@ -40,6 +40,12 @@ describe('buildGraph', () => {
       expect(graph.nodes.find((node) => node.id === 'B')?.hits).toBe(2);
     });
 
+    it('says how many sessions started at a node, and nothing where none did', () => {
+      const graph = buildGraph([session('s1', [['A'], ['B'], ['A']]), session('s2', [['A']])]);
+
+      expect(graph.nodes.map(({ id, starts }) => [id, starts])).toEqual([['A', 2], ['B', undefined]]);
+    });
+
     it('returns an empty graph for no sessions', () => {
       expect(buildGraph([])).toEqual({ nodes: [], edges: [] });
     });

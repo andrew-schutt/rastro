@@ -1,7 +1,15 @@
 // apps/dashboard/src/layout.test.ts
 import { describe, expect, it } from 'vitest';
 import type { FlowEdge, FlowGraph, FlowNode } from 'rastro-core';
-import { RANK_SPACING, edgeWidth, layoutGraph, rankNodes } from './layout.js';
+import {
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  RANK_SPACING,
+  edgeWidth,
+  layoutGraph,
+  rankNodes,
+  routeEdges,
+} from './layout.js';
 
 const node = (id: string, hits = 1): FlowNode => ({ id, label: id, hits });
 const edge = (from: string, to: string): FlowEdge => ({
@@ -71,6 +79,18 @@ describe('rankNodes', () => {
     );
 
     expect(ranks.size).toBe(3);
+  });
+
+  // One player going back to the first screen leaves nothing without an incoming edge.
+  it('starts a loop where sessions start, not at the id that sorts first', () => {
+    const ranks = rankNodes(
+      graphOf(
+        [node('A'), { ...node('B'), starts: 1 }, { ...node('Z'), starts: 9 }],
+        [edge('Z', 'A'), edge('A', 'B'), edge('B', 'Z')],
+      ),
+    );
+
+    expect([ranks.get('Z'), ranks.get('A'), ranks.get('B')]).toEqual([0, 1, 2]);
   });
 
   it('places disconnected components', () => {
@@ -177,5 +197,106 @@ describe('edgeWidth', () => {
 
   it('never exceeds the maximum, even if a count somehow exceeds the max', () => {
     expect(edgeWidth(50, 10)).toBeCloseTo(5);
+  });
+});
+
+describe('routeEdges', () => {
+  const routed = (graph: FlowGraph) => {
+    const positioned = layoutGraph(graph);
+    return { positioned, routes: routeEdges(graph, positioned) };
+  };
+  /** Every coordinate a path visits, corners included. */
+  const pointsOf = (path: string): [number, number][] => {
+    const pairs = path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g);
+    return [...pairs].map(([, x, y]) => [Number(x), Number(y)]);
+  };
+  /** A box a path passes through. Its segments are all straight across, straight up, or corners. */
+  const crossed = ({ positioned, routes }: ReturnType<typeof routed>): string[] =>
+    [...routes].flatMap(([id, { path }]) => {
+      const points = pointsOf(path);
+      return positioned
+        .filter(({ x, y }) =>
+          points.slice(1).some(([bx, by], index) => {
+            const [ax, ay] = points[index] ?? [bx, by];
+            return (
+              Math.max(ax, bx) > x &&
+              Math.min(ax, bx) < x + NODE_WIDTH &&
+              Math.max(ay, by) > y &&
+              Math.min(ay, by) < y + NODE_HEIGHT
+            );
+          }),
+        )
+        .map(({ node: { id: box } }) => `${id} crosses ${box}`);
+    });
+
+  // A game: pick, deploy, repeat, restart, with side branches at every row.
+  const loops = graphOf(
+    [
+      { ...node('start'), starts: 5 },
+      ...['pick', 'deploy', 'pause', 'fight', 'speed', 'lost', 'restart'].map((id) => node(id)),
+      { ...node('reload'), starts: 1 },
+    ],
+    [
+      edge('start', 'pick'),
+      edge('start', 'pause'),
+      edge('pick', 'deploy'),
+      edge('pause', 'speed'),
+      edge('deploy', 'fight'),
+      edge('deploy', 'deploy'),
+      edge('deploy', 'pick'),
+      edge('deploy', 'speed'),
+      edge('fight', 'lost'),
+      edge('fight', 'pause'),
+      edge('lost', 'restart'),
+      edge('restart', 'pick'),
+      edge('restart', 'start'),
+      edge('reload', 'fight'),
+    ],
+  );
+
+  it('routes every edge that does not go down one rank, and no other', () => {
+    expect([...routed(loops).routes.keys()].sort()).toEqual([
+      'deploy->deploy',
+      'deploy->pick',
+      'deploy->speed',
+      'fight->pause',
+      'reload->fight',
+      'restart->pick',
+      'restart->start',
+    ]);
+  });
+
+  it('calls everything but a skip down a loop', () => {
+    const { routes } = routed(loops);
+
+    expect([...routes].filter(([, { loop }]) => !loop).map(([id]) => id)).toEqual(['reload->fight']);
+  });
+
+  it('never runs an edge through a box', () => {
+    expect(crossed(routed(loops))).toEqual([]);
+  });
+
+  it('gives loops up the same side their own lanes', () => {
+    const { routes } = routed(
+      graphOf(
+        [node('A'), node('B'), node('C')],
+        [edge('A', 'B'), edge('B', 'C'), edge('C', 'A'), edge('B', 'A')],
+      ),
+    );
+
+    const outermost = (id: string) =>
+      Math.max(...pointsOf(routes.get(id)?.path ?? '').map(([x]) => x));
+    expect(outermost('C->A')).toBeGreaterThan(outermost('B->A'));
+  });
+
+  it('starts at the box it leaves and ends at the box it enters', () => {
+    const { positioned, routes } = routed(
+      graphOf([node('A'), node('B')], [edge('A', 'B'), edge('B', 'A')]),
+    );
+    const [a, b] = positioned;
+    const points = pointsOf(routes.get('B->A')?.path ?? '');
+
+    expect(points.at(0)).toEqual([(b?.x ?? 0) + NODE_WIDTH / 2, (b?.y ?? 0) + NODE_HEIGHT]);
+    expect(points.at(-1)).toEqual([(a?.x ?? 0) + NODE_WIDTH / 2, a?.y]);
   });
 });

@@ -60,6 +60,7 @@ export interface FlowNode {
   id: string;
   label: string;
   hits: number;
+  starts?: number;               // sessions whose first step this was; absent when none
 }
 
 export interface FlowEdge {
