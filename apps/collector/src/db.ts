@@ -36,9 +36,29 @@ const SCHEMA = `
 export interface SqliteEventStoreOptions {
   /** File path, or `:memory:` for an ephemeral store (tests, demos). */
   filename: string;
+  /** Past this size the oldest events are deleted, whatever app they are from. */
+  maxBytes?: number | undefined;
+  /**
+   * The most one read returns, newest first. Reads hold everything in memory several times over,
+   * so without this a small machine runs out long before its disk does.
+   */
+  maxReadBytes?: number | undefined;
 }
 
-export function createSqliteEventStore({ filename }: SqliteEventStoreOptions): EventStore {
+/** A size setting given in megabytes. Undefined means no limit. */
+export function bytesFromEnv(env: NodeJS.ProcessEnv, name: string): number | undefined {
+  const megabytes = env[name];
+  if (megabytes === undefined) return undefined;
+  const bytes = Number(megabytes) * 1024 * 1024;
+  if (!(bytes > 0)) throw new Error(`${name} must be a number above 0.`);
+  return bytes;
+}
+
+export function createSqliteEventStore({
+  filename,
+  maxBytes,
+  maxReadBytes = Infinity,
+}: SqliteEventStoreOptions): EventStore {
   const db = new Database(filename);
   db.pragma('journal_mode = WAL');
   db.exec(SCHEMA);
@@ -63,6 +83,15 @@ export function createSqliteEventStore({ filename }: SqliteEventStoreOptions): E
     }
   });
 
+  // Deleted pages are reused, so the file stops growing even though it never shrinks.
+  const pageSize = db.pragma('page_size', { simple: true }) as number;
+  const pages = (name: string): number => db.pragma(name, { simple: true }) as number;
+  const usedBytes = (): number => (pages('page_count') - pages('freelist_count')) * pageSize;
+  const deleteOldestTenth = db.prepare(
+    `DELETE FROM events WHERE rowid <= (SELECT min(rowid) FROM events)
+       + ((SELECT max(rowid) FROM events) - (SELECT min(rowid) FROM events)) / 10`,
+  );
+
   // rowid ascends with arrival, so `rowid DESC` is newest-first without parsing a 19-digit
   // nanosecond string that would lose precision as a JS number.
   const selectByApp = db.prepare<[string, number], { record: string }>(
@@ -70,24 +99,37 @@ export function createSqliteEventStore({ filename }: SqliteEventStoreOptions): E
   );
 
   const selectBySession = db.prepare<[string, string], { record: string }>(
-    `SELECT record FROM events WHERE app = ? AND session_id = ? ORDER BY seq ASC`,
+    `SELECT record FROM events WHERE app = ? AND session_id = ? ORDER BY rowid DESC`,
   );
 
-  const parse = (rows: { record: string }[]): UxEvent[] =>
-    rows.map((row) => JSON.parse(row.record) as UxEvent);
+  const parse = (rows: Iterable<{ record: string }>): UxEvent[] => {
+    const events: UxEvent[] = [];
+    let bytes = 0;
+    for (const { record } of rows) {
+      bytes += record.length;
+      if (bytes > maxReadBytes) break;
+      events.push(JSON.parse(record) as UxEvent);
+    }
+    return events;
+  };
 
   return {
     insert(events: UxEvent[]): void {
       if (events.length === 0) return;
       insertMany(events);
+      while (maxBytes !== undefined && usedBytes() > maxBytes) {
+        if (deleteOldestTenth.run().changes === 0) break;
+      }
     },
 
     listByApp(app: string, limit = 200): UxEvent[] {
-      return parse(selectByApp.all(app, limit));
+      return parse(selectByApp.iterate(app, limit));
     },
 
     listBySession(app: string, sessionId: string): UxEvent[] {
-      return parse(selectBySession.all(app, sessionId));
+      return parse(selectBySession.iterate(app, sessionId)).sort(
+        (a, b) => a.attributes['ux.seq'] - b.attributes['ux.seq'],
+      );
     },
 
     close(): void {

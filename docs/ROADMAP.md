@@ -140,9 +140,9 @@ the maintainer's own sessions.
 ### Phase 6 — Real players
 
 - [x] A hosted collector the game on GitHub Pages can send to (2026-12-26, `NOTES.md` "Hosting"): one password, one ingest key, for the maintainer's own play
-- [ ] The privacy minimum (`VALIDATION-PLAN.md` §3.4): a plain statement of what is collected, and an opt-out
+- [x] The privacy minimum (`VALIDATION-PLAN.md` §3.4): a plain statement of what is collected, and an opt-out (2026-12-26, the game's `privacy.html`)
 - [ ] Session persistence and the unload path (`VALIDATION-PLAN.md` §3.3), so a reload or a closed tab neither splits nor loses a session
-- [ ] Turned on in the production build
+- [x] Turned on in the production build (2026-12-26)
 
 Done when real players' sessions arrive and the statement is linked from the game.
 
