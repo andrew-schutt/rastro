@@ -37,7 +37,9 @@ export interface PositionedNode {
 /**
  * Rank every node by its shortest distance from an entry point.
  *
- * Entry points are nodes nothing links to — where sessions actually start. Cycles are
+ * Entry points are where sessions start, most common first, then nodes nothing links to. The
+ * first kind is what a loop needs: once one player returns to the first screen, everything has
+ * something linking to it, and the graph would hang from whichever id sorts first. Cycles are
  * handled by never re-ranking a visited node, so a loop settles at the first depth it was
  * reached at instead of spinning. Anything unreachable from a real entry point (a component
  * that only exists inside a cycle) seeds its own traversal afterwards, so no node is lost.
@@ -77,7 +79,10 @@ export function rankNodes(graph: FlowGraph): Map<string, number> {
     }
   };
 
-  // Real entry points first, so the common case ranks from where sessions begin.
+  // Most starts first, so an unusual start (a reload mid-flow) stays at its place in the main
+  // flow instead of claiming the top row.
+  const started = ordered.filter((node) => (node.starts ?? 0) > 0);
+  for (const node of started.sort((a, b) => (b.starts ?? 0) - (a.starts ?? 0))) traverse(node.id);
   for (const node of ordered) {
     if (!hasIncoming.has(node.id)) traverse(node.id);
   }
@@ -127,4 +132,146 @@ export function layoutGraph(graph: FlowGraph): PositionedNode[] {
 export function edgeWidth(count: number, maxCount: number): number {
   if (maxCount <= 1) return 1.5;
   return 1 + (Math.min(count, maxCount) / maxCount) * 4;
+}
+
+/** Where an edge that does not simply go down one rank is drawn. */
+export interface Route {
+  /** It goes back to an earlier step, across to one level with it, or to itself. */
+  loop: boolean;
+  path: string;
+  labelX: number;
+  labelY: number;
+}
+
+type Point = [x: number, y: number];
+
+const LANE_SPACING = 14;
+/** Shallower than any lane's turn, and clear of the labels halfway down the gap. */
+const DIP = 9;
+const CORNER = 8;
+
+/** A path through right-angled corners, each rounded. */
+function roundedPath(points: Point[]): string {
+  return points
+    .map(([x, y], index) => {
+      if (index === 0) return `M ${x} ${y}`;
+      const before = points[index - 1];
+      const after = points[index + 1];
+      if (before === undefined || after === undefined) return `L ${x} ${y}`;
+
+      const near = ([px, py]: Point): string => {
+        const length = Math.hypot(px - x, py - y);
+        const reach = length === 0 ? 0 : Math.min(CORNER, length / 2) / length;
+        return `${x + (px - x) * reach} ${y + (py - y) * reach}`;
+      };
+      return `L ${near(before)} Q ${x} ${y} ${near(after)}`;
+    })
+    .join(' ');
+}
+
+/**
+ * Routes for every edge except those going down exactly one rank, keyed by `edgeId`.
+ *
+ * Down one rank is a short line through the empty gap between two rows. Anything else, drawn as
+ * a curve from the bottom of one box to the top of another, crosses whatever is between them. So
+ * these keep to space no box uses: the gaps between rows, and a lane of their own beside the
+ * rows they pass. Most are loops; a few skip down, from a second entry point into a deep row.
+ */
+export function routeEdges(graph: FlowGraph, positioned: PositionedNode[]): Map<string, Route> {
+  const at = new Map(positioned.map((place) => [place.node.id, place]));
+  const routes = new Map<string, Route>();
+  const around: { id: string; from: PositionedNode; to: PositionedNode }[] = [];
+
+  for (const edge of graph.edges) {
+    const from = at.get(edge.from);
+    const to = at.get(edge.to);
+    if (from === undefined || to === undefined || to.rank === from.rank + 1) continue;
+    const id = edgeId(edge);
+
+    if (from === to) {
+      const side = from.x + NODE_WIDTH;
+      const out = side + LANE_SPACING;
+      const points: Point[] = [
+        [side, from.y + NODE_HEIGHT * 0.25],
+        [out, from.y + NODE_HEIGHT * 0.25],
+        [out, from.y + NODE_HEIGHT * 0.75],
+        [side, from.y + NODE_HEIGHT * 0.75],
+      ];
+      routes.set(id, { loop: true, path: roundedPath(points), labelX: out, labelY: from.y - 6 });
+    } else if (from.rank === to.rank) {
+      // Side by side: dip under the row and come up into the other box.
+      const start = from.x + NODE_WIDTH / 2;
+      const end = to.x + NODE_WIDTH / 2;
+      const bottom = from.y + NODE_HEIGHT;
+      const dip = bottom + DIP;
+      const points: Point[] = [[start, bottom], [start, dip], [end, dip], [end, bottom]];
+      const labelX = (start + end) / 2;
+      routes.set(id, { loop: true, path: roundedPath(points), labelX, labelY: dip });
+    } else {
+      around.push({ id, from, to });
+    }
+  }
+
+  // Shortest first, so a short one sits inside a long one instead of crossing it.
+  const reach = ({ from, to }: (typeof around)[number]): number => Math.abs(from.rank - to.rank);
+  around.sort((a, b) => reach(a) - reach(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const lanes = { left: 0, right: 0 };
+
+  for (const { id, from, to } of around) {
+    const start = from.x + NODE_WIDTH / 2;
+    const end = to.x + NODE_WIDTH / 2;
+    // Rows are centred on x=0 by their boxes' left edges, so the middle is half a box across.
+    const side = start + end < NODE_WIDTH ? 'left' : 'right';
+    lanes[side] += 1;
+
+    const loop = to.rank < from.rank;
+    const passed = positioned.filter(({ rank }) =>
+      loop ? rank >= to.rank && rank <= from.rank : rank > from.rank && rank < to.rank,
+    );
+    const lane =
+      side === 'left'
+        ? Math.min(...passed.map(({ x }) => x)) - lanes[side] * LANE_SPACING
+        : Math.max(...passed.map(({ x }) => x)) + NODE_WIDTH + lanes[side] * LANE_SPACING;
+    // Staggered, so edges sharing a gap do not merge into one line. Held within the gap.
+    const inset = LANE_SPACING + ((lanes[side] - 1) % 4) * 5;
+    const below = from.y + NODE_HEIGHT + inset;
+    const above = to.y - inset;
+
+    const points: Point[] = [
+      [start, from.y + NODE_HEIGHT],
+      [start, below],
+      [lane, below],
+      [lane, above],
+      [end, above],
+      [end, to.y],
+    ];
+    // On the way out rather than on the lane: lanes sit side by side, closer than a label is wide.
+    const labelX = (start + lane) / 2;
+    routes.set(id, { loop, path: roundedPath(points), labelX, labelY: below });
+  }
+
+  return routes;
+}
+
+export function edgeId({ from, to }: { from: string; to: string }): string {
+  return `${from}->${to}`;
+}
+
+/** Choices for "only paths this many sessions took": round numbers some path here reaches. */
+export function pathChoices(graph: FlowGraph): number[] {
+  const most = graph.edges.reduce((max, edge) => Math.max(max, edge.count), 0);
+  return [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000].filter((n) => n === 1 || n <= most);
+}
+
+/**
+ * Only the transitions at least `minSessions` sessions made, and the nodes they join.
+ *
+ * Done here rather than with the collector's `minEdgeCount`, because the screen has to say how
+ * much it is hiding, and a graph that arrives already pruned cannot tell it.
+ */
+export function commonPaths(graph: FlowGraph, minSessions: number): FlowGraph {
+  if (minSessions <= 1) return graph;
+  const edges = graph.edges.filter((edge) => edge.count >= minSessions);
+  const joined = new Set(edges.flatMap((edge) => [edge.from, edge.to]));
+  return { nodes: graph.nodes.filter((node) => joined.has(node.id)), edges };
 }

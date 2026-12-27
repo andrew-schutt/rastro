@@ -135,6 +135,8 @@ export function buildGraph(
   const edges = new Map<string, EdgeTally>();
   /** Sessions that reached a fingerprint at all. Denominator of dropoffRate. */
   const reached = new Map<string, Set<string>>();
+  /** Sessions that began at this fingerprint. */
+  const starts = new Map<string, number>();
   /** Sessions that dropped off at this fingerprint (`dropoffStep`). Numerator of dropoffRate. */
   const endedAt = new Map<string, Set<string>>();
 
@@ -150,6 +152,9 @@ export function buildGraph(
       // A session that visits a node twice still counts once — it is one user reaching it.
       addTo(reached, step.fingerprint, sessionId);
     }
+
+    const first = steps[0]?.fingerprint;
+    if (first !== undefined) starts.set(first, (starts.get(first) ?? 0) + 1);
 
     const droppedAt = dropoffStep(steps);
     if (droppedAt !== undefined) addTo(endedAt, droppedAt.fingerprint, sessionId);
@@ -176,7 +181,10 @@ export function buildGraph(
   const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
   const nodes: FlowNode[] = [...hits]
-    .map(([id, count]) => ({ id, label: labelFor(id), hits: count }))
+    .map(([id, count]) => {
+      const began = starts.get(id);
+      return { id, label: labelFor(id), hits: count, ...(began === undefined ? {} : { starts: began }) };
+    })
     .sort((a, b) => byString(a.id, b.id));
 
   const flowEdges: FlowEdge[] = [...edges.values()]

@@ -70,6 +70,12 @@ input {
 }
 
 .node {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -109,11 +115,33 @@ input {
 
 /* React Flow paints its own light-mode surface; keep the graph on the page's ground. */
 .react-flow__node-default {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  /* Solid, so a line behind a box never runs through its text. */
+  background: color-mix(in srgb, CanvasText 8%, Canvas);
+  border-color: color-mix(in srgb, CanvasText 30%, Canvas);
   color: inherit;
   border-radius: 6px;
   padding: 0.4rem 0.6rem;
+}
+
+.react-flow__node-default.node--far .node {
+  opacity: 0.35 !important; /* over the inline weight by hits */
+}
+
+.paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+
+.paths select {
+  font: inherit;
+}
+
+.paths-hidden {
+  opacity: 0.6;
 }
 
 .react-flow__edge-text {
@@ -412,7 +440,8 @@ th {
     flex-wrap: wrap;
   }
 
-  input {
+  input,
+  .paths select {
     font-size: 16px; /* anything smaller makes iOS zoom in on focus */
   }
 

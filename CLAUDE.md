@@ -90,7 +90,7 @@ the finding, which is typed and built.
 Each is documented with its reasoning; the pointer is where to argue with it.
 
 - **No AI/interpreter until the analytics stand alone** — `DESIGN.md` §1, §11.
-- **No ClickHouse, segmentation, or spaghetti-taming yet** — `VALIDATION-PLAN.md` §5 has the
+- **No ClickHouse or segmentation yet** — `VALIDATION-PLAN.md` §5 has the
   not-doing list with triggers. Funnels are allowed for one case only, levels from the game's own
   events (`ROADMAP.md` §5).
 - **The stack is fixed.** Additions go to an issue first, not into a diff — `CONTRIBUTING.md`.

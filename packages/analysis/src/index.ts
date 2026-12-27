@@ -6,6 +6,8 @@ export type { Session, Step } from './sessionize.js';
 export { buildGraph, labelFor, transitionGraphBuilder } from './graph.js';
 export type { BuildGraphOptions, FlowEdge, FlowGraph, FlowNode } from './graph.js';
 
+export { SAME_GESTURE_MS, foldGestures } from './gestures.js';
+
 export {
   DEFAULT_MIN_CLICKS,
   DEFAULT_MIN_DROPOFF_RATE,
