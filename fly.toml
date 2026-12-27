@@ -2,6 +2,14 @@
 # global. RASTRO_PASSWORD and RASTRO_INGEST_KEY are Fly secrets; without both it will not start.
 primary_region = "ord"
 
+# What the public ingest key may be used for, and what a 256 MB machine can hold (docs/NOTES.md).
+[env]
+  RASTRO_APP = "forlorn-hope"
+  RASTRO_ORIGIN = "https://andrew-schutt.com"
+  RASTRO_CLIENT_IP_HEADER = "Fly-Client-IP"
+  RASTRO_MAX_MB = "500"
+  RASTRO_MAX_READ_MB = "8"
+
 [http_service]
   internal_port = 8080
   force_https = true

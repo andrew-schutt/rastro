@@ -110,8 +110,25 @@ fly deploy --app <name> --ha=false      # one machine: SQLite lives on one volum
 Without those secrets the collector is open, so it only accepts connections from the computer it
 runs on.
 
-What this does not protect against: the ingest key is public, and nothing limits how much is sent
-with it. Someone could send junk events until the volume is full. They could not read anything.
+The ingest key is public, so these settings (in `fly.toml`) limit what it can be used for. Each is
+off when unset, except that the first two go together:
+
+| Variable | Limit |
+|---|---|
+| `RASTRO_APP` | The one `service.name` stored; other apps' events are rejected. |
+| `RASTRO_ORIGIN` | The one site events may come from. With `RASTRO_APP`, also turns on the rate limits: 60 requests a minute per visitor (the SDK sends about 12) and 300 in all. |
+| `RASTRO_CLIENT_IP_HEADER` | The header the host puts the visitor's address in. Without it, everyone behind the proxy counts as one visitor. |
+| `RASTRO_MAX_MB` | Stored size. Past it the oldest tenth is deleted, so recording never stops. |
+| `RASTRO_MAX_READ_MB` | The most one read loads, newest events first. |
+
+`RASTRO_MAX_READ_MB` exists because reads hold everything in memory. Measured locally on
+2026-12-26 with a 128 MB heap: without it, 84 MB of 8 kB events crashed the collector; at 8, it
+peaked at about 160 MB. **So the dashboard covers only the newest 8 MB, roughly 13,000 events, and
+does not say when older ones are left out.**
+
+What the limits do not stop: a script can forge the origin and send fake plays at up to the rate
+limits. It cannot read anything. While a flood from many addresses uses up the shared limit, real
+plays are refused too. The answer then is a new ingest key, and deleting the junk.
 
 ## Implemented vs. stubbed
 

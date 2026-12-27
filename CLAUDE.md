@@ -46,7 +46,8 @@ board, HTML menus), which will report its own `Msg` values through a port. Work 
 positions, and `rastro-elm` with the game's port). Phase 5 (questions the analysis can answer
 about the game) is built, as the dashboard's Levels view, and waits for the maintainer's own
 sessions to show it answers them. Phase 6 (real players) has its hosted collector
-(`NOTES.md`, "Hosting"); the rest of it is not started.
+(`NOTES.md`, "Hosting"), and the public game records to it, with a notice and an opt-out; what is
+left is in `ROADMAP.md`.
 
 The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
 routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).

@@ -38,7 +38,7 @@ function narrow(source: Record<string, AnyValue>): Record<string, AttributeValue
 
 export interface DecodeResult {
   events: UxEvent[];
-  /** Every record refused, for OTLP's `rejectedLogRecords`. The sum of the two below. */
+  /** Every record refused, for OTLP's `rejectedLogRecords`. The sum of the three below. */
   rejected: number;
   /** Records that did not carry the Required set. Counted, never stored. */
   rejectedNonconforming: number;
@@ -48,6 +48,8 @@ export interface DecodeResult {
    * never counted as an interaction.
    */
   rejectedDerived: number;
+  /** Records from an app this collector is not for. */
+  rejectedApp: number;
 }
 
 /**
@@ -58,10 +60,15 @@ export interface DecodeResult {
  * (§4.5) — but note it is only a tiebreaker for *display*. `ux.seq` remains the sole
  * authority for ordering within a session.
  */
-export function decodeOtlpLogs(payload: unknown, observedTimeUnixNano: string): DecodeResult {
+export function decodeOtlpLogs(
+  payload: unknown,
+  observedTimeUnixNano: string,
+  onlyApp?: string,
+): DecodeResult {
   const events: UxEvent[] = [];
   let rejectedNonconforming = 0;
   let rejectedDerived = 0;
+  let rejectedApp = 0;
 
   for (const record of decodeRecords(payload)) {
     if (isDerivedScope(record.scope?.name)) {
@@ -79,20 +86,26 @@ export function decodeOtlpLogs(payload: unknown, observedTimeUnixNano: string): 
       resource: narrow(record.resource),
     };
 
-    if (isUxEvent(candidate)) events.push(candidate);
-    else rejectedNonconforming += 1;
+    if (!isUxEvent(candidate)) rejectedNonconforming += 1;
+    else if (onlyApp !== undefined && candidate.resource['service.name'] !== onlyApp) rejectedApp += 1;
+    else events.push(candidate);
   }
 
   return {
     events,
-    rejected: rejectedNonconforming + rejectedDerived,
+    rejected: rejectedNonconforming + rejectedDerived + rejectedApp,
     rejectedNonconforming,
     rejectedDerived,
+    rejectedApp,
   };
 }
 
 /** OTLP's partial-success `errorMessage`: why records were dropped, for the sender's logs. */
-function rejectionMessage({ rejectedNonconforming, rejectedDerived }: DecodeResult): string {
+function rejectionMessage({
+  rejectedNonconforming,
+  rejectedDerived,
+  rejectedApp,
+}: DecodeResult): string {
   const reasons: string[] = [];
   if (rejectedNonconforming > 0) {
     reasons.push(`${rejectedNonconforming} missing the Required set (SEMANTIC-CONVENTIONS.md)`);
@@ -103,13 +116,18 @@ function rejectionMessage({ rejectedNonconforming, rejectedDerived }: DecodeResu
         'and never input (CONSUMERS.md, rule 1)',
     );
   }
+  if (rejectedApp > 0) reasons.push(`${rejectedApp} from an app this collector does not take`);
   return `rejected ${reasons.join('; ')}`;
 }
 
-export function registerIngest(app: FastifyInstance, store: EventStore): void {
-  app.post('/v1/logs', async (request, reply) => {
+/** A batch is 20 events, and browsers refuse to send more than this with `keepalive` anyway. */
+const MAX_BODY_BYTES = 64 * 1024;
+
+/** `onlyApp` is the one `service.name` to store. Left out, any app is. */
+export function registerIngest(app: FastifyInstance, store: EventStore, onlyApp?: string): void {
+  app.post('/v1/logs', { bodyLimit: MAX_BODY_BYTES }, async (request, reply) => {
     const observedTimeUnixNano = `${Date.now()}000000`;
-    const result = decodeOtlpLogs(request.body, observedTimeUnixNano);
+    const result = decodeOtlpLogs(request.body, observedTimeUnixNano, onlyApp);
 
     await store.insert(result.events);
 
@@ -120,6 +138,7 @@ export function registerIngest(app: FastifyInstance, store: EventStore): void {
       {
         rejectedNonconforming: result.rejectedNonconforming,
         rejectedDerived: result.rejectedDerived,
+        rejectedApp: result.rejectedApp,
       },
       message,
     );

@@ -6,10 +6,11 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import type { EventStore } from 'rastro-core';
 import { accessFromEnv, registerAccess, type Access } from './access.ts';
 import { registerDashboard } from './dashboard.ts';
-import { createSqliteEventStore } from './db.ts';
+import { bytesFromEnv, createSqliteEventStore } from './db.ts';
 import { registerGraph } from './graph.ts';
 import { registerIngest } from './ingest.ts';
 import { registerLevels } from './levels.ts';
+import { limitsFromEnv, registerLimits, type IngestLimits } from './limits.ts';
 import { registerSession } from './session.ts';
 
 export const DEFAULT_PORT = 4318; // the OTLP/HTTP default, and what the README points at
@@ -19,6 +20,8 @@ export interface BuildServerOptions {
   logger?: boolean;
   /** Left out, the collector is open to anyone who can reach it: local development only. */
   access?: Access | undefined;
+  /** What the public ingest key may be used for. Left out, there are no limits. */
+  limits?: IngestLimits | undefined;
   /** A built dashboard to serve at `/`. In development Vite serves it instead. */
   dashboard?: string | undefined;
 }
@@ -27,6 +30,7 @@ export function buildServer({
   store,
   logger = true,
   access,
+  limits,
   dashboard,
 }: BuildServerOptions): FastifyInstance {
   // The query string stays out of the log, because it carries the ingest key.
@@ -62,11 +66,12 @@ export function buildServer({
     reply.header('access-control-allow-methods', 'GET,POST,OPTIONS');
   });
   if (access !== undefined) registerAccess(app, access);
+  if (limits !== undefined) registerLimits(app, limits);
   app.options('/*', async (_request, reply) => reply.code(204).send());
 
   app.get('/health', () => ({ ok: true }));
 
-  registerIngest(app, store);
+  registerIngest(app, store, limits?.app);
   registerSession(app, store);
   registerGraph(app, store);
   registerLevels(app, store);
@@ -79,8 +84,13 @@ export async function start(): Promise<void> {
   const filename = process.env['RASTRO_DB'] ?? 'rastro.sqlite';
   const port = Number(process.env['PORT'] ?? DEFAULT_PORT);
   const access = accessFromEnv(process.env); // before the store, so a refusal opens nothing
-  const store = createSqliteEventStore({ filename });
-  const app = buildServer({ store, access, dashboard: process.env['RASTRO_DASHBOARD'] });
+  const limits = limitsFromEnv(process.env);
+  const store = createSqliteEventStore({
+    filename,
+    maxBytes: bytesFromEnv(process.env, 'RASTRO_MAX_MB'),
+    maxReadBytes: bytesFromEnv(process.env, 'RASTRO_MAX_READ_MB'),
+  });
+  const app = buildServer({ store, access, limits, dashboard: process.env['RASTRO_DASHBOARD'] });
 
   const shutdown = async (): Promise<void> => {
     await app.close();
