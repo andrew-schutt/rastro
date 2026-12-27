@@ -15,6 +15,7 @@ Setup, the dev loop, and what is implemented vs. stubbed live in
 | [`docs/SEMANTIC-CONVENTIONS.md`](docs/SEMANTIC-CONVENTIONS.md) | The `ux.*` attribute and event spec. A contract others instrument against — versioned independently of the SDK. |
 | [`docs/OUTPUT-CONVENTIONS.md`](docs/OUTPUT-CONVENTIONS.md) | The output contract: the `rastro.finding` record Rastro derives. Versioned apart from the capture conventions, via `rastro.output.version`. |
 | [`docs/NOTES.md`](docs/NOTES.md) | The accurate record: what is implemented vs. stubbed, every deviation from the design and why, and the known holes. |
+| [`docs/UX-DIRECTION.md`](docs/UX-DIRECTION.md) | What the dashboard must keep doing, what guards each rule, and the known loose ends. |
 | [`docs/VALIDATION-PLAN.md`](docs/VALIDATION-PLAN.md) | The current body of work and its sequencing. |
 | [`docs/IDENTITY-RESOLUTION.md`](docs/IDENTITY-RESOLUTION.md) | Design for surviving fingerprint drift across deploys. Unbuilt; folds into `DESIGN.md` at its next revision. |
 | [`docs/CORPUS.md`](docs/CORPUS.md) | The §3.2 corpus, pre-registered: apps, commits, screens, run conditions and rule 3's flows. Changes after a corpus number is seen make a different run. |
@@ -60,6 +61,7 @@ Include:
   know it worked* from `VALIDATION-PLAN.md` verbatim. They are already written in that shape,
   which turns them into something checkable rather than prose to be re-interpreted later.
 - **Browser verification, stated explicitly.** See below.
+- **For a dashboard change,** which rules in `docs/UX-DIRECTION.md` were checked.
 - **For a public API change** — anything touching `packages/core/src/seams.ts`, the `UxEvent`
   contract, or the `ux.*` conventions — the compatibility story. What breaks, what stays
   valid, and whether `ux.convention.version` moves. Write it once, here, where the changelog
