@@ -4,7 +4,7 @@
 // Thin by design: `FlowGraph` maps almost 1:1 onto React Flow's nodes/edges props, so all
 // this does is translate and style. Every number on screen was computed by `buildGraph`,
 // which is pure and unit-tested; nothing is derived here.
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import ReactFlow, {
   Background,
   BaseEdge,
@@ -12,6 +12,7 @@ import ReactFlow, {
   MarkerType,
   Position,
   useReactFlow,
+  useStoreApi,
   type Edge,
   type EdgeProps,
   type Node,
@@ -26,8 +27,10 @@ import {
   edgeId,
   edgeWidth,
   layoutGraph,
+  openingView,
   pathChoices,
   routeEdges,
+  type PositionedNode,
   type Route,
 } from './layout.js';
 import { formatMs } from './timeline.js';
@@ -62,21 +65,27 @@ function RoutedEdge({ data, label, markerEnd, style }: EdgeProps<Route>): ReactE
 const EDGE_TYPES = { routed: RoutedEdge };
 
 /**
- * Re-fit the viewport when the set of nodes changes.
+ * Set the opening view, and set it again when the set of nodes changes.
  *
- * `fitView` on `<ReactFlow>` only runs at mount. The dashboard polls, so a graph that grows
+ * React Flow's own `fitView` runs only at mount. The dashboard polls, so a graph that grows
  * while you watch it grows straight off the bottom of the viewport — which is exactly what a
  * live capture of the thing showed. Keyed on the node ids rather than a render count, so
  * panning around a graph that is not changing is left alone.
  */
-function FitOnGrowth({ nodeKey }: { nodeKey: string }): null {
-  const { fitView } = useReactFlow();
+function OpenOnGrowth({ positioned }: { positioned: PositionedNode[] }): null {
+  const { setViewport } = useReactFlow();
+  const store = useStoreApi();
+  const nodeKey = positioned.map(({ node }) => node.id).join('|');
+  const latest = useRef(positioned);
+  useEffect(() => {
+    latest.current = positioned;
+  }, [positioned]);
 
   useEffect(() => {
-    // A frame's delay: the new nodes must be measured before a fit can include them.
-    const timer = setTimeout(() => fitView({ padding: 0.12, minZoom: 0.7, maxZoom: 1 }), 50);
+    // A short delay: React Flow must have measured its container first.
+    const timer = setTimeout(() => setViewport(openingView(latest.current, store.getState())), 50);
     return () => clearTimeout(timer);
-  }, [nodeKey, fitView]);
+  }, [nodeKey, setViewport, store]);
 
   return null;
 }
@@ -92,7 +101,7 @@ export function FlowGraph({ graph: whole, friction }: FlowGraphProps): ReactElem
   // The box may have gone, with a new filter or another app.
   const selected = graph.nodes.some((node) => node.id === tapped) ? tapped : null;
 
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, positioned } = useMemo(() => {
     const positioned = layoutGraph(graph);
     const routes = routeEdges(graph, positioned);
     const near = new Set(
@@ -199,7 +208,7 @@ export function FlowGraph({ graph: whole, friction }: FlowGraphProps): ReactElem
       };
     });
 
-    return { nodes: flowNodes, edges: flowEdges };
+    return { nodes: flowNodes, edges: flowEdges, positioned };
   }, [graph, friction, selected]);
 
   if (whole.nodes.length === 0) {
@@ -241,15 +250,12 @@ export function FlowGraph({ graph: whole, friction }: FlowGraphProps): ReactElem
           edgesFocusable={false}
           onNodeClick={(_event, node) => setTapped(node.id === selected ? null : node.id)}
           onPaneClick={() => setTapped(null)}
-          fitView
-          // Cap how far fitView will zoom out: past roughly 0.7 the labels stop being
-          // readable, and an unreadable overview is worth less than a readable slice the
-          // reader can scroll. Controls has a fit-to-view button for the whole shape.
-          fitViewOptions={{ padding: 0.12, minZoom: 0.7, maxZoom: 1 }}
+          // `openingView` never opens on text too small to read. Controls has a fit-to-view button
+          // for the whole shape, which may.
           minZoom={0.15}
           proOptions={{ hideAttribution: true }}
         >
-          <FitOnGrowth nodeKey={nodes.map((node) => node.id).join('|')} />
+          <OpenOnGrowth positioned={positioned} />
           <Background gap={20} />
           <Controls showInteractive={false} />
         </ReactFlow>

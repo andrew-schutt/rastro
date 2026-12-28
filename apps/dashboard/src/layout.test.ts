@@ -8,6 +8,7 @@ import {
   commonPaths,
   edgeWidth,
   layoutGraph,
+  openingView,
   pathChoices,
   rankNodes,
   routeEdges,
@@ -329,5 +330,51 @@ describe('commonPaths', () => {
 
   it('offers no choice when every path is a single session', () => {
     expect(pathChoices(graphOf([node('A')], []))).toEqual([1]);
+  });
+});
+
+describe('openingView', () => {
+  const chain = (length: number): FlowGraph => {
+    const ids = Array.from({ length }, (_, index) => `n${index}`);
+    return graphOf(
+      ids.map((id) => node(id)),
+      ids.slice(1).map((id, index) => edge(`n${index}`, id)),
+    );
+  };
+  const phone = { width: 390, height: 570 };
+  const desktop = { width: 1200, height: 600 };
+
+  it('shows the whole graph, centred, when it fits', () => {
+    const view = openingView(layoutGraph(chain(2)), desktop);
+
+    expect(view.zoom).toBe(1);
+    expect(view.x + (NODE_WIDTH / 2) * view.zoom).toBeCloseTo(600);
+    expect(view.y + ((RANK_SPACING + NODE_HEIGHT) / 2) * view.zoom).toBeCloseTo(300);
+  });
+
+  it('never shrinks the text on a phone, however big the graph is', () => {
+    expect(openingView(layoutGraph(chain(30)), phone).zoom).toBe(1);
+    expect(openingView(layoutGraph(chain(30)), desktop).zoom).toBe(0.7);
+  });
+
+  it('starts at the top of a graph too tall to show, not in the middle of it', () => {
+    const { y } = openingView(layoutGraph(chain(30)), phone);
+
+    expect(y).toBeGreaterThan(0);
+    expect(y).toBeLessThan(NODE_HEIGHT);
+  });
+
+  it('opens on the box where most sessions start when the graph is too wide to show', () => {
+    const positioned = layoutGraph(
+      graphOf([{ ...node('rare', 9), starts: 1 }, { ...node('usual'), starts: 8 }, node('c')], []),
+    );
+    const usual = positioned.find((one) => one.node.id === 'usual');
+    const { x, zoom } = openingView(positioned, phone);
+
+    expect(x + ((usual?.x ?? NaN) + NODE_WIDTH / 2) * zoom).toBeCloseTo(phone.width / 2);
+  });
+
+  it('has a view for an empty graph', () => {
+    expect(openingView([], phone)).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 });
