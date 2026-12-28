@@ -27,12 +27,12 @@ with data that loops. The demo app's straight flow does not show these problems.
 Known and not fixed. Remove a line when it is fixed, or when the maintainer decides to leave it.
 
 - [ ] The view has not been tried on a real iPhone, only in headless Chrome.
-- [ ] Repeated Deploy clicks are flagged as rage clicks, though that is how the game is played
-      (`ROADMAP.md`, phase 4).
-- [ ] A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
-- [ ] A button whose name changes becomes several boxes. The game's reads "Ram (cost 30)" on one
-      level and "Ram (cost 30, 5 left)" on another, and the name is part of its identity. A stable
-      `data-telemetry-id` on the game's unit buttons fixes it: forlorn-hope PR #22. Against rule 4.
+
+Decided 2026-12-28, by the maintainer, to leave as they are:
+
+- Repeated Deploy clicks are flagged as rage clicks, though that is how the game is played
+  (`ROADMAP.md`, phase 4).
+- A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
 
 ## Reviewing against this
 
