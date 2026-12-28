@@ -36,7 +36,7 @@ pre-alpha, one maintainer.
 intended; NOTES records what shipped, every deviation and why. Where they disagree about the
 code, NOTES is right. Trust it over your own reading of the design, and over assumptions.
 
-## State, as of 2026-12-26
+## State, as of 2026-12-27
 
 **The direction changed on 2026-12-16 (`docs/ROADMAP.md`).** Rastro becomes observability for
 any JavaScript frontend: a framework-free `rastro-browser` package does capture and sending, and
@@ -46,9 +46,9 @@ board, HTML menus), which will report its own `Msg` values through a port. Work 
 `ROADMAP.md`'s phase order; phases 1 to 4 are done (docs, the package split, canvas click
 positions, and `rastro-elm` with the game's port). Phase 5 (questions the analysis can answer
 about the game) is built, as the dashboard's Levels view, and waits for the maintainer's own
-sessions to show it answers them. Phase 6 (real players) has its hosted collector
-(`NOTES.md`, "Hosting"), and the public game records to it, with a notice and an opt-out; what is
-left is in `ROADMAP.md`.
+sessions to show it answers them. Phase 6 (real players) is built too: the public game
+records to a hosted collector (`NOTES.md`, "Hosting"), with a notice and an opt-out, and waits for
+sessions from players other than the maintainer.
 
 The walking skeleton is complete: SDK, collector, analysis, dashboard. Capture, forms, dwell,
 routes, transport, the exporters and `start()` live in `packages/browser` (unpublished).

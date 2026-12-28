@@ -142,14 +142,21 @@ the maintainer's own sessions.
 - [x] A hosted collector the game on GitHub Pages can send to (2026-12-26, `NOTES.md` "Hosting"): one password, one ingest key, for the maintainer's own play
 - [x] The privacy minimum (`VALIDATION-PLAN.md` §3.4): a plain statement of what is collected, and an opt-out (2026-12-26, the game's `privacy.html`)
 - [x] Session persistence and the unload path (`VALIDATION-PLAN.md` §3.3), so a reload or a closed tab neither splits nor loses a session (2026-12-26, in Rastro only: `NOTES.md`, "A session lives in a tab")
-- [ ] The game's bundled copy of Rastro renewed to have it, with `persist` chosen on purpose. The game's `privacy.html` says visits get "a random number for each visit, made afresh every
-      time the page loads". Persistence makes that untrue, so the page has to change first, or in
-      the same release
+- [x] The game's bundled copy of Rastro renewed to have it, with `persist: "session"`, and `privacy.html` changed in the same release (2026-12-27, forlorn-hope PR #21)
 - [x] Turned on in the production build (2026-12-26)
+
+The work is finished, and the statement is linked from the game's level list. The "done" below
+still waits for real players. Rastro cannot show that by itself: with `persist: "session"` nothing
+recognises a player from one visit to the next, so a stranger's session looks like the
+maintainer's. The evidence is a session the maintainer knows they did not play.
 
 Done when real players' sessions arrive and the statement is linked from the game.
 
 ## 5. Decisions
+
+**Decided 2026-12-27:** the game records with `persist: "session"`. A reload stays one visit, and
+no lasting id is kept for the player. So returning players cannot be counted; recognising them
+would need `visitor` and a new privacy statement.
 
 **Decided 2026-12-26:** the hosted collector runs on Fly.io, one 256 MB machine that sleeps when
 idle and a 1 GB volume, about $2.34 a month at most before any free allowance, plus outbound data.
