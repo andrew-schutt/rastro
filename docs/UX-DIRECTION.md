@@ -14,10 +14,10 @@ a click"); this file is only the list to check against.
 | 2 | The way forward stands out. Arrows that go back or repeat a step are thin, faint and unlabelled until asked for. | By eye |
 | 3 | Tapping a box shows only its arrows; tapping again clears it. The keyboard can do the same. | By eye |
 | 4 | One action is one box: a click and the app event it caused count once. A rarer outcome of the same control keeps its own box. | `gestures.test.ts`; `apps/collector/src/graph.test.ts` |
-| 5 | The graph starts where sessions start. | `layout.test.ts`, "starts a loop where sessions start" |
+| 5 | The graph starts where sessions start, and opens there when it is too big to show whole. | `layout.test.ts`, "starts a loop where sessions start" and `openingView` |
 | 6 | Nothing is hidden without saying so. Filters are off by default and say how much they hide. | `layout.test.ts`, `commonPaths`, for what is hidden; the message by eye |
 | 7 | Simplifying a view never changes what is stored. The Events view and the session timeline show every record they load. | `apps/collector/src/graph.test.ts` checks the stored count; the views by eye |
-| 8 | It works on a phone, in dark and light. | By eye |
+| 8 | It works on a phone, in dark and light, and opens with text that can be read. | `layout.test.ts`, `openingView`, for the text; the rest by eye |
 
 **By eye** means in a real browser at 390x844 and at desktop width, looking at the screenshots,
 with data that loops. The demo app's straight flow does not show these problems.
@@ -26,17 +26,13 @@ with data that loops. The demo app's straight flow does not show these problems.
 
 Known and not fixed. Remove a line when it is fixed, or when the maintainer decides to leave it.
 
-- [ ] On a phone, zooming to fit makes the flow graph's text too small to read.
 - [ ] The view has not been tried on a real iPhone, only in headless Chrome.
-- [ ] Repeated Deploy clicks are flagged as rage clicks, though that is how the game is played
-      (`ROADMAP.md`, phase 4).
-- [ ] A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
-- [ ] A button whose name changes becomes several boxes. The game's reads "Ram (cost 30)" on one
-      level and "Ram (cost 30, 5 left)" on another, and the name is part of its identity. A stable
-      `data-telemetry-id` on the game's unit buttons would fix it. Against rule 4.
-- [ ] The header's event count stops at 200, the most the Events view loads, while its session
-      count covers everything. Against rule 6.
-- [ ] The dashboard has no `favicon.ico`, which is its one console error.
+
+Decided 2026-12-28, by the maintainer, to leave as they are:
+
+- Repeated Deploy clicks are flagged as rage clicks, though that is how the game is played
+  (`ROADMAP.md`, phase 4).
+- A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
 
 ## Reviewing against this
 

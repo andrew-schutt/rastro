@@ -275,3 +275,46 @@ export function commonPaths(graph: FlowGraph, minSessions: number): FlowGraph {
   const joined = new Set(edges.flatMap((edge) => [edge.from, edge.to]));
   return { nodes: graph.nodes.filter((node) => joined.has(node.id)), edges };
 }
+
+/** Space left around the graph, as a share of its size. */
+const PADDING = 0.12;
+/** Narrower than this counts as a phone. */
+const NARROW = 640;
+
+/**
+ * Where the graph opens: all of it if its text can still be read at that size, and otherwise a
+ * readable slice from where most sessions start, to scroll from there.
+ *
+ * On a phone "readable" is full size. The wider view may shrink to 0.7, which a phone may not:
+ * it made the text under 8 px.
+ */
+export function openingView(
+  positioned: PositionedNode[],
+  { width, height }: { width: number; height: number },
+): { x: number; y: number; zoom: number } {
+  const first = positioned
+    .filter((node) => node.rank === 0)
+    .reduce<PositionedNode | undefined>(
+      (most, node) => ((node.node.starts ?? 0) > (most?.node.starts ?? -1) ? node : most),
+      undefined,
+    );
+  if (first === undefined) return { x: 0, y: 0, zoom: 1 };
+
+  const left = Math.min(...positioned.map((node) => node.x));
+  const right = Math.max(...positioned.map((node) => node.x)) + NODE_WIDTH;
+  const top = Math.min(...positioned.map((node) => node.y));
+  const bottom = Math.max(...positioned.map((node) => node.y)) + NODE_HEIGHT;
+
+  const across = width / ((right - left) * (1 + PADDING));
+  const down = height / ((bottom - top) * (1 + PADDING));
+  const smallest = width < NARROW ? 1 : 0.7;
+  const zoom = Math.min(1, Math.max(smallest, Math.min(across, down)));
+
+  // Whatever does not fit is centred on the first box across, and starts at it going down.
+  const middle = across >= zoom ? (left + right) / 2 : first.x + NODE_WIDTH / 2;
+  return {
+    x: width / 2 - middle * zoom,
+    y: down >= zoom ? height / 2 - ((top + bottom) / 2) * zoom : NODE_HEIGHT / 2 - top * zoom,
+    zoom,
+  };
+}

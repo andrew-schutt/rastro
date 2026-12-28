@@ -30,6 +30,7 @@ export function App(): ReactElement {
   const [friction, setFriction] = useState<FrictionByNode[]>([]);
   const [levels, setLevels] = useState<LevelReport | null>(null);
   const [sessionCount, setSessionCount] = useState(0);
+  const [eventCount, setEventCount] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +46,7 @@ export function App(): ReactElement {
       setFriction(graphResponse.friction);
       setLevels(levelsResponse);
       setSessionCount(graphResponse.sessions);
+      setEventCount(graphResponse.events);
       setError(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -94,7 +96,7 @@ export function App(): ReactElement {
         </nav>
 
         <span className="count">
-          {sessionCount} session{sessionCount === 1 ? '' : 's'} · {events.length} events
+          {sessionCount} session{sessionCount === 1 ? '' : 's'} · {eventCount} event{eventCount === 1 ? '' : 's'}
         </span>
       </header>
 
@@ -110,6 +112,12 @@ export function App(): ReactElement {
 
       {view === 'levels' && levels !== null && (
         <Levels report={levels} onOpenSession={(sessionId) => void openSession(sessionId)} />
+      )}
+
+      {view === 'events' && events.length < eventCount && (
+        <p className="note">
+          Showing the newest {events.length} of {eventCount} events.
+        </p>
       )}
 
       {view === 'events' && events.length > 0 && (
