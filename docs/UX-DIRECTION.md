@@ -32,7 +32,7 @@ Known and not fixed. Remove a line when it is fixed, or when the maintainer deci
 - [ ] A click whose usual event is missing looks like any other in Flow (`NOTES.md`, known holes).
 - [ ] A button whose name changes becomes several boxes. The game's reads "Ram (cost 30)" on one
       level and "Ram (cost 30, 5 left)" on another, and the name is part of its identity. A stable
-      `data-telemetry-id` on the game's unit buttons would fix it. Against rule 4.
+      `data-telemetry-id` on the game's unit buttons fixes it: forlorn-hope PR #22. Against rule 4.
 
 ## Reviewing against this
 

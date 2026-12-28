@@ -980,7 +980,15 @@ and the hosted limits: a reload, and a return from the back/forward cache, gave 
 numbered 1 to 4; a page whose clock was 31 minutes on started a new session for the same visitor; a
 tab opened with copied storage got its own session; and a form abandoned by closing its tab arrived
 8 times out of 8, both from a tab in view and from one in the background. The same drive on the
-code before this, from the background: 0 out of 8. Only Chrome was driven, not Safari or a phone.
+code before this, from the background: 0 out of 8. That drive was Chrome only.
+
+On 2026-12-28 the built game, with the same Rastro, was driven in Playwright's WebKit (desktop and
+an emulated iPhone) and Firefox. A reload kept the session and its numbering, and the last actions
+before leaving a page or closing a tab arrived 5 times out of 5 each. Tabs were closed by
+`window.close()`: Playwright's own close never tells the page, so it cannot test this. In WebKit
+even that did not fire `pagehide` on a bare page (0 of 8), only `visibilitychange` (8 of 8).
+Queued events survive that; a form abandonment, which is recorded on `pagehide`, may not. Real
+Safari and real phones are still untried.
 
 ## Known holes that will bite
 
